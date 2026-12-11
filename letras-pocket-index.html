@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Letras Pocket</title>
+<style>
+  :root{
+    --bg:#0b0b0f; --bg2:#14141c; --card:#1a1a24; --card2:#22222f;
+    --line:#2c2c3a; --text:#f5f5f7; --muted:#a7a7b5; --muted2:#7c7c8c;
+    --gold:#e8b84b; --gold2:#c9962e; --coral:#ff6b57; --red:#ff4d4d;
+    --green:#1db954; --green-d:#169c46;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, [role="button"], select, input:not([type="checkbox"]){ min-height:2.25rem; }
+  button{ font-family:inherit; cursor:pointer; }
+  input[type="checkbox"]{ width:22px; height:22px; accent-color:var(--green); flex:none; }
+
+  /* ---------- layout ---------- */
+  #app{ max-width:860px; margin:0 auto; }
+  main{ padding:14px 16px 110px; }
+  body.fs main{ padding-bottom:24px; }
+  body.fs .topbar, body.fs .tabbar, body.fs .selbar{ display:none !important; }
+
+  .topbar{
+    position:sticky; top:0; z-index:40; background:rgba(11,11,15,.96);
+    border-bottom:1px solid var(--line); padding:10px 16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .topbar .backbtn{
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:6px 14px; font-size:15px; font-weight:700;
+  }
+  .topbar .ttl{ font-size:17px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .sp{ flex:1; }
+
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:rgba(16,16,22,.98); border-top:1px solid var(--line);
+    display:flex; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .tabbar button{
+    flex:1; background:none; border:none; color:var(--muted);
+    font-size:12.5px; font-weight:700; padding:10px 2px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:3px; min-height:3.4rem;
+  }
+  .tabbar button .ic{ font-size:21px; line-height:1; }
+  .tabbar button.on{ color:var(--text); }
+  .tabbar button.on .ic{ color:var(--gold); }
+
+  h1.pagetitle{ font-size:26px; margin:6px 0 4px; font-weight:900; letter-spacing:-.02em; }
+  .pagesub{ color:var(--muted); font-size:14.5px; margin:0 0 14px; }
+  h2.sec{ font-size:19px; font-weight:800; margin:22px 0 10px; }
+
+  /* ---------- search ---------- */
+  .searchrow{ display:flex; gap:8px; }
+  .searchrow input{
+    flex:1; background:var(--card); border:1px solid var(--line); color:var(--text);
+    border-radius:12px; padding:12px 14px; font-size:16.5px; outline:none; min-width:0;
+  }
+  .searchrow input:focus{ border-color:var(--gold2); }
+  .btn{
+    background:var(--card2); color:var(--text); border:1px solid var(--line);
+    border-radius:12px; padding:10px 16px; font-size:15px; font-weight:700;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn.gold{ background:var(--gold); border-color:var(--gold); color:#191204; }
+  .btn.green{ background:var(--green); border-color:var(--green); color:#04150a; }
+  .btn.ghost{ background:transparent; }
+  .btn.red{ background:transparent; border-color:#5a2323; color:var(--red); }
+  .btn.small{ padding:6px 12px; font-size:13.5px; min-height:2.1rem; border-radius:9px; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+
+  .status{ color:var(--muted); font-size:14.5px; padding:16px 2px; }
+  .status.err{ color:#ff9c8a; }
+
+  /* ---------- result rows ---------- */
+  .row{
+    display:flex; align-items:center; gap:12px; width:100%;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin:0 0 9px; text-align:left; color:var(--text);
+  }
+  .row .grow{ flex:1; min-width:0; }
+  .row .t{
+    font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .row .a{ font-size:13.5px; color:var(--muted); margin-top:2px; }
+  .row .chev{ color:var(--muted2); font-size:20px; flex:none; }
+  .livebadge{
+    display:inline-block; background:#3a1420; color:#ff7d9c; border:1px solid #6e2438;
+    font-size:11px; font-weight:800; border-radius:6px; padding:1px 6px; margin-left:7px;
+    vertical-align:2px; letter-spacing:.03em;
+  }
+  .rowcheck{ display:flex; align-items:center; padding:4px 2px 4px 6px; min-height:2.5rem; }
+
+  /* ---------- selection bar ---------- */
+  .selbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    background:#101018; border-top:1px solid var(--gold2);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display:none;
+  }
+  .selbar.show{ display:block; }
+  .selbar .cnt{ font-size:14px; font-weight:700; margin-bottom:8px; }
+  .selbar .acts{ display:flex; gap:8px; flex-wrap:wrap; }
+  .selbar ~ main{ }
+  body:has(.selbar.show) .tabbar{ display:none; }
+  body:has(.selbar.show) main{ padding-bottom:170px; }
+
+  /* ---------- song page ---------- */
+  .songhead{ margin-bottom:6px; }
+  .songhead .st{ font-size:24px; font-weight:900; line-height:1.2; margin:2px 0 3px; }
+  .songhead .sa{ font-size:16px; color:var(--muted); }
+  .songactions{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px; }
+  .songactions .btn{ display:inline-flex; align-items:center; gap:7px; }
+  .favbtn.on{ background:#3a2c07; border-color:var(--gold2); color:var(--gold); }
+
+  .letracifra{ display:flex; gap:0; margin:16px 0 0; border-bottom:1px solid var(--line); }
+  .letracifra button{
+    background:none; border:none; color:var(--text); font-size:16px; font-weight:800;
+    padding:10px 18px; border-bottom:3px solid var(--gold); margin-bottom:-1px;
+  }
+  .letracifra button.cifra{
+    color:var(--red); border-bottom-color:transparent; font-weight:800;
+  }
+  .letracifra button.cifra .lock{ font-size:12px; font-weight:700; opacity:.85; }
+
+  .fontctl{ display:flex; align-items:center; gap:8px; margin:12px 0 4px; }
+  .fontctl .lbl{ color:var(--muted); font-size:13.5px; font-weight:700; }
+  .fontctl button{
+    background:var(--card2); border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:6px 14px; font-size:15px; font-weight:800; min-width:52px;
+  }
+  .fontctl .cur{ font-size:14px; font-weight:800; color:var(--gold); min-width:44px; text-align:center; }
+
+  #lyricPanel{ margin-top:10px; cursor:pointer; }
+  .stanza{
+    border-left:4px solid var(--gold2); padding:2px 0 2px 16px; margin:0 0 26px;
+  }
+  .stanza.refrao{ border-left-color:var(--coral); }
+  .stanza p{
+    margin:0; font-weight:800; line-height:1.5; letter-spacing:.005em; white-space:pre-wrap;
+  }
+  .stanza.refrao p{ font-weight:900; }
+  .refseal{
+    display:inline-block; background:var(--coral); color:#fff; font-size:11.5px; font-weight:900;
+    letter-spacing:.08em; border-radius:6px; padding:2px 8px; margin-bottom:8px; text-transform:uppercase;
+  }
+  .knownseal{
+    display:inline-block; background:#233018; color:#a5d66d; border:1px solid #47632a;
+    font-size:12px; font-weight:700; border-radius:7px; padding:3px 9px; margin-top:10px;
+  }
+  #fsRestore{
+    position:fixed; right:16px; z-index:80; display:none;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:var(--gold); color:#191204; border:none; border-radius:999px;
+    padding:12px 20px; font-size:15px; font-weight:900;
+    box-shadow:0 6px 24px rgba(0,0,0,.55);
+  }
+  body.fs #fsRestore{ display:block; }
+
+  /* ---------- playlists ---------- */
+  .plcard{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:13px 14px; margin:0 0 9px; color:var(--text);
+  }
+  .plcard .sq{
+    width:46px; height:46px; flex:none; border-radius:10px;
+    background:linear-gradient(135deg,#2b2b3a,#1a1a24); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:21px; color:var(--gold);
+  }
+  .plcard .n{ font-size:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .plcard .c{ font-size:13px; color:var(--muted); margin-top:2px; }
+  .fixseal{
+    display:inline-block; background:#3a2c07; color:var(--gold); border:1px solid var(--gold2);
+    font-size:11px; font-weight:800; border-radius:6px; padding:1px 7px; margin-left:8px; vertical-align:2px;
+  }
+  .emptybox{
+    border:1.5px dashed var(--line); border-radius:14px; padding:26px 18px; text-align:center;
+    color:var(--muted); font-size:15px; margin:14px 0;
+  }
+  .emptybox b{ color:var(--text); display:block; font-size:17px; margin-bottom:5px; }
+
+  /* ---------- modal / sheet ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:100;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .overlay.show{ display:flex; }
+  .sheet{
+    background:var(--bg2); width:100%; max-width:640px; max-height:88vh; overflow-y:auto;
+    border-radius:20px 20px 0 0; border:1px solid var(--line); border-bottom:none;
+    padding:20px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  @media (min-width:700px){ .overlay{ align-items:center; } .sheet{ border-radius:20px; border-bottom:1px solid var(--line); } }
+  .sheet h3{ margin:0 0 14px; font-size:19px; font-weight:900; }
+  .sheet input[type="text"]{
+    width:100%; background:var(--card); border:1px solid var(--line); color:var(--text);
+    border-radius:11px; padding:12px 14px; font-size:16.5px; outline:none;
+  }
+  .sheet input[type="text"]:focus{ border-color:var(--gold2); }
+  .sheet .macts{ display:flex; gap:10px; margin-top:16px; }
+  .sheet .macts .btn{ flex:1; padding:12px; font-size:15.5px; }
+  .sheet .topfix{
+    position:sticky; top:-20px; background:var(--bg2); padding:20px 0 10px; margin:-20px 0 8px; z-index:2;
+  }
+
+  /* ---------- missa ---------- */
+  .moment{ margin:0 0 20px; }
+  .momenthead{ display:flex; align-items:center; gap:10px; margin:0 0 9px; flex-wrap:wrap; }
+  .momenthead h2{ font-size:18.5px; font-weight:900; margin:0; flex:1; min-width:140px; }
+  .momenthead .mc{ color:var(--muted); font-size:13px; font-weight:700; }
+  .mrow{
+    display:flex; align-items:center; gap:6px; background:var(--card);
+    border:1px solid var(--line); border-radius:13px; padding:8px 10px 8px 6px; margin:0 0 8px;
+  }
+  .mrow label{ display:flex; align-items:center; min-height:2.5rem; padding:2px 4px; cursor:pointer; }
+  .mrow .open{ flex:1; min-width:0; background:none; border:none; color:var(--text); text-align:left; padding:6px 4px; }
+  .mrow .open .t{ font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mrow .open .a{ font-size:13px; color:var(--muted); margin-top:1px; }
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed; left:50%; transform:translateX(-50%) translateY(20px);
+    bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:#26262f; color:var(--text); border:1px solid var(--line);
+    border-radius:12px; padding:12px 18px; font-size:14.5px; font-weight:700;
+    z-index:200; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    max-width:min(92vw,520px); text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.red{ background:#3d1113; border-color:#7a2226; color:#ffb3b3; }
+
+  .footlink{ text-align:center; margin:30px 0 6px; }
+  .footlink button{ background:none; border:none; color:var(--muted2); font-size:13px; text-decoration:underline; padding:10px; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar hidden" id="topbar">
+    <button class="backbtn" id="backBtn" type="button">← Voltar</button>
+    <div class="ttl" id="topTitle"></div>
+    <div class="sp"></div>
+  </div>
+  <main id="main"></main>
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-tab="buscar"><span class="ic">🔍</span>Buscar</button>
+    <button type="button" data-tab="favoritos"><span class="ic">♥</span>Favoritos</button>
+    <button type="button" data-tab="playlists"><span class="ic">🎵</span>Playlists</button>
+    <button type="button" data-tab="missa"><span class="ic">⛪</span>Missa</button>
+  </nav>
+  <div class="selbar" id="selbar"></div>
+  <button id="fsRestore" type="button">Mostrar controles</button>
+  <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* Rede de segurança da abertura: se o app não renderizar nada em 6s
+   (script bloqueado ou travado em navegador embutido), mostra um aviso
+   legível sobre o fundo escuro em vez de deixar a página em branco. */
+window.__lpBootTimer=setTimeout(function(){
+  try{
+    var m=document.getElementById("main");
+    if(m && !m.innerHTML.replace(/\s/g,"")){
+      m.innerHTML='<div style="padding:34px 22px;text-align:center;">'
+        +'<p style="font-size:19px;font-weight:800;margin:0 0 10px;">O Letras Pocket não conseguiu abrir aqui.</p>'
+        +'<p style="color:#a7a7b5;font-size:15px;line-height:1.55;margin:0 0 20px;">Tente abrir o link no navegador do aparelho (Safari no iPhone, Chrome no Android) em vez de dentro de outro aplicativo.</p>'
+        +'<button type="button" onclick="location.reload()" style="background:#e8b84b;color:#191204;border:none;border-radius:12px;padding:13px 26px;font-size:16px;font-weight:800;">Tentar de novo</button></div>';
+    }
+  }catch(e){}
+},6000);
+</script>
+<script>
+"use strict";
+/* ============================================================
+   Letras Pocket (somente letras; cifra desativada)
+   Favoritos e playlists ficam no armazenamento deste aparelho.
+   ============================================================ */
+
+/* ---------- Lista da Missa: 13 momentos, 99 músicas ---------- */
+var MISSA = [
+ { momento:"Canto de Entrada", musicas:[
+   ["Te Amarei, Senhor","Padre Zezinho"],["Podes Reinar","Músicas Católicas"],
+   ["Reunidos Aqui","Padre Marcelo Rossi"],["Terra Seca","Fraternidade São João Paulo II"],
+   ["Já É Tempo de Amar","Vida Reluz"],["O Céu Se Abre","Walmir Alencar"],
+   ["Porque Ele Vive","Padre Fábio de Melo"],["Eternamente","Vida Reluz"],
+   ["Deixa a Luz do Céu Entrar","Padre Marcelo Rossi"],["Vigia Esperando a Aurora","Monsenhor Jonas Abib"]]},
+ { momento:"Ato Penitencial", musicas:[
+   ["Senhor, Que Vieste Salvar","Padre José Cândido"],["Kyrie Eleison","JMJ"],
+   ["Kyrie Eleison","Missionário Shalom"],["Compadece-te","Santa Missa Jovem"],
+   ["Kyrie Eleison","Edmilson Aparecido"]]},
+ { momento:"Glória", musicas:[
+   ["Glória a Deus nas Alturas","Eliana Ribeiro"],["Glória, Anjos no Céu","Irmã Míria T. Kolling"],
+   ["Glória a Deus nos Altos Céus","Irmã Míria T. Kolling"]]},
+ { momento:"Ofertório", musicas:[
+   ["Bendito Sejas, Ó Rei da Glória","Padre José Cândido"],["Oferta de Amor","Ministério Koinonya de Louvor"],
+   ["Pão e Vinho","Ministério Amor e Adoração"],["Minha Essência","Thiago Brado"],
+   ["Venho, Senhor, Oferecer","Maria do Rosário"],["A Ti, Meu Deus","João Morada"],
+   ["Sobe a Jerusalém","Waldeci Braga"],["Quando Teu Pai Revelou o Segredo a Maria","Músicas Católicas"]]},
+ { momento:"Santo", musicas:[
+   ["Santo","Padre Cleidimar Moreira"],["Santo, Senhor Deus do Universo","Músicas Católicas"]]},
+ { momento:"Pai Nosso", musicas:[["Pai Nosso","Padre Marcelo Rossi"]]},
+ { momento:"Cordeiro de Deus", musicas:[
+   ["Cordeiro de Deus","Ministério Amor e Adoração"],["Cordeiro de Deus","Comunidade Católica Shalom"]]},
+ { momento:"Comunhão", musicas:[
+   ["Como És Lindo","Vida Reluz"],["Confia em Mim","Vida Reluz"],["Feliz com Jesus","Mensagem Brasil"],
+   ["Ele É Poderoso","Grupo Prisma"],["Ao Partir o Pão","Walmir Alencar"],["De Coração","Vida Reluz"],
+   ["O Pão da Vida","Músicas Católicas"],["Eu Sou o Pão da Vida","Músicas Católicas"],
+   ["Terra Seca","Fraternidade São João Paulo II"],["Sonda-me","Eliana Ribeiro"],
+   ["Diante do Rei","Vida Reluz"],["Alfa e Ômega","Asaph Borba"],
+   ["Ao Que Está Sentado","Vencedores por Cristo"],["Estás Entre Nós","Eliana Ribeiro"],
+   ["Em Teu Altar","Ministério Adoração e Vida"],["Cenáculo de Amor","Walmir Alencar"],
+   ["Pelos Prados e Campinas (Salmo 22)","Padre Zezinho"],["Em Tua Presença","Padre Fábio de Melo"],
+   ["Sacramento da Comunhão","Diácono Nelsinho Corrêa"],["A Barca","Músicas Católicas"],
+   ["Este Pranto em Minhas Mãos","Músicas Católicas"],["Mística Sublime","Colo de Deus"],
+   ["Majestosa Eucaristia","Anjos de Resgate"],["Teus Planos","Juninho Cassimiro"],
+   ["Amar-te Mais","Davidson Silva"],["Em Teu Altar","Walmir Alencar"]]},
+ { momento:"Ação de Graças", musicas:[
+   ["Ao Teu Encontro","Eliana Ribeiro"],["Ao Único","Ministério Koinonya de Louvor"],
+   ["Abraço de Pai","Ministério Adoração e Vida"],["Cura, Senhor","Padre Antônio Maria"],
+   ["Eu Te Levantarei","Frei Gilson"],["Te Louvo em Verdade","Padre Marcelo Rossi"],
+   ["Grande É o Senhor","Adhemar de Campos"],["Em Tua Presença","Padre Fábio de Melo"],
+   ["Medley Espírito de Deus e Sala do Trono","Ministério Koinonya de Louvor"],
+   ["Ninguém Te Ama Como Eu","Mensagem Brasil"],["Noites Traiçoeiras","Padre Marcelo Rossi"],
+   ["Deixa Deus Sonhar em Ti","Frei Gilson"],["Mística Sublime","Colo de Deus"],
+   ["Estou Aqui","Anjos de Resgate"]]},
+ { momento:"Canto Final", musicas:[
+   ["Consagração a Nossa Senhora","Músicas Católicas"],["Eu Seguirei","Frei Gilson"],
+   ["Manda Teus Anjos","Anjos de Resgate"],["Nas Asas do Senhor","Eros Biondini"],
+   ["Oração pela Família","Padre Zezinho"]]},
+ { momento:"Nossa Senhora", musicas:[
+   ["Consagração a Nossa Senhora","Músicas Católicas"],["Perfeito É Quem Te Criou","Vida Reluz"],
+   ["Maria de Nazaré","Padre Zezinho"],["Viva a Mãe de Deus e Nossa","Joanna"],
+   ["Imaculada, Maria de Deus","Músicas Católicas"],["Santa, Mais Que Tudo Santa","Agnus Dei"],
+   ["Acaso Não Sabeis","Flávio Vitor"],["Maria e o Anjo","Anjos de Resgate"],
+   ["Nossa Senhora","Roberto Carlos"],["Maria de Deus, Nossa Senhora da Paz","Padre Marcelo Rossi"],
+   ["A Escolhida","Músicas Católicas"]]},
+ { momento:"Espírito Santo", musicas:[
+   ["Espírito","Padre Marcelo Rossi"],["O Céu Se Abre","Walmir Alencar"],
+   ["Eu Navegarei","Canção Nova"],["Medley Espírito de Deus e Sala do Trono","Ministério Koinonya de Louvor"],
+   ["Vem, Vem, Vem, Espírito Santo","Eliana Ribeiro"]]},
+ { momento:"Adoração", musicas:[
+   ["Tão Sublime","Padre Zezinho"],["A Nós Descei, Divina Luz","Padre Zezinho"],
+   ["Bendito, Louvado Seja","Músicas Católicas"],["Glória a Jesus na Hóstia Santa","Músicas Católicas"],
+   ["Amar-te Mais","Davidson Silva"],["Diante do Rei","Vida Reluz"],["Estou Aqui","Anjos de Resgate"]]}
+];
+/* Músicas cuja letra o app já conhece (não estão no LRCLIB): ao abrir, a busca tenta mesmo assim e avisa. */
+var KNOWN_KEYS = {};
+[["Santo","Padre Cleidimar Moreira"],["Quando Teu Pai Revelou o Segredo a Maria","Músicas Católicas"],
+ ["Glória, Anjos no Céu","Irmã Míria T. Kolling"],["Glória a Deus nos Altos Céus","Irmã Míria T. Kolling"],
+ ["Bendito Sejas, Ó Rei da Glória","Padre José Cândido"],["Venho, Senhor, Oferecer","Maria do Rosário"],
+ ["Santo, Senhor Deus do Universo","Músicas Católicas"],["Eu Sou o Pão da Vida","Músicas Católicas"],
+ ["Kyrie Eleison","Missionário Shalom"],["Bendito, Louvado Seja","Músicas Católicas"],
+ ["Imaculada, Maria de Deus","Músicas Católicas"],["Santa, Mais Que Tudo Santa","Agnus Dei"],
+ ["Kyrie Eleison","Edmilson Aparecido"],["Em Teu Altar","Walmir Alencar"]
+].forEach(function(p){ KNOWN_KEYS[norm(p[0])+"|"+norm(p[1])]=true; });
+
+function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim(); }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function isLive(r){ return /\b(live|ao vivo|en vivo)\b/i.test(((r.trackName||"")+" "+(r.artistName||"")+" "+(r.albumName||""))); }
+
+/* ---------- armazenamento local (neste aparelho) ----------
+   Toda leitura e gravação passa por esta camada protegida. Em navegadores
+   embutidos (ex.: dentro do WhatsApp), modo privado ou iframes de terceiros,
+   tocar no localStorage pode lançar erro e travar a abertura. Nesse caso o
+   app usa um armazenamento só em memória: favoritos e playlists funcionam
+   durante a sessão, apenas não persistem naquele contexto — e o app abre
+   normalmente, sem tela branca e sem erro fatal. */
+var DBKEY="appdeletras_html_v1";
+var memStore={};
+var storageOK=false;
+try{
+  localStorage.setItem("__lp_probe__","1");
+  localStorage.removeItem("__lp_probe__");
+  storageOK=true;
+}catch(e){ storageOK=false; }
+var store={
+  get:function(k){
+    if(storageOK){ try{ return localStorage.getItem(k); }catch(e){ storageOK=false; } }
+    return Object.prototype.hasOwnProperty.call(memStore,k)? memStore[k] : null;
+  },
+  set:function(k,v){
+    memStore[k]=v;
+    if(storageOK){ try{ localStorage.setItem(k,v); }catch(e){ storageOK=false; } }
+  }
+};
+var db={ favorites:[], playlists:[], hiddenMissa:[], missaAdded:[] };
+try{ var raw=store.get(DBKEY); if(raw){ var p=JSON.parse(raw); if(p&&typeof p==="object") db=Object.assign(db,p); } }catch(e){}
+function save(){ try{ store.set(DBKEY, JSON.stringify(db)); }catch(e){} }
+var uidC=Date.now();
+function uid(){ return "id"+(++uidC)+Math.floor(Math.random()*1e6); }
+
+/* ---------- estado de navegação ---------- */
+var view={ name:"buscar" };           // buscar | favoritos | playlists | playlist | musica | missa
+var navStack=[];
+var searchState={ q:"", results:null, checked:{}, msg:"" };
+var currentSong=null;                  // {key,title,artist,lyric,lrclibId,known}
+var fontSteps=[{n:"A4",px:17},{n:"A4.5",px:20},{n:"A5",px:24}];
+var fontIdx = window.innerWidth>=760 ? 2 : 1;
+var wakeLock=null;
+var missaSel={};                       // "mi|si" -> {title,artist,momento}
+var playlistFilter="";
+var addPanelCtx=null;
+
+var main=document.getElementById("main"), topbar=document.getElementById("topbar"),
+    topTitle=document.getElementById("topTitle"), selbar=document.getElementById("selbar"),
+    overlay=document.getElementById("overlay"), sheet=document.getElementById("sheet");
+
+function toast(msg, red){
+  var t=document.getElementById("toast");
+  t.textContent=msg; t.className=red?"show red":"show";
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.className=""; },2600);
+}
+
+/* ---------- navegação ---------- */
+function go(v, push){
+  if(push!==false) navStack.push(view);
+  view=v; render();
+  window.scrollTo(0,0);
+}
+function back(){
+  exitFS();
+  var prev=navStack.pop();
+  view=prev||{name:"buscar"};
+  render(); window.scrollTo(0,0);
+}
+document.getElementById("backBtn").addEventListener("click", back);
+document.querySelectorAll(".tabbar button").forEach(function(b){
+  b.addEventListener("click", function(){
+    exitFS(); navStack=[]; view={name:b.getAttribute("data-tab")}; render(); window.scrollTo(0,0);
+  });
+});
+function setTabs(){
+  var map={buscar:"buscar",favoritos:"favoritos",playlists:"playlists",playlist:"playlists",missa:"missa",musica:null};
+  document.querySelectorAll(".tabbar button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-tab")===map[view.name]);
+  });
+  var showBack = view.name==="musica"||view.name==="playlist";
+  topbar.classList.toggle("hidden", !showBack);
+  if(view.name==="musica"&&currentSong) topTitle.textContent=currentSong.title;
+  if(view.name==="playlist"){ var pl=findPlaylist(view.id); topTitle.textContent=pl?pl.name:"Playlist"; }
+  selbar.className="selbar"; selbar.innerHTML="";
+}
+
+/* ---------- tela ativa / fullscreen / wake lock ---------- */
+function enterFS(){
+  document.body.classList.add("fs");
+  setTimeout(function(){ window.scrollTo(0,0); },60);
+}
+function exitFS(){ document.body.classList.remove("fs"); }
+document.getElementById("fsRestore").addEventListener("click", function(e){ e.stopPropagation(); exitFS(); });
+function lockScreen(){
+  if("wakeLock" in navigator){ navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; }).catch(function(){}); }
+}
+function unlockScreen(){ if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; } }
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="visible" && view.name==="musica") lockScreen();
+});
+
+/* ---------- LRCLIB ----------
+   A API é tentada em QUATRO rotas, com fallback automático, nesta ordem:
+   (1) https://api.lrclib.net/api direto;
+   (2) https://lrclib.net/api direto — o domínio principal serve a
+       mesma API (/search e /get);
+   (3) proxy público de CORS https://api.allorigins.win/raw?url= com a
+       URL completa do LRCLIB (domínio principal) codificada;
+   (4) proxy público de CORS https://corsproxy.io/?url= com a URL
+       completa codificada.
+   Vale para a busca (/search) e para a letra (/get), pois as duas
+   passam por lrclibFetchJson. Só declara falha de rede depois que as
+   QUATRO rotas falharem.
+   Erros são separados: code "NETWORK" = todas as rotas falharam por
+   rede; code "NOT_FOUND" = alguma rota respondeu (HTTP 404), mas não
+   há letra para aquela música. */
+var LRCLIB_BASES=["https://api.lrclib.net/api","https://lrclib.net/api"];
+var LRCLIB_NETWORK_MSG="Não foi possível conectar ao serviço de letras agora. Confira a internet e tente de novo.";
+function lrclibRoutes(path){
+  var full=LRCLIB_BASES[0]+path;
+  return [
+    LRCLIB_BASES[0]+path,
+    LRCLIB_BASES[1]+path,
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(full),
+    "https://corsproxy.io/?url="+encodeURIComponent(full)
+  ];
+}
+function lrclibFetchJson(path){
+  var routes=lrclibRoutes(path);
+  var sawNotFound=false, lastErr=null, idx=0;
+  function attempt(){
+    if(idx>=routes.length){
+      if(sawNotFound){
+        var nf=new Error("lrclib_not_found"); nf.code="NOT_FOUND"; return Promise.reject(nf);
+      }
+      var ne=new Error("lrclib_network"); ne.code="NETWORK"; ne.cause=lastErr; return Promise.reject(ne);
+    }
+    var url=routes[idx]; idx++;
+    return fetch(url, {headers:{"Accept":"application/json"}})
+      .then(function(r){
+        if(r.ok) return r.json();
+        if(r.status===404){ sawNotFound=true; return attempt(); }
+        lastErr=new Error("HTTP "+r.status);
+        return attempt();
+      })
+      .catch(function(e){
+        if(e && (e.code==="NETWORK"||e.code==="NOT_FOUND")) throw e;
+        lastErr=e;
+        return attempt();
+      });
+  }
+  return attempt();
+}
+function lrclibSearch(q){
+  return lrclibFetchJson("/search?q="+encodeURIComponent(q))
+    .then(function(list){
+      list=(list||[]).filter(function(x){ return x && x.trackName; });
+      list.sort(function(a,b){ return (isLive(a)?1:0)-(isLive(b)?1:0); });
+      return list.slice(0,40);
+    })
+    .catch(function(e){
+      if(e && e.code==="NOT_FOUND") return [];
+      throw e;
+    });
+}
+function lrclibGet(id){
+  return lrclibFetchJson("/get/"+encodeURIComponent(id));
+}
+function songKey(title,artist){ return norm(title)+"|"+norm(artist); }
+function findSaved(title,artist){
+  var k=songKey(title,artist), i;
+  for(i=0;i<db.favorites.length;i++) if(db.favorites[i].key===k) return db.favorites[i];
+  for(var p=0;p<db.playlists.length;p++) for(i=0;i<db.playlists[p].songs.length;i++)
+    if(db.playlists[p].songs[i].key===k) return db.playlists[p].songs[i];
+  return null;
+}
+function findPlaylist(id){ for(var i=0;i<db.playlists.length;i++) if(db.playlists[i].id===id) return db.playlists[i]; return null; }
+function isFav(key){ return db.favorites.some(function(f){ return f.key===key; }); }
+
+/* abre a tela da música: usa letra salva se houver; senão busca no LRCLIB */
+function openSong(title, artist, lrclibId, momento){
+  var saved=findSaved(title,artist);
+  if(saved && saved.lyric){
+    currentSong={key:saved.key,title:saved.title,artist:saved.artist,lyric:saved.lyric,known:!!KNOWN_KEYS[saved.key],momento:momento||saved.momento||""};
+    go({name:"musica"}); lockScreen(); return;
+  }
+  currentSong={key:songKey(title,artist),title:title,artist:artist,lyric:null,loading:true,loadError:null,known:!!KNOWN_KEYS[songKey(title,artist)],momento:momento||""};
+  go({name:"musica"}); lockScreen();
+  var done=function(lyric, loadError){
+    if(!currentSong||currentSong.title!==title) return;
+    currentSong.lyric=lyric||""; currentSong.loading=false; currentSong.loadError=loadError||null;
+    if(view.name==="musica") render();
+  };
+  var bySearch=function(){
+    lrclibSearch(title+" "+artist).then(function(list){
+      var best=null;
+      for(var i=0;i<list.length;i++){
+        if(norm(list[i].trackName)===norm(title)){ best=list[i]; break; }
+      }
+      if(!best) best=list[0];
+      if(best && best.plainLyrics) done(best.plainLyrics);
+      else if(best) lrclibGet(best.id).then(function(g){
+        if(g.plainLyrics) done(g.plainLyrics); else done("", "notfound");
+      }).catch(function(e){
+        if(e && e.code==="NETWORK") done("", "network"); else done("", "notfound");
+      });
+      else done("", "notfound");
+    }).catch(function(e){
+      if(e && e.code==="NETWORK") done("", "network"); else done("", "notfound");
+    });
+  };
+  if(lrclibId){
+    lrclibGet(lrclibId).then(function(g){ if(g.plainLyrics) done(g.plainLyrics); else bySearch(); })
+      .catch(function(e){
+        if(e && e.code==="NOT_FOUND") bySearch();
+        else bySearch();
+      });
+  } else bySearch();
+}
+
+/* ---------- estrofes / refrão ---------- */
+function stanzasOf(lyric){
+  return (lyric||"").replace(/\r\n/g,"\n").split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+}
+function refrainSet(stanzas){
+  var counts={}, set={};
+  stanzas.forEach(function(s){ var k=norm(s); counts[k]=(counts[k]||0)+1; });
+  stanzas.forEach(function(s){ if(counts[norm(s)]>1) set[norm(s)]=true; });
+  /* 'O Céu Se Abre': só o refrão conhecido vai em negrito */
+  if(currentSong && norm(currentSong.title)==="o ceu se abre"){
+    set={}; set[norm("Vem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim")]=true;
+  }
+  return set;
+}
+
+/* ============================================================ RENDER */
+function render(){
+  setTabs();
+  if(view.name!=="musica") unlockScreen();
+  if(view.name==="buscar") renderBuscar();
+  else if(view.name==="favoritos") renderFavoritos();
+  else if(view.name==="playlists") renderPlaylists();
+  else if(view.name==="playlist") renderPlaylist(view.id);
+  else if(view.name==="musica") renderMusica();
+  else if(view.name==="missa") renderMissa();
+}
+
+/* ---------- BUSCAR ---------- */
+function renderBuscar(){
+  var h='<h1 class="pagetitle">Buscar</h1><p class="pagesub">Procure a letra de uma música.</p>';
+  h+='<form class="searchrow" id="searchForm"><input type="text" id="searchInput" placeholder="Nome da música ou artista…" value="'+esc(searchState.q)+'" autocomplete="off" enterkeyhint="search">'
+    +'<button class="btn gold" type="submit">Buscar</button></form>';
+  if(searchState.msg) h+='<div class="status'+(searchState.err?' err':'')+'">'+esc(searchState.msg)+'</div>';
+  if(searchState.results){
+    if(!searchState.results.length && !searchState.msg)
+      h+='<div class="status">Nenhuma letra encontrada para essa busca.</div>';
+    searchState.results.forEach(function(r,i){
+      var live=isLive(r), ck=searchState.checked[r.id]?" checked":"";
+      h+='<div class="row"><label class="rowcheck"><input type="checkbox" data-chk="'+r.id+'"'+ck+' aria-label="Selecionar"></label>'
+        +'<button class="grow" type="button" data-open="'+i+'" style="background:none;border:none;color:inherit;text-align:left;padding:2px 0;min-width:0;">'
+        +'<div class="t">'+esc(r.trackName)+(live?'<span class="livebadge">AO VIVO</span>':'')+'</div>'
+        +'<div class="a">'+esc(r.artistName||"")+'</div></button>'
+        +'<span class="chev">›</span></div>';
+    });
+  } else if(!searchState.msg){
+    h+='<div class="status">Digite o nome da música (e do artista, se souber) e toque em Buscar.</div>';
+  }
+  h+='<div class="footlink"><button type="button" id="dlHtml">Baixar uma cópia deste arquivo HTML</button></div>';
+  main.innerHTML=h;
+  var form=document.getElementById("searchForm");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q=document.getElementById("searchInput").value.trim();
+    if(!q) return;
+    searchState={q:q, results:null, checked:{}, msg:"Buscando letras…"};
+    renderBuscar();
+    lrclibSearch(q).then(function(list){
+      searchState.results=list; searchState.msg="";
+      if(view.name==="buscar") renderBuscar();
+    }).catch(function(){
+      searchState.results=[]; searchState.msg=LRCLIB_NETWORK_MSG; searchState.err=true;
+      if(view.name==="buscar") renderBuscar();
+    });
+  });
+  main.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var r=searchState.results[+b.getAttribute("data-open")];
+      openSong(r.trackName, r.artistName||"", r.id);
+    });
+  });
+  main.querySelectorAll("[data-chk]").forEach(function(c){
+    c.addEventListener("change", function(){
+      var id=c.getAttribute("data-chk");
+      if(c.checked) searchState.checked[id]=true; else delete searchState.checked[id];
+      updateBuscarSelbar();
+    });
+  });
+  var dl=document.getElementById("dlHtml");
+  if(dl) dl.addEventListener("click", downloadSelf);
+  updateBuscarSelbar();
+}
+function checkedSearchSongs(){
+  if(!searchState.results) return [];
+  return searchState.results.filter(function(r){ return searchState.checked[r.id]; });
+}
+function updateBuscarSelbar(){
+  var sel=checkedSearchSongs();
+  if(view.name!=="buscar"||!sel.length){ selbar.className="selbar"; selbar.innerHTML=""; return; }
+  selbar.className="selbar show";
+  selbar.innerHTML='<div class="cnt">'+sel.length+(sel.length===1?" música selecionada":" músicas selecionadas")+'</div>'
+    +'<div class="acts"><button class="btn green" type="button" id="sbCreate">Criar playlist</button>'
+    +'<button class="btn" type="button" id="sbAdd">Adicionar à playlist</button>'
+    +'<button class="btn ghost" type="button" id="sbClear">Limpar</button></div>';
+  document.getElementById("sbClear").addEventListener("click", function(){ searchState.checked={}; renderBuscar(); });
+  document.getElementById("sbCreate").addEventListener("click", function(){
+    openNameModal("Nova playlist", function(name){
+      fetchLyricsFor(sel).then(function(songs){
+        var pl=createPlaylist(name, songs);
+        searchState.checked={};
+        navStack=[]; go({name:"playlist", id:pl.id}, false);
+        toast("Playlist criada");
+      });
+    });
+  });
+  document.getElementById("sbAdd").addEventListener("click", function(){
+    openPlaylistPicker(function(pl){
+      fetchLyricsFor(sel).then(function(songs){
+        var added=addSongsTo(pl, songs);
+        searchState.checked={};
+        navStack=[]; go({name:"playlist", id:pl.id}, false);
+        toast(added?("Adicionada a "+pl.name):"Essas músicas já estavam na playlist");
+      });
+    });
+  });
+}
+/* busca a letra de cada resultado selecionado (para salvar na playlist) */
+function fetchLyricsFor(results){
+  var jobs=results.map(function(r){
+    if(r.plainLyrics) return Promise.resolve(mkSong(r.trackName, r.artistName||"", r.plainLyrics, r.id));
+    return lrclibGet(r.id).then(function(g){ return mkSong(r.trackName, r.artistName||"", g.plainLyrics||"", r.id); })
+      .catch(function(){ return mkSong(r.trackName, r.artistName||"", "", r.id); });
+  });
+  return Promise.all(jobs);
+}
+function mkSong(title, artist, lyric, lrclibId, momento){
+  return { key:songKey(title,artist), title:title, artist:artist, lyric:lyric||"", lrclibId:lrclibId||null, momento:momento||"" };
+}
+function createPlaylist(name, songs){
+  var pl={ id:uid(), name:name, songs:songs||[], fixed:false, created:Date.now() };
+  db.playlists.unshift(pl); save(); return pl;
+}
+function addSongsTo(pl, songs){
+  var have={}; pl.songs.forEach(function(s){ have[s.key]=true; });
+  var n=0;
+  songs.forEach(function(s){ if(!have[s.key]){ pl.songs.push(s); have[s.key]=true; n++; } });
+  if(n) save();
+  return n;
+}
+
+/* ---------- FAVORITOS ---------- */
+function renderFavoritos(){
+  var h='<h1 class="pagetitle">Favoritos</h1>';
+  if(!db.favorites.length){
+    h+='<div class="emptybox"><b>Nenhum favorito ainda</b>Toque no coração na página de uma música para guardá-la aqui, com a letra salva.</div>';
+  } else {
+    h+='<p class="pagesub">'+db.favorites.length+(db.favorites.length===1?" música salva":" músicas salvas")+'</p>';
+    db.favorites.forEach(function(f,i){
+      h+='<button class="row" type="button" data-fav="'+i+'"><span class="grow"><span class="t" style="display:block;">'+esc(f.title)+'</span>'
+        +'<span class="a" style="display:block;">'+esc(f.artist)+'</span></span><span class="chev">›</span></button>';
+    });
+  }
+  main.innerHTML=h;
+  main.querySelectorAll("[data-fav]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var f=db.favorites[+b.getAttribute("data-fav")];
+      openSong(f.title, f.artist, f.lrclibId, f.momento);
+    });
+  });
+}
+
+/* ---------- PLAYLISTS (lista) ---------- */
+function renderPlaylists(){
+  var sorted=db.playlists.slice().sort(function(a,b){
+    if(!!a.fixed!==!!b.fixed) return a.fixed?-1:1;
+    return (b.created||0)-(a.created||0);
+  });
+  var h='<h1 class="pagetitle">Playlists</h1>'
+    +'<form class="searchrow" id="plSearchForm" style="margin-bottom:12px;"><input type="text" id="plSearch" placeholder="Buscar playlist pelo nome…" value="'+esc(playlistFilter)+'"></form>'
+    +'<button class="btn green" type="button" id="newPl" style="width:100%;padding:13px;">+ Nova playlist</button>';
+  var list=sorted.filter(function(pl){ return !playlistFilter || norm(pl.name).indexOf(norm(playlistFilter))>=0; });
+  if(!db.playlists.length){
+    h+='<div class="emptybox"><b>Nenhuma playlist ainda</b>Crie a primeira com o botão acima — ela nasce vazia e você adiciona as músicas dentro dela.</div>';
+  } else if(!list.length){
+    h+='<div class="status">Nenhuma playlist encontrada.</div>';
+  }
+  list.forEach(function(pl){
+    h+='<button class="plcard" type="button" data-pl="'+pl.id+'"><span class="sq">🎵</span>'
+      +'<span class="grow" style="min-width:0;"><span class="n" style="display:block;">'+esc(pl.name)+(pl.fixed?'<span class="fixseal">FIXA</span>':'')+'</span>'
+      +'<span class="c" style="display:block;">'+pl.songs.length+(pl.songs.length===1?" música":" músicas")+'</span></span>'
+      +'<span class="chev" style="color:var(--muted2);font-size:20px;">›</span></button>';
+  });
+  main.innerHTML=h;
+  var inp=document.getElementById("plSearch");
+  inp.addEventListener("input", function(){ playlistFilter=inp.value; renderPlaylists();
+    var n=document.getElementById("plSearch"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); });
+  document.getElementById("newPl").addEventListener("click", function(){
+    openNameModal("Nova playlist", function(name){
+      var pl=createPlaylist(name, []);
+      navStack=[]; go({name:"playlist", id:pl.id}, false);
+    });
+  });
+  main.querySelectorAll("[data-pl]").forEach(function(b){
+    b.addEventListener("click", function(){ go({name:"playlist", id:b.getAttribute("data-pl")}); });
+  });
+}
+
+/* ---------- PLAYLIST (página) ---------- */
+function renderPlaylist(id){
+  var pl=findPlaylist(id);
+  if(!pl){ view={name:"playlists"}; renderPlaylists(); return; }
+  var filter=(view.filter||"");
+  var h='<div class="songhead"><div class="st">'+esc(pl.name)+(pl.fixed?'<span class="fixseal">FIXA</span>':'')+'</div>'
+    +'<div class="sa">'+pl.songs.length+(pl.songs.length===1?" música":" músicas")+'</div></div>'
+    +'<div class="songactions">'
+    +'<button class="btn green" type="button" id="plAdd">Adicionar a esta playlist</button>'
+    +'<button class="btn" type="button" id="plFix">'+(pl.fixed?"Desafixar":"Fixar")+'</button>'
+    +'<button class="btn" type="button" id="plRename">Renomear</button>'
+    +'<button class="btn" type="button" id="plPdf">Compartilhar em PDF</button>'
+    +'<button class="btn red" type="button" id="plDel">Excluir</button></div>';
+  if(pl.songs.length>1){
+    h+='<form class="searchrow" style="margin:10px 0 4px;"><input type="text" id="plFilter" placeholder="Buscar nesta playlist…" value="'+esc(filter)+'"></form>';
+  }
+  if(!pl.songs.length){
+    h+='<h2 class="sec">Vamos incrementar sua playlist</h2>'
+      +'<p class="pagesub">Busque músicas e toque em Adicionar — ou escolha uma das recomendações abaixo.</p>'
+      +'<form class="searchrow" id="plEmptySearch"><input type="text" id="plEmptyQ" placeholder="Buscar música ou artista…"><button class="btn gold" type="submit">Buscar</button></form>'
+      +'<div id="plEmptyResults"></div>'
+      +'<h2 class="sec">Recomendações</h2><div id="plRecs"></div>';
+  } else {
+    var shown=pl.songs.map(function(s,i){ return {s:s,i:i}; })
+      .filter(function(x){ return !filter || norm(x.s.title+" "+x.s.artist).indexOf(norm(filter))>=0; });
+    if(!shown.length) h+='<div class="status">Nenhuma música encontrada nesta playlist.</div>';
+    var rowHtml=function(x, showMomento){
+      return '<div class="row"><button class="grow" type="button" data-song="'+x.i+'" style="background:none;border:none;color:inherit;text-align:left;padding:2px 0;min-width:0;">'
+        +'<div class="t">'+esc(x.s.title)+'</div><div class="a">'+esc(x.s.artist)+(showMomento&&x.s.momento?' · '+esc(x.s.momento):'')+'</div></button>'
+        +'<button class="btn small red" type="button" data-rm="'+x.i+'">Remover</button></div>';
+    };
+    /* playlist cujas músicas têm momento (ex.: MISSA COMPLETA): agrupa por momento, na ordem da lista da Missa */
+    var grouped=pl.songs.length>0 && pl.songs.every(function(s){ return !!s.momento; });
+    if(grouped && shown.length){
+      var order=MISSA.map(function(m){ return m.momento; });
+      var groups={}, gorder=[];
+      shown.forEach(function(x){
+        if(!groups[x.s.momento]){ groups[x.s.momento]=[]; gorder.push(x.s.momento); }
+        groups[x.s.momento].push(x);
+      });
+      gorder.sort(function(a,b){
+        var ia=order.indexOf(a), ib=order.indexOf(b);
+        if(ia<0) ia=order.length; if(ib<0) ib=order.length;
+        return ia-ib;
+      });
+      h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px;">'
+        +gorder.map(function(mo,gi){ return '<button class="btn small" type="button" data-jump="'+gi+'">'+esc(mo)+'</button>'; }).join("")
+        +'</div>';
+      gorder.forEach(function(mo,gi){
+        h+='<h2 class="sec" id="plmom-'+gi+'" style="scroll-margin-top:70px;">'+esc(mo)
+          +' <span style="color:var(--muted);font-size:13.5px;font-weight:700;">'+groups[mo].length+(groups[mo].length===1?" música":" músicas")+'</span></h2>';
+        groups[mo].forEach(function(x){ h+=rowHtml(x,false); });
+      });
+    } else {
+      shown.forEach(function(x){ h+=rowHtml(x,true); });
+    }
+  }
+  main.innerHTML=h;
+  document.getElementById("plAdd").addEventListener("click", function(){ openAddPanel(pl); });
+  document.getElementById("plFix").addEventListener("click", function(){ pl.fixed=!pl.fixed; save(); renderPlaylist(id); });
+  document.getElementById("plRename").addEventListener("click", function(){
+    openNameModal("Renomear playlist", function(name){ pl.name=name; save(); renderPlaylist(id); }, pl.name);
+  });
+  document.getElementById("plDel").addEventListener("click", function(){
+    openConfirm("Excluir a playlist “"+pl.name+"”?", function(){
+      db.playlists=db.playlists.filter(function(p){ return p.id!==pl.id; }); save();
+      navStack=[]; view={name:"playlists"}; render();
+    });
+  });
+  document.getElementById("plPdf").addEventListener("click", function(){ sharePlaylistPDF(pl); });
+  var pf=document.getElementById("plFilter");
+  if(pf) pf.addEventListener("input", function(){ view.filter=pf.value; renderPlaylist(id);
+    var n=document.getElementById("plFilter"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); });
+  main.querySelectorAll("[data-song]").forEach(function(b){
+    b.addEventListener("click", function(){ var s=pl.songs[+b.getAttribute("data-song")]; openSong(s.title, s.artist, s.lrclibId, s.momento); });
+  });
+  main.querySelectorAll("[data-rm]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var idx=+b.getAttribute("data-rm"), s=pl.songs[idx];
+      if(!s) return;
+      openConfirm("Remover esta música da playlist? “"+s.title+"” — "+s.artist, function(){
+        pl.songs.splice(idx,1); save(); renderPlaylist(id); toast("Música removida");
+      }, "Remover");
+    });
+  });
+  main.querySelectorAll("[data-jump]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var el=document.getElementById("plmom-"+b.getAttribute("data-jump"));
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+  var es=document.getElementById("plEmptySearch");
+  if(es){
+    es.addEventListener("submit", function(e){
+      e.preventDefault();
+      var q=document.getElementById("plEmptyQ").value.trim(); if(!q) return;
+      runPanelSearch(pl, q, document.getElementById("plEmptyResults"));
+    });
+    renderRecs(pl, document.getElementById("plRecs"));
+  }
+}
+function renderRecs(pl, box){
+  if(!box) return;
+  var pool=[];
+  MISSA.forEach(function(m){ m.musicas.forEach(function(s){ pool.push({title:s[0],artist:s[1]}); }); });
+  pool=pool.filter(function(s){ return !pl.songs.some(function(x){ return x.key===songKey(s.title,s.artist); }); });
+  for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  var picks=pool.slice(0,6);
+  var h=picks.map(function(s,i){
+    return '<div class="row"><span class="grow"><span class="t" style="display:block;">'+esc(s.title)+'</span>'
+      +'<span class="a" style="display:block;">'+esc(s.artist)+'</span></span>'
+      +'<button class="btn small green" type="button" data-rec="'+i+'">Adicionar</button></div>';
+  }).join("");
+  h+='<button class="btn" type="button" id="recRefresh" style="width:100%;">Atualizar</button>';
+  box.innerHTML=h;
+  picks.forEach(function(s,i){
+    box.querySelector('[data-rec="'+i+'"]').addEventListener("click", function(){
+      addSongsTo(pl,[mkSong(s.title,s.artist,"")]);
+      toast("Adicionada a "+pl.name);
+      renderPlaylist(pl.id);
+    });
+  });
+  box.querySelector("#recRefresh").addEventListener("click", function(){ renderRecs(pl, box); });
+}
+/* painel de busca dentro da playlist (resultados do LRCLIB com Adicionar / Já está aqui) */
+function runPanelSearch(pl, q, box){
+  box.innerHTML='<div class="status">Buscando…</div>';
+  lrclibSearch(q).then(function(list){
+    if(!list.length){ box.innerHTML='<div class="status">Nenhuma letra encontrada.</div>'; return; }
+    box.innerHTML=list.slice(0,15).map(function(r,i){
+      var inside=pl.songs.some(function(x){ return x.key===songKey(r.trackName, r.artistName||""); });
+      return '<div class="row"><span class="grow"><span class="t" style="display:block;">'+esc(r.trackName)+(isLive(r)?'<span class="livebadge">AO VIVO</span>':'')+'</span>'
+        +'<span class="a" style="display:block;">'+esc(r.artistName||"")+'</span></span>'
+        +(inside?'<span style="color:var(--muted);font-size:13.5px;font-weight:700;">Já está aqui</span>'
+                 :'<button class="btn small green" type="button" data-add="'+i+'">Adicionar</button>')
+        +'</div>';
+    }).join("");
+    list.slice(0,15).forEach(function(r,i){
+      var b=box.querySelector('[data-add="'+i+'"]');
+      if(b) b.addEventListener("click", function(){
+        fetchLyricsFor([r]).then(function(songs){
+          addSongsTo(pl, songs);
+          toast("Adicionada a "+pl.name);
+          renderPlaylist(pl.id);
+        });
+      });
+    });
+  }).catch(function(){ box.innerHTML='<div class="status err">'+esc(LRCLIB_NETWORK_MSG)+'</div>'; });
+}
+function openAddPanel(pl){
+  sheet.innerHTML='<div class="topfix"><h3>Adicionar a esta playlist</h3>'
+    +'<form class="searchrow" id="apForm"><input type="text" id="apQ" placeholder="Buscar música ou artista…"><button class="btn gold" type="submit">Buscar</button></form></div>'
+    +'<div id="apResults"></div>'
+    +'<h2 class="sec">Recomendações</h2><p class="pagesub" style="margin-bottom:8px;">Com base no que está nesta playlist</p><div id="apRecs"></div>'
+    +'<div class="macts"><button class="btn" type="button" id="apClose" style="flex:1;">Pronto</button></div>';
+  overlay.classList.add("show");
+  renderRecs(pl, document.getElementById("apRecs"));
+  document.getElementById("apClose").addEventListener("click", closeSheet);
+  document.getElementById("apForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var q=document.getElementById("apQ").value.trim(); if(!q) return;
+    runPanelSearch(pl, q, document.getElementById("apResults"));
+  });
+}
+
+/* ---------- MÚSICA (letra) ---------- */
+function renderMusica(){
+  var s=currentSong; if(!s){ view={name:"buscar"}; renderBuscar(); return; }
+  var fav=isFav(s.key);
+  var h='<div class="songhead"><div class="st">'+esc(s.title)+'</div><div class="sa">'+esc(s.artist)+(s.momento?' · '+esc(s.momento):'')+'</div></div>'
+    +'<div class="songactions">'
+    +'<button class="btn favbtn'+(fav?" on":"")+'" type="button" id="mFav">'+(fav?"♥ Favoritada":"♡ Favoritar")+'</button>'
+    +'<button class="btn" type="button" id="mAddPl">Adicionar à playlist</button>'
+    +'<button class="btn" type="button" id="mPdf">Compartilhar em PDF</button>'
+    +'<button class="btn" type="button" id="mFs">Tela cheia</button></div>'
+    +'<div class="letracifra"><button type="button">Letra</button>'
+    +'<button type="button" class="cifra" id="mCifra">Cifra <span class="lock">• indisponível</span></button></div>';
+  if(s.loading){
+    h+='<div class="status">Buscando a letra…</div>';
+  } else if(!s.lyric){
+    if(s.loadError==="network"){
+      h+='<div class="status err">'+esc(LRCLIB_NETWORK_MSG)+'</div>';
+    } else {
+      h+='<div class="status err">Letra não encontrada no LRCLIB para esta música.</div>'
+        +(s.known?'<div class="status">Esta é uma das letras conhecidas do app que não estão no LRCLIB; nesta versão HTML ela ainda não está embutida.</div>':'');
+    }
+  } else {
+    var st=stanzasOf(s.lyric), refs=refrainSet(st), seen={};
+    h+='<div class="fontctl"><span class="lbl">Tamanho</span>'
+      +'<button type="button" id="fMinus">A−</button><span class="cur" id="fCur">'+fontSteps[fontIdx].n+'</span><button type="button" id="fPlus">A+</button></div>'
+      +'<div id="lyricPanel" title="Toque para tela cheia">';
+    st.forEach(function(p){
+      var k=norm(p), isRef=!!refs[k], repeat=isRef&&seen[k];
+      h+='<div class="stanza'+(isRef?" refrao":"")+'">'
+        +(repeat?'<span class="refseal">Refrão</span>':'')
+        +'<p style="font-size:'+fontSteps[fontIdx].px+'px;">'+esc(p)+'</p></div>';
+      seen[k]=true;
+    });
+    h+='</div>';
+    if(s.known) h+='<span class="knownseal">Letra incluída no app (não está no LRCLIB)</span>';
+  }
+  main.innerHTML=h;
+  document.getElementById("mCifra").addEventListener("click", function(){
+    toast("Não está disponível nesta versão", true);
+  });
+  document.getElementById("mFav").addEventListener("click", function(){
+    if(isFav(s.key)){
+      openConfirm("Remover esta música dos Favoritos? “"+s.title+"” — "+s.artist, function(){
+        db.favorites=db.favorites.filter(function(f){ return f.key!==s.key; });
+        save(); renderMusica(); toast("Removida dos favoritos");
+      }, "Remover");
+    }
+    else { db.favorites.unshift(mkSong(s.title, s.artist, s.lyric||"", s.lrclibId, s.momento)); save(); renderMusica(); toast("Adicionada aos favoritos"); }
+  });
+  document.getElementById("mAddPl").addEventListener("click", function(){
+    openPlaylistPicker(function(pl){
+      var added=addSongsTo(pl,[mkSong(s.title, s.artist, s.lyric||"", s.lrclibId, s.momento)]);
+      toast(added?("Adicionada a "+pl.name):"Já está nesta playlist");
+      if(added){ navStack=[]; go({name:"playlist", id:pl.id}, false); }
+    });
+  });
+  document.getElementById("mPdf").addEventListener("click", function(){ shareSongPDF(s); });
+  document.getElementById("mFs").addEventListener("click", function(e){ e.stopPropagation(); enterFS(); });
+  var panel=document.getElementById("lyricPanel");
+  if(panel) panel.addEventListener("click", function(){ if(!document.body.classList.contains("fs")) enterFS(); });
+  var fm=document.getElementById("fMinus"), fp=document.getElementById("fPlus");
+  if(fm) fm.addEventListener("click", function(e){ e.stopPropagation(); if(fontIdx>0){ fontIdx--; renderMusica(); } });
+  if(fp) fp.addEventListener("click", function(e){ e.stopPropagation(); if(fontIdx<fontSteps.length-1){ fontIdx++; renderMusica(); } });
+}
+
+/* ---------- MISSA ---------- */
+function missaSongsFlat(){
+  var out=[];
+  MISSA.forEach(function(m,mi){ m.musicas.forEach(function(s,si){ out.push({mi:mi,si:si,title:s[0],artist:s[1],momento:m.momento}); }); });
+  return out;
+}
+function renderMissa(){
+  var total=missaSongsFlat().length;
+  var selCount=Object.keys(missaSel).length;
+  var h='<h1 class="pagetitle">Missa</h1><p class="pagesub">As '+total+' músicas da lista, nos 13 momentos. Marque as que quiser e crie uma playlist com elas.</p>';
+  MISSA.forEach(function(m,mi){
+    h+='<div class="moment"><div class="momenthead"><h2>'+esc(m.momento)+'</h2>'
+      +'<span class="mc">'+m.musicas.length+' músicas</span>'
+      +'<button class="btn small" type="button" data-all="'+mi+'">Marcar todas</button></div>';
+    m.musicas.forEach(function(s,si){
+      var key=mi+"|"+si, ck=missaSel[key]?" checked":"";
+      h+='<div class="mrow"><label><input type="checkbox" data-mchk="'+key+'"'+ck+' aria-label="Selecionar '+esc(s[0])+'"></label>'
+        +'<button class="open" type="button" data-mopen="'+key+'"><span class="t" style="display:block;">'+esc(s[0])+'</span>'
+        +'<span class="a" style="display:block;">'+esc(s[1])+'</span></button></div>';
+    });
+    h+='</div>';
+  });
+  main.innerHTML=h;
+  main.querySelectorAll("[data-mchk]").forEach(function(c){
+    c.addEventListener("change", function(){
+      var parts=c.getAttribute("data-mchk").split("|"), mi=+parts[0], si=+parts[1];
+      if(c.checked) missaSel[c.getAttribute("data-mchk")]={title:MISSA[mi].musicas[si][0],artist:MISSA[mi].musicas[si][1],momento:MISSA[mi].momento};
+      else delete missaSel[c.getAttribute("data-mchk")];
+      updateMissaSelbar();
+    });
+  });
+  main.querySelectorAll("[data-all]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var mi=+b.getAttribute("data-all");
+      MISSA[mi].musicas.forEach(function(s,si){ missaSel[mi+"|"+si]={title:s[0],artist:s[1],momento:MISSA[mi].momento}; });
+      renderMissa();
+    });
+  });
+  main.querySelectorAll("[data-mopen]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts=b.getAttribute("data-mopen").split("|"), mi=+parts[0], si=+parts[1];
+      openSong(MISSA[mi].musicas[si][0], MISSA[mi].musicas[si][1], null, MISSA[mi].momento);
+    });
+  });
+  updateMissaSelbar();
+}
+function updateMissaSelbar(){
+  var keys=Object.keys(missaSel), n=keys.length;
+  if(view.name!=="missa"||!n){ if(view.name==="missa"){ selbar.className="selbar"; selbar.innerHTML=""; } return; }
+  selbar.className="selbar show";
+  selbar.innerHTML='<div class="cnt">'+n+(n===1?" música marcada":" músicas marcadas")+'</div>'
+    +'<div class="acts"><button class="btn green" type="button" id="msCreate">Criar playlist</button>'
+    +'<button class="btn" type="button" id="msAdd">Adicionar</button>'
+    +'<button class="btn ghost" type="button" id="msClear">Limpar</button></div>';
+  document.getElementById("msClear").addEventListener("click", function(){ missaSel={}; renderMissa(); });
+  var buildSongs=function(){
+    var items=keys.map(function(k){ return missaSel[k]; });
+    var jobs=items.map(function(it){
+      var saved=findSaved(it.title,it.artist);
+      if(saved&&saved.lyric) return Promise.resolve(mkSong(it.title,it.artist,saved.lyric,saved.lrclibId,it.momento));
+      return lrclibSearch(it.title+" "+it.artist).then(function(list){
+        var best=null;
+        for(var i=0;i<list.length;i++) if(norm(list[i].trackName)===norm(it.title)){ best=list[i]; break; }
+        if(!best) best=list[0];
+        if(best&&best.plainLyrics) return mkSong(it.title,it.artist,best.plainLyrics,best.id,it.momento);
+        if(best) return lrclibGet(best.id).then(function(g){ return mkSong(it.title,it.artist,g.plainLyrics||"",best.id,it.momento); }).catch(function(){ return mkSong(it.title,it.artist,"",best.id,it.momento); });
+        return mkSong(it.title,it.artist,"",null,it.momento);
+      }).catch(function(){ return mkSong(it.title,it.artist,"",null,it.momento); });
+    });
+    return Promise.all(jobs);
+  };
+  document.getElementById("msCreate").addEventListener("click", function(){
+    openNameModal("Nova playlist", function(name){
+      toast("Buscando as letras…");
+      buildSongs().then(function(songs){
+        var pl=createPlaylist(name, songs);
+        missaSel={};
+        navStack=[]; go({name:"playlist", id:pl.id}, false);
+        toast("Playlist criada");
+      });
+    });
+  });
+  document.getElementById("msAdd").addEventListener("click", function(){
+    openPlaylistPicker(function(pl){
+      toast("Buscando as letras…");
+      buildSongs().then(function(songs){
+        addSongsTo(pl, songs);
+        missaSel={};
+        navStack=[]; go({name:"playlist", id:pl.id}, false);
+        toast("Adicionada a "+pl.name);
+      });
+    });
+  });
+}
+
+/* ---------- modais ---------- */
+function closeSheet(){ overlay.classList.remove("show"); sheet.innerHTML=""; }
+overlay.addEventListener("click", function(e){ if(e.target===overlay) closeSheet(); });
+function openNameModal(title, cb, initial){
+  sheet.innerHTML='<h3>'+esc(title)+'</h3>'
+    +'<form id="nmForm"><input type="text" id="nmInput" placeholder="Nome da playlist" value="'+esc(initial||"")+'" autocomplete="off">'
+    +'<div class="macts"><button class="btn" type="button" id="nmCancel">Cancelar</button>'
+    +'<button class="btn gold" type="submit" style="font-weight:900;letter-spacing:.04em;">CRIAR</button></div></form>';
+  overlay.classList.add("show");
+  setTimeout(function(){ var i=document.getElementById("nmInput"); if(i){ i.focus(); i.select(); } },80);
+  document.getElementById("nmCancel").addEventListener("click", closeSheet);
+  document.getElementById("nmForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=document.getElementById("nmInput").value.trim();
+    if(!name){ toast("Dê um nome à playlist", true); return; }
+    closeSheet(); cb(name);
+  });
+}
+function openConfirm(text, cb, yesLabel){
+  sheet.innerHTML='<h3>'+esc(text)+'</h3>'
+    +'<div class="macts"><button class="btn" type="button" id="cfNo">Cancelar</button>'
+    +'<button class="btn red" type="button" id="cfYes" style="background:#5a1a1a;color:#ffd7d7;">'+esc(yesLabel||"Excluir")+'</button></div>';
+  overlay.classList.add("show");
+  document.getElementById("cfNo").addEventListener("click", closeSheet);
+  document.getElementById("cfYes").addEventListener("click", function(){ closeSheet(); cb(); });
+}
+/* seletor estilo Spotify: busca, "Nova playlist" fixa no topo, toque adiciona na hora */
+function openPlaylistPicker(cb){
+  var filter="";
+  function draw(){
+    var list=db.playlists.filter(function(pl){ return !filter || norm(pl.name).indexOf(norm(filter))>=0; });
+    sheet.innerHTML='<div class="topfix"><h3>Adicionar à playlist</h3>'
+      +'<input type="text" id="pkSearch" placeholder="Procurar uma playlist" value="'+esc(filter)+'"></div>'
+      +'<button class="plcard" type="button" id="pkNew"><span class="sq">＋</span><span class="grow" style="min-width:0;"><span class="n" style="display:block;">Nova playlist</span></span></button>'
+      +(list.length? list.map(function(pl){
+          return '<button class="plcard" type="button" data-pk="'+pl.id+'"><span class="sq">🎵</span>'
+            +'<span class="grow" style="min-width:0;"><span class="n" style="display:block;">'+esc(pl.name)+'</span>'
+            +'<span class="c" style="display:block;">'+pl.songs.length+(pl.songs.length===1?" música":" músicas")+'</span></span></button>';
+        }).join("") : '<div class="status">Nenhuma playlist encontrada.</div>')
+      +'<div class="macts"><button class="btn" type="button" id="pkDone" style="flex:1;">Pronto</button></div>';
+    var inp=document.getElementById("pkSearch");
+    inp.addEventListener("input", function(){ filter=inp.value; draw();
+      var n=document.getElementById("pkSearch"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); });
+    document.getElementById("pkDone").addEventListener("click", closeSheet);
+    document.getElementById("pkNew").addEventListener("click", function(){
+      openNameModal("Nova playlist", function(name){
+        var pl=createPlaylist(name, []);
+        closeSheet(); cb(pl);
+      });
+    });
+    sheet.querySelectorAll("[data-pk]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var pl=findPlaylist(b.getAttribute("data-pk"));
+        closeSheet(); if(pl) cb(pl);
+      });
+    });
+  }
+  draw();
+  overlay.classList.add("show");
+}
+
+/* ---------- PDF (gerado no navegador, colorido, com Tom: ______ em branco) ----------
+   A biblioteca jsPDF NÃO entra na abertura: ela é carregada de forma
+   assíncrona só quando um PDF é pedido. Se o CDN falhar, o app abre e
+   funciona normalmente; o aviso aparece apenas no momento de gerar o PDF. */
+var jspdfPromise=null;
+function loadJsPDF(){
+  if(window.jspdf) return Promise.resolve(true);
+  if(jspdfPromise) return jspdfPromise;
+  jspdfPromise=new Promise(function(resolve){
+    var sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    sc.async=true;
+    sc.onload=function(){ resolve(!!window.jspdf); };
+    sc.onerror=function(){ jspdfPromise=null; resolve(false); };
+    document.head.appendChild(sc);
+  });
+  return jspdfPromise;
+}
+function pdfDoc(){ return new window.jspdf.jsPDF({unit:"pt", format:"a4"}); }
+function pdfHeader(doc, title, sub){
+  var w=doc.internal.pageSize.getWidth();
+  doc.setFillColor(24,24,34); doc.rect(0,0,w,86,"F");
+  doc.setFillColor(232,184,75); doc.rect(0,86,w,4,"F");
+  doc.setTextColor(232,184,75); doc.setFont("helvetica","bold"); doc.setFontSize(19);
+  doc.text(doc.splitTextToSize(title, w-80)[0], 40, 40);
+  doc.setTextColor(220,220,228); doc.setFont("helvetica","normal"); doc.setFontSize(12.5);
+  doc.text(doc.splitTextToSize(sub||"", w-80)[0]||"", 40, 62);
+  doc.setTextColor(30,30,30);
+  return 116;
+}
+function shareSongPDF(s){
+  if(!s.lyric){ toast("Sem letra para gerar o PDF.", true); return; }
+  loadJsPDF().then(function(ok){
+    if(!ok){ toast("Não foi possível carregar a biblioteca de PDF. Confira a internet e tente de novo.", true); return; }
+    buildSongPDF(s);
+  });
+}
+function buildSongPDF(s){
+  var doc=pdfDoc(), w=doc.internal.pageSize.getWidth(), hgt=doc.internal.pageSize.getHeight();
+  var y=pdfHeader(doc, s.title, s.artist);
+  doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(120,90,10);
+  doc.text("Tom: ______", 40, y); y+=24;
+  doc.setTextColor(30,30,30);
+  var st=stanzasOf(s.lyric), refs=refrainSet(st), seen={};
+  st.forEach(function(p){
+    var k=norm(p), isRef=!!refs[k], repeat=isRef&&seen[k]; seen[k]=true;
+    var lines=doc.splitTextToSize(p, w-95);
+    var need=lines.length*15.5+(repeat?18:0)+16;
+    if(y+need>hgt-50){ doc.addPage(); y=50; }
+    if(repeat){
+      doc.setFillColor(255,107,87); doc.roundedRect(40, y-11, 62, 15, 3, 3, "F");
+      doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont("helvetica","bold");
+      doc.text("REFRÃO", 48, y); y+=8; doc.setTextColor(30,30,30);
+    }
+    doc.setFillColor(201,150,46); doc.rect(40, y-10, 3, lines.length*15.5+2, "F");
+    doc.setFont("helvetica", isRef?"bold":"normal"); doc.setFontSize(12);
+    doc.text(lines, 55, y); y+=lines.length*15.5+16;
+  });
+  doc.save(sanitize(s.title)+".pdf");
+}
+function sharePlaylistPDF(pl){
+  if(!pl.songs.length){ toast("A playlist está vazia.", true); return; }
+  loadJsPDF().then(function(ok){
+    if(!ok){ toast("Não foi possível carregar a biblioteca de PDF. Confira a internet e tente de novo.", true); return; }
+    buildPlaylistPDF(pl);
+  });
+}
+function buildPlaylistPDF(pl){
+  var doc=pdfDoc(), w=doc.internal.pageSize.getWidth(), hgt=doc.internal.pageSize.getHeight();
+  var y=pdfHeader(doc, pl.name, pl.songs.length+(pl.songs.length===1?" música":" músicas"));
+  var idx=0;
+  var jobs=pl.songs.map(function(s){ return s; });
+  var renderNext=function(){
+    if(idx>=jobs.length){ doc.save(sanitize(pl.name)+".pdf"); return; }
+    var s=jobs[idx]; idx++;
+    var proceed=function(lyric){
+      if(idx>1){ doc.addPage(); y=50; }
+      doc.setFillColor(24,24,34); doc.rect(0,y-34,w,58,"F");
+      doc.setFillColor(232,184,75); doc.rect(0,y+24,w,3,"F");
+      doc.setTextColor(232,184,75); doc.setFont("helvetica","bold"); doc.setFontSize(16);
+      doc.text(doc.splitTextToSize(idx+". "+s.title, w-80)[0], 40, y-8);
+      doc.setTextColor(220,220,228); doc.setFont("helvetica","normal"); doc.setFontSize(11.5);
+      doc.text(doc.splitTextToSize(s.artist+(s.momento?" · "+s.momento:""), w-80)[0]||"", 40, y+12);
+      y+=52;
+      doc.setTextColor(120,90,10); doc.setFont("helvetica","bold"); doc.setFontSize(12);
+      doc.text("Tom: ______", 40, y); y+=22; doc.setTextColor(30,30,30);
+      if(!lyric){ doc.setFont("helvetica","italic"); doc.setFontSize(11.5); doc.text("Letra não encontrada.", 40, y); y+=20; renderNext(); return; }
+      var st=stanzasOf(lyric);
+      var savedSong=currentSong; currentSong={title:s.title};
+      var refs=refrainSet(st); currentSong=savedSong;
+      var seen={};
+      st.forEach(function(p){
+        var k=norm(p), isRef=!!refs[k], repeat=isRef&&seen[k]; seen[k]=true;
+        var lines=doc.splitTextToSize(p, w-95);
+        var need=lines.length*15+(repeat?18:0)+14;
+        if(y+need>hgt-50){ doc.addPage(); y=50; }
+        if(repeat){
+          doc.setFillColor(255,107,87); doc.roundedRect(40, y-11, 62, 15, 3, 3, "F");
+          doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont("helvetica","bold");
+          doc.text("REFRÃO", 48, y); y+=8; doc.setTextColor(30,30,30);
+        }
+        doc.setFillColor(201,150,46); doc.rect(40, y-10, 3, lines.length*15+2, "F");
+        doc.setFont("helvetica", isRef?"bold":"normal"); doc.setFontSize(11.5);
+        doc.text(lines, 55, y); y+=lines.length*15+14;
+      });
+      renderNext();
+    };
+    if(s.lyric) proceed(s.lyric);
+    else {
+      lrclibSearch(s.title+" "+s.artist).then(function(list){
+        var best=null;
+        for(var i=0;i<list.length;i++) if(norm(list[i].trackName)===norm(s.title)){ best=list[i]; break; }
+        if(!best) best=list[0];
+        if(best&&best.plainLyrics){ s.lyric=best.plainLyrics; save(); proceed(s.lyric); }
+        else if(best) lrclibGet(best.id).then(function(g){ s.lyric=g.plainLyrics||""; save(); proceed(s.lyric); }).catch(function(){ proceed(""); });
+        else proceed("");
+      }).catch(function(){ proceed(""); });
+    }
+  };
+  renderNext();
+}
+function sanitize(s){ return (s||"letra").replace(/[\\/:*?"<>|]/g,"").slice(0,60)||"letra"; }
+
+/* ---------- MISSA COMPLETA: playlist fixa semeada da lista da Missa ----------
+   Criada uma única vez, ao abrir o app, somente se ainda não existir uma
+   playlist com esse nome na biblioteca deste aparelho. Nunca apaga, sobrescreve
+   ou reordena playlists e favoritos já salvos. As músicas entram sem letra
+   salva: a letra é buscada ao vivo ao abrir cada uma, como nas playlists
+   criadas pela aba Missa. Músicas repetidas em dois momentos entram como
+   itens separados, um por momento. */
+function seedMissaCompleta(){
+  var exists=db.playlists.some(function(pl){ return norm(pl.name)===norm("MISSA COMPLETA"); });
+  if(exists) return;
+  var songs=[];
+  MISSA.forEach(function(m){
+    m.musicas.forEach(function(s){ songs.push(mkSong(s[0], s[1], "", null, m.momento)); });
+  });
+  db.playlists.push({ id:uid(), name:"MISSA COMPLETA", songs:songs, fixed:true, created:Date.now() });
+  save();
+}
+try{ seedMissaCompleta(); }catch(e){}
+
+/* ---------- baixar cópia do próprio HTML ---------- */
+function downloadSelf(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html], {type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="letras-pocket.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+
+/* ---------- abertura protegida ----------
+   Se qualquer coisa inesperada falhar na inicialização, o usuário vê uma
+   mensagem legível sobre o fundo escuro do app — nunca uma página em branco. */
+function showBootError(){
+  try{
+    main.innerHTML='<div style="padding:34px 22px;text-align:center;">'
+      +'<p style="font-size:19px;font-weight:800;margin:0 0 10px;">Algo falhou ao abrir o Letras Pocket.</p>'
+      +'<p style="color:#a7a7b5;font-size:15px;line-height:1.55;margin:0 0 20px;">Toque no botão abaixo para tentar de novo. Se continuar, abra o link no navegador do aparelho (Safari no iPhone, Chrome no Android).</p>'
+      +'<button type="button" id="bootRetry" style="background:#e8b84b;color:#191204;border:none;border-radius:12px;padding:13px 26px;font-size:16px;font-weight:800;">Tentar de novo</button></div>';
+    var b=document.getElementById("bootRetry");
+    if(b) b.addEventListener("click", function(){ location.reload(); });
+  }catch(e){}
+}
+try{
+  render();
+  if(window.__lpBootTimer){ clearTimeout(window.__lpBootTimer); window.__lpBootTimer=null; }
+}catch(err){
+  if(window.__lpBootTimer){ clearTimeout(window.__lpBootTimer); window.__lpBootTimer=null; }
+  showBootError();
+}
+</script>
+</body>
+</html>
