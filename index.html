@@ -590,12 +590,15 @@
   }
   .plcard .n{ font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .plcard .c{ font-size:13px; color:var(--muted); margin-top:2px; }
-  /* ---------- deslizar para apagar (estilo WhatsApp) ----------
-     A linha desliza para a esquerda e revela atrás o botão vermelho;
-     tocar nele abre a confirmação de sempre — nada é apagado pelo
-     gesto em si. Só existe onde o item já pode ser apagado/removido
-     hoje; a rolagem vertical não é afetada (touch-action: pan-y e o
-     gesto só engata quando o arrasto é claramente horizontal). */
+  /* ---------- deslizar para apagar (estilo Apple Mail) ----------
+     A linha desliza para a esquerda e a faixa vermelha com a lixeira
+     abre progressivamente seguindo o dedo; arrastar até perto do fim
+     (ou tocar na faixa já aberta) APAGA NA HORA, sem confirmação — a
+     linha colapsa e o item some, e a barrinha do Desfazer aparece
+     logo acima da barra de abas. Só existe onde o item já pode ser
+     apagado/removido hoje; a rolagem vertical não é afetada
+     (touch-action: pan-y e o gesto só engata quando o arrasto é
+     claramente horizontal). */
   .swipe-wrap{
     position:relative; overflow:hidden; background:#e03131;
     border-bottom:1px solid var(--line);
@@ -606,9 +609,14 @@
     background:#e03131; color:#fff; border:none; border-radius:0;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     font-size:13.5px; font-weight:700; padding:0; min-height:0;
+    transition:width .22s ease;
   }
-  .swipe-action svg{ width:26px; height:26px; flex:none; }
+  .swipe-action svg{ width:26px; height:26px; flex:none; transition:transform .15s ease; }
   .swipe-action:active{ background:#c92a2a; }
+  /* arrasto longo o bastante para apagar ao soltar: a faixa escurece
+     e a lixeira cresce um pouco, avisando que soltar apaga na hora */
+  .swipe-wrap.sw-full .swipe-action{ background:#c92a2a; }
+  .swipe-wrap.sw-full .swipe-action svg{ transform:scale(1.2); }
   .swipe-fg{
     position:relative; z-index:1; background:var(--bg);
     touch-action:pan-y; transition:transform .22s ease;
@@ -896,6 +904,33 @@
   }
   #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   #toast.red{ background:#b3261e; border-color:#b3261e; color:#fff; }
+
+  /* ---------- barrinha do Desfazer (exclusão pelo gesto do Mail) ----------
+     Flutua logo ACIMA da barra de abas: a base fica a --tabh + 24px
+     do rodapé, então não cobre as abas nem o círculo da Missa (que
+     sobe 16px para fora da barra — sobram 8px de respiro). Fundo
+     marrom bem escuro com texto claro e o botão em dourado: legível
+     igual no tema claro e no Modo legenda (onde ganha a borda
+     dourada suave para se separar do fundo escuro da página). */
+  #undobar{
+    position:fixed; left:12px; right:12px; max-width:560px; margin:0 auto;
+    bottom: calc(var(--tabh) + 24px); z-index:130;
+    background:#2a2114; color:#fdf6e0; border:1px solid rgba(238,201,111,.45);
+    border-radius:14px; padding:10px 8px 10px 16px;
+    box-shadow:0 12px 32px rgba(0,0,0,.38);
+    display:none; align-items:center; justify-content:space-between; gap:14px;
+  }
+  #undobar.show{ display:flex; animation:undoin .25s ease; }
+  @keyframes undoin{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+  #undobar .umsg{ font-size:14.5px; font-weight:600; }
+  #undoBtn{
+    background:none; border:none; color:#eec96f; flex:none;
+    font-size:15px; font-weight:700; letter-spacing:.02em;
+    padding:10px 12px; min-height:2.75rem; cursor:pointer;
+  }
+  @media (prefers-reduced-motion: reduce){
+    #undobar.show{ animation:none; }
+  }
 
   /* ---------- painel de tamanho da letra (pinça + deslizante) ----------
      Fundo transparente que cobre a tela enquanto o painel está aberto:
@@ -1371,6 +1406,7 @@
   <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
   <div class="overlay pvoverlay" id="pvOverlay"><div class="sheet" id="pvSheet"></div></div>
   <div id="toast"></div>
+  <div id="undobar" role="status"><span class="umsg" id="undoMsg"></span><button id="undoBtn" type="button">Desfazer</button></div>
   <div id="fpBackdrop"></div>
   <div id="fontPanel" role="dialog" aria-label="Tamanho da letra">
     <div class="fp-sliderow">
@@ -3269,8 +3305,12 @@ function renderFavoritos(){
   } else {
     h+='<p class="pagesub">'+db.favorites.length+(db.favorites.length===1?" música salva":" músicas salvas")+'</p>';
     db.favorites.forEach(function(f,i){
-      h+='<button class="row" type="button" data-fav="'+i+'"><span class="grow"><span class="t" style="display:block;">'+esc(f.title)+'</span>'
-        +'<span class="a" style="display:block;">'+esc(f.artist)+'</span></span><span class="chev">›</span></button>';
+      /* deslizar para apagar (estilo Mail): a linha ganha o invólucro
+         com a faixa vermelha; o toque de sempre segue abrindo a música */
+      h+='<div class="swipe-wrap" data-swipe-fav="'+i+'">'
+        +swipeActionHtml("Apagar", "Apagar "+esc(f.title)+" dos Favoritos")
+        +'<div class="row swipe-fg"><button class="grow" type="button" data-fav="'+i+'" style="background:none;border:none;color:inherit;text-align:left;padding:2px 0;min-width:0;"><span class="t" style="display:block;">'+esc(f.title)+'</span>'
+        +'<span class="a" style="display:block;">'+esc(f.artist)+'</span></button><span class="chev">›</span></div></div>';
     });
   }
   main.innerHTML=h;
@@ -3280,21 +3320,37 @@ function renderFavoritos(){
       openSong(f.title, f.artist, f.lrclibId, f.momento);
     });
   });
+  main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
+    attachSwipe(wrap, null, function(){
+      removeFavInstant(+wrap.getAttribute("data-swipe-fav"));
+    });
+  });
 }
 
-/* ---------- deslizar para apagar (estilo WhatsApp) ----------
-   Arrastar a linha da direita para a esquerda revela o botão vermelho
-   (Apagar/Remover); tocar nele abre a MESMA confirmação que o app já
-   usa hoje — o gesto sozinho nunca apaga nada. Arrastar de volta ou
-   soltar antes da metade cancela e a linha volta ao lugar.
+/* ---------- deslizar para apagar (estilo Apple Mail) ----------
+   Pedido do Daniel (14/12/2026), testando a primeira opção: arrastar
+   a linha para a esquerda faz a faixa vermelha com a lixeira abrir
+   progressivamente seguindo o dedo; arrastar até perto do fim (mais
+   da metade da linha) OU tocar na faixa já aberta APAGA NA HORA, sem
+   nenhuma pergunta — a linha desliza para fora e colapsa, igual ao
+   Mail. No lugar da confirmação entra o DESFAZER: a barrinha escura
+   logo acima da barra de abas (showUndo) fica ~5s e restaura o item
+   EXATAMENTE como estava (mesma posição; playlist com todas as
+   músicas). Soltar antes da metade da faixa (44px) fecha; entre 44px
+   e o limiar do arrasto total, a faixa fica aberta esperando o toque.
    O gesto só é montado onde a ação de apagar/remover já existe hoje
    para aquele item e usuário:
    - lista de playlists: playlists próprias (Excluir) e salvas de um
      compartilhamento (Remover da minha conta); a MISSA COMPLETA, que
      é indeletável, NÃO ganha invólucro nem botão;
-   - página da playlist: só nas linhas que já desenham o botão
-     "Remover" (músicas próprias, adições próprias de quem salvou e
-     contribuições que o usuário já pode remover hoje).
+   - página da playlist: músicas próprias, adições próprias de quem
+     salvou e CONTRIBUIÇÕES públicas — todas apagam na hora com
+     Desfazer; a contribuição é remota (vale para todos que
+     salvaram), então o documento é apagado no Firestore logo depois
+     e o Desfazer o recria com o mesmo conteúdo e o mesmo createdAt,
+     de volta à mesma posição para todos (se o apagamento remoto
+     falhar, a música volta sozinha para a lista, com aviso);
+   - favoritos: apaga na hora com Desfazer.
    Conflitos: o gesto só engata com arrasto claramente horizontal
    (|dx| > |dy| após 9px) e o CSS usa touch-action:pan-y, então a
    rolagem vertical segue normal; fica desligado no modo de editar a
@@ -3330,11 +3386,46 @@ function closeSwipeWrap(wrap){
 function closeAllSwipes(except){
   document.querySelectorAll(".swipe-wrap.sw-open").forEach(function(w){ if(w!==except) closeSwipeWrap(w); });
 }
-function attachSwipe(wrap, onAction){
+/* colapso da linha ao apagar pelo gesto: a linha desliza para fora
+   e a altura fecha até sumir; só então o item é removido de verdade
+   e a lista redesenha (o commit). Com movimento reduzido, apaga
+   direto, sem animação. */
+function collapseSwipeRow(wrap, commit){
+  var fg=wrap.querySelector(".swipe-fg");
+  var reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!fg || reduced || !wrap.parentNode){ commit(); return; }
+  wrap.style.pointerEvents="none";
+  if(swipeOpenWrap===wrap) swipeOpenWrap=null;
+  var h=wrap.offsetHeight, w=wrap.offsetWidth;
+  wrap.style.height=h+"px";
+  fg.style.transition="transform .16s ease-in";
+  fg.style.transform="translateX(-"+(w+8)+"px)";
+  wrap.style.transition="height .26s ease .08s, opacity .26s ease .08s, border-width .26s ease .08s";
+  setTimeout(function(){ wrap.style.height="0px"; wrap.style.opacity="0"; wrap.style.borderBottomWidth="0px"; }, 40);
+  setTimeout(commit, 350);
+}
+/* attachSwipe(wrap, onAction, onMailDelete):
+   - SEM onMailDelete (caminho simples, mantido para usos futuros):
+     o arrasto revela a faixa de 88px e tocar nela chama onAction;
+   - COM onMailDelete (estilo Mail, o usado em todas as listas hoje):
+     a faixa cresce seguindo o dedo até a largura toda da linha;
+     soltar além do limiar (metade da linha, no mínimo 150px) apaga
+     na hora com o colapso; tocar na faixa já aberta também apaga. */
+function attachSwipe(wrap, onAction, onMailDelete){
   var fg=wrap.querySelector(".swipe-fg"), act=wrap.querySelector(".swipe-action");
   if(!fg || !act) return;
+  var mail=typeof onMailDelete==="function";
   act.tabIndex=-1; act.setAttribute("aria-hidden","true");
   var pid=null, startX=0, startY=0, baseX=0, curX=0, dragging=false, engaged=false, moved=0;
+  function fullThreshold(){ return Math.max(150, wrap.offsetWidth*0.5); }
+  function fireDelete(){
+    wrap.classList.remove("sw-full");
+    collapseSwipeRow(wrap, function(){ if(onMailDelete) onMailDelete(wrap); });
+  }
+  function resetStrip(){
+    act.style.transition=""; act.style.width="";
+    wrap.classList.remove("sw-full");
+  }
   fg.addEventListener("pointerdown", function(e){
     if(swipeDisabled()) return;
     if(e.pointerType==="mouse" && e.button!==0) return;
@@ -3355,12 +3446,22 @@ function attachSwipe(wrap, onAction){
       if(Math.abs(dx)<9 && Math.abs(dy)<9) return;
       if(Math.abs(dy)>=Math.abs(dx)){ dragging=false; return; } /* vertical: a rolagem segue normal */
       engaged=true; fg.style.transition="none"; closeAllSwipes(wrap);
+      if(mail) act.style.transition="none";
       /* arrasto confirmado: agora sim captura o ponteiro, para seguir
          o dedo/mouse até o fim do gesto mesmo fora da linha */
       try{ fg.setPointerCapture(e.pointerId); }catch(err){}
     }
     moved=Math.max(moved, Math.abs(dx));
-    curX=Math.max(-SWIPE_W, Math.min(0, baseX+dx));
+    if(mail){
+      /* a linha segue o dedo até o fim e a faixa vermelha cresce
+         junto, progressivamente; passou do limiar, a faixa ganha o
+         aviso visual de que soltar apaga na hora */
+      curX=Math.max(-wrap.offsetWidth, Math.min(0, baseX+dx));
+      act.style.width=Math.max(SWIPE_W, -curX)+"px";
+      wrap.classList.toggle("sw-full", -curX>=fullThreshold());
+    } else {
+      curX=Math.max(-SWIPE_W, Math.min(0, baseX+dx));
+    }
     fg.style.transform="translateX("+curX+"px)";
   });
   function finishSwipe(){
@@ -3372,17 +3473,19 @@ function attachSwipe(wrap, onAction){
       wrap._swipeSuppress=true;
       setTimeout(function(){ wrap._swipeSuppress=false; }, 400);
     }
+    if(mail && -curX>=fullThreshold()){ fireDelete(); return; }
     if(curX<=-SWIPE_W/2) swipeSetX(wrap, fg, -SWIPE_W, true);
     else swipeSetX(wrap, fg, 0, false);
+    if(mail) resetStrip();
   }
   fg.addEventListener("pointerup", finishSwipe);
   fg.addEventListener("pointercancel", function(){
     if(!dragging) return;
     dragging=false;
-    if(engaged){ fg.style.transition=""; swipeSetX(wrap, fg, baseX, baseX!==0); }
+    if(engaged){ fg.style.transition=""; swipeSetX(wrap, fg, baseX, baseX!==0); if(mail) resetStrip(); }
   });
   /* o clique que vem logo depois do arrasto não ativa a linha; e, com
-     o botão revelado, tocar na linha só fecha o gesto */
+     a faixa revelada, tocar na linha só fecha o gesto */
   wrap.addEventListener("click", function(e){
     if(wrap._swipeSuppress){
       e.preventDefault(); e.stopPropagation(); wrap._swipeSuppress=false; return;
@@ -3393,30 +3496,152 @@ function attachSwipe(wrap, onAction){
   }, true);
   act.addEventListener("click", function(e){
     e.stopPropagation();
+    if(mail){ fireDelete(); return; }
     closeSwipeWrap(wrap);
     if(onAction) onAction(wrap);
   });
 }
-/* exclusão a partir da LISTA de playlists: a mesma confirmação e o
-   mesmo efeito do "Excluir" do menu da página da playlist */
-function confirmDeletePlaylistFromList(pl){
+/* ---------- DESFAZER (o substituto da confirmação no gesto Mail) ----------
+   A cada exclusão pelo gesto, a barrinha escura aparece logo acima
+   da barra de abas com o que foi removido e o botão "Desfazer" em
+   dourado; fica ~5s e some sozinha. O restore devolve o item
+   EXATAMENTE como estava (mesmo objeto, mesma posição na lista).
+   Se outra exclusão acontecer com a barrinha aberta, ela passa a
+   valer para a mais recente e o tempo recomeça — e a exclusão
+   anterior se torna definitiva: é aí que roda o finalize dela (na
+   playlist própria, revogar os links de compartilhamento, que não
+   têm como voltar atrás; por isso a revogação espera o Desfazer
+   expirar em vez de acontecer no ato da exclusão). */
+var undoCtx=null, undoTimer=null;
+function showUndo(label, restore, finalize, tag){
+  if(undoCtx && undoCtx.finalize){ try{ undoCtx.finalize(); }catch(e){} }
+  clearTimeout(undoTimer);
+  undoCtx={ restore:restore, finalize:finalize||null, tag:tag||null };
+  document.getElementById("undoMsg").textContent=label;
+  document.getElementById("undobar").classList.add("show");
+  var t=document.getElementById("toast"); if(t) t.className="";
+  undoTimer=setTimeout(dismissUndo, 5000);
+}
+function dismissUndo(){
+  clearTimeout(undoTimer);
+  document.getElementById("undobar").classList.remove("show");
+  if(undoCtx && undoCtx.finalize){ try{ undoCtx.finalize(); }catch(e){} }
+  undoCtx=null;
+}
+document.getElementById("undoBtn").addEventListener("click", function(){
+  if(!undoCtx) return;
+  clearTimeout(undoTimer);
+  var r=undoCtx.restore; undoCtx=null;
+  document.getElementById("undobar").classList.remove("show");
+  if(r) r();
+});
+/* exclusão de playlist própria a partir da LISTA, pelo gesto: apaga
+   na hora, sem confirmação; o Desfazer devolve a playlist com todas
+   as músicas e na mesma posição. Os links de compartilhamento dela
+   só são revogados quando o Desfazer expira (finalize do showUndo) —
+   desfazer antes disso mantém os links vivos, como se nada tivesse
+   acontecido. */
+function deletePlaylistInstant(pl){
   if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
-  openConfirm("Excluir a playlist “"+pl.name+"”?", function(){
-    /* links de compartilhamento desta playlist são revogados junto */
+  var idx=db.playlists.indexOf(pl); if(idx<0) return;
+  db.playlists.splice(idx,1); save();
+  if(view.name==="playlists") renderPlaylists();
+  showUndo("Playlist excluída", function(){
+    db.playlists.splice(Math.min(idx, db.playlists.length), 0, pl); save();
+    if(view.name==="playlists") renderPlaylists();
+  }, function(){
     (db.myShares||[]).filter(function(m){ return m.playlistId===pl.id && !m.revoked; })
       .forEach(function(m){ try{ revokeShare(m); }catch(e){} });
-    db.playlists=db.playlists.filter(function(p){ return p.id!==pl.id; }); save();
-    navStack=[]; view={name:"playlists"}; render();
   });
 }
-/* remoção da conta a partir da LISTA: a mesma confirmação e o mesmo
-   efeito do "Remover da minha conta" da página da playlist salva */
-function confirmUnsavePlaylistFromList(pl){
-  openConfirm("Remover esta playlist da sua conta? A original continua com "+(pl.sharedRef.ownerName||"o dono")+" — só o salvamento sai da sua conta.", function(){
-    db.playlists=db.playlists.filter(function(p){ return p.id!==pl.id; }); save();
-    navStack=[]; view={name:"playlists"}; render();
-    toast("Playlist removida da sua conta");
-  }, "Remover");
+/* remoção da conta a partir da LISTA, pelo gesto: sai na hora, sem
+   confirmação; o Desfazer devolve a playlist salva na mesma posição
+   (a original continua com o dono, como sempre) */
+function unsavePlaylistInstant(pl){
+  var idx=db.playlists.indexOf(pl); if(idx<0) return;
+  db.playlists.splice(idx,1); save();
+  if(view.name==="playlists") renderPlaylists();
+  showUndo("Playlist removida", function(){
+    db.playlists.splice(Math.min(idx, db.playlists.length), 0, pl); save();
+    if(view.name==="playlists") renderPlaylists();
+  });
+}
+/* música de playlist própria, pelo gesto: sai na hora; o Desfazer a
+   devolve na mesma posição dentro da playlist */
+function removeSongInstant(pl, idx){
+  var s=pl.songs[idx]; if(!s) return;
+  if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
+  pl.songs.splice(idx,1); markKeptByUser(pl); save();
+  if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+  showUndo("Música removida", function(){
+    pl.songs.splice(Math.min(idx, pl.songs.length), 0, s); save();
+    if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+  });
+}
+/* adição própria numa playlist salva, pelo gesto: sai na hora só da
+   versão de quem recebeu; o Desfazer a devolve na mesma posição */
+function removeExtraInstant(pl, idx){
+  var s=extrasOf(pl)[idx]; if(!s) return;
+  extrasOf(pl).splice(idx,1); save();
+  if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+  showUndo("Música removida", function(){
+    extrasOf(pl).splice(Math.min(idx, extrasOf(pl).length), 0, s); save();
+    if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+  });
+}
+/* contribuição pública, pelo gesto (ou pela lixeirinha da linha):
+   sai da lista na hora, sem confirmação, e o documento é apagado no
+   Firestore em seguida; o Desfazer a devolve na mesma posição para
+   todos — o documento é recriado com o MESMO conteúdo e o MESMO
+   createdAt (a ordem das contribuições é por createdAt), ganhando
+   só um id novo. Se o apagamento remoto FALHAR (sem conexão), a
+   música volta sozinha para a lista, a barrinha daquela exclusão
+   sai e o aviso de erro aparece: nada some sem ter sumido de
+   verdade. */
+function removeContribInstant(pl, c){
+  if(!c) return;
+  var token=shareTokenOf(pl);
+  var arr=token? (contribsCache[token]||[]) : [];
+  var idx=arr.indexOf(c); if(idx<0) return;
+  var tag="contrib:"+c.id;
+  arr.splice(idx,1);
+  if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+  var undone=false;
+  showUndo("Música removida", function(){
+    undone=true;
+    var rec={ shareToken:c.shareToken||token, key:c.key, title:c.title, artist:c.artist,
+              lyric:c.lyric||"", lrclibId:c.lrclibId||null, momento:c.momento||"",
+              byUid:c.byUid||"", byEmail:c.byEmail||"", byName:c.byName||"",
+              createdAt:(c.createdAt!=null? c.createdAt : Date.now()) };
+    var put=function(){
+      arr.splice(Math.min(idx, arr.length), 0, c);
+      if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+    };
+    if(fbDb){
+      fbDb.collection("contribs").add(rec).then(function(ref){ c.id=ref.id; put(); })
+        .catch(function(){ put(); toast("Não foi possível restaurar no servidor agora — ela voltou nesta tela, confira a conexão.", true); });
+    } else put();
+  }, null, tag);
+  if(fbDb){
+    fbDb.collection("contribs").doc(c.id).delete().catch(function(){
+      if(undone) return;
+      arr.splice(Math.min(idx, arr.length), 0, c);
+      if(undoCtx && undoCtx.tag===tag) dismissUndo();
+      if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
+      toast("Não foi possível remover agora. Confira a conexão e tente de novo.", true);
+    });
+  }
+}
+/* favorito, pelo gesto na lista de Favoritos: sai na hora; o
+   Desfazer o devolve na mesma posição */
+function removeFavInstant(idx){
+  var f=db.favorites[idx]; if(!f) return;
+  db.favorites.splice(idx,1); save();
+  if(view.name==="favoritos") renderFavoritos();
+  showUndo("Favorito removido", function(){
+    db.favorites.splice(Math.min(idx, db.favorites.length), 0, f); save();
+    if(view.name==="favoritos") renderFavoritos();
+  });
 }
 
 /* ---------- PLAYLISTS (lista) ---------- */
@@ -3443,8 +3668,9 @@ function renderPlaylists(){
       /* MISSA COMPLETA: indeletável — sem invólucro de deslizar e sem botão de apagar */
       h+=card;
     } else if(pl.sharedRef){
-      /* playlist salva de um compartilhamento: o deslizar revela o
-         "Remover" que corresponde ao "Remover da minha conta" dela */
+      /* playlist salva de um compartilhamento: o deslizar (estilo
+         Mail) remove o salvamento da conta na hora, com Desfazer —
+         corresponde ao "Remover da minha conta" dela */
       h+='<div class="swipe-wrap" data-swipe-pl="'+pl.id+'">'
         +swipeActionHtml("Remover", "Remover "+esc(pl.name)+" da minha conta")
         +card.replace('class="plcard"', 'class="plcard swipe-fg"')
@@ -3469,15 +3695,17 @@ function renderPlaylists(){
   main.querySelectorAll("[data-pl]").forEach(function(b){
     b.addEventListener("click", function(){ go({name:"playlist", id:b.getAttribute("data-pl")}); });
   });
-  /* deslizar para apagar/remover: o botão revelado abre a confirmação
-     de sempre (excluir a própria ou remover o salvamento) */
+  /* deslizar para apagar/remover, estilo Mail: arrasto total ou toque
+     na faixa aberta apaga na hora, sem confirmação, com o Desfazer
+     logo acima da barra de abas (excluir a própria ou remover o
+     salvamento da conta) */
   main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
-    attachSwipe(wrap, function(){
+    attachSwipe(wrap, null, function(){
       var p=findPlaylist(wrap.getAttribute("data-swipe-pl"));
       if(!p) return;
       if(isMissaList(p)){ toast(MISSA_APAGAR_MSG, true); return; }
-      if(p.sharedRef) confirmUnsavePlaylistFromList(p);
-      else confirmDeletePlaylistFromList(p);
+      if(p.sharedRef) unsavePlaylistInstant(p);
+      else deletePlaylistInstant(p);
     });
   });
 }
@@ -3872,13 +4100,21 @@ function renderPlaylist(id){
     }
   }
   main.innerHTML=h;
-  /* deslizar para remover: o botão revelado aciona o MESMO botão
-     "Remover" da linha, que abre a confirmação de sempre com as
-     regras de cada tipo de música (própria, adição, contribuição) */
+  /* deslizar para remover, estilo Mail: em TODAS as linhas com gesto
+     (músicas próprias, adições de quem salvou e contribuições
+     públicas), o arrasto total ou o toque na faixa aberta remove na
+     hora, sem confirmação, com o Desfazer devolvendo a música na
+     mesma posição */
   main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
-    attachSwipe(wrap, function(){
-      var b=wrap.querySelector("[data-rm],[data-rmex],[data-rcm]");
-      if(b) b.click();
+    var bC=wrap.querySelector("[data-rcm]"), bRm=wrap.querySelector("[data-rm]"), bEx=wrap.querySelector("[data-rmex]");
+    if(!bC && !bRm && !bEx) return;
+    /* a contribuição é capturada já na montagem: é o objeto do cache
+       que o removeContribInstant procura por identidade */
+    var cObj=bC? contribsOf(pl)[+bC.getAttribute("data-rcm")] : null;
+    attachSwipe(wrap, null, function(){
+      if(bC){ if(cObj) removeContribInstant(pl, cObj); }
+      else if(bRm) removeSongInstant(pl, +bRm.getAttribute("data-rm"));
+      else if(bEx) removeExtraInstant(pl, +bEx.getAttribute("data-rmex"));
     });
   });
   var elAdd=document.getElementById("plAdd");
@@ -3992,26 +4228,21 @@ function renderPlaylist(id){
   });
   main.querySelectorAll("[data-rm]").forEach(function(b){
     b.addEventListener("click", function(){
-      var idx=+b.getAttribute("data-rm"), s=pl.songs[idx];
-      if(!s) return;
-      if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
-      openConfirm("Remover esta música da playlist? “"+s.title+"” — "+s.artist, function(){
-        pl.songs.splice(idx,1); markKeptByUser(pl); save(); renderPlaylist(id); toast("Música removida");
-      }, "Remover");
+      /* a lixeirinha da linha faz o mesmo que o gesto: remove na
+         hora, sem confirmação, com o Desfazer (a trava da MISSA
+         COMPLETA mora dentro do removeSongInstant) */
+      removeSongInstant(pl, +b.getAttribute("data-rm"));
     });
   });
   /* adições de quem recebeu: abrir a letra normalmente... */
   main.querySelectorAll("[data-esong]").forEach(function(b){
     b.addEventListener("click", function(){ var s=extrasOf(pl)[+b.getAttribute("data-esong")]; if(s) openSong(s.title, s.artist, s.lrclibId, s.momento); });
   });
-  /* ...e remover SOMENTE as próprias adições (as do dono não têm botão) */
+  /* ...e remover SOMENTE as próprias adições (as do dono não têm
+     botão): na hora, sem confirmação, com o Desfazer */
   main.querySelectorAll("[data-rmex]").forEach(function(b){
     b.addEventListener("click", function(){
-      var idx=+b.getAttribute("data-rmex"), s=extrasOf(pl)[idx];
-      if(!s) return;
-      openConfirm("Remover a sua adição “"+s.title+"” — "+s.artist+"? Ela sai só da sua versão desta playlist.", function(){
-        extrasOf(pl).splice(idx,1); save(); renderPlaylist(id); toast("Adição removida");
-      }, "Remover");
+      removeExtraInstant(pl, +b.getAttribute("data-rmex"));
     });
   });
   /* contribuições: abrir a letra normalmente... */
@@ -4019,11 +4250,12 @@ function renderPlaylist(id){
     b.addEventListener("click", function(){ var c=contribsOf(pl)[+b.getAttribute("data-csong")]; if(c) openContribSong(c); });
   });
   /* ...e remover (o botão só é desenhado para quem pode: o autor da
-     contribuição e, na página do dono, o próprio dono) */
+     contribuição e, na página do dono, o próprio dono): na hora, sem
+     confirmação, com o Desfazer */
   main.querySelectorAll("[data-rcm]").forEach(function(b){
     b.addEventListener("click", function(){
       var c=contribsOf(pl)[+b.getAttribute("data-rcm")];
-      if(c) removeContrib(pl, c);
+      if(c) removeContribInstant(pl, c);
     });
   });
   main.querySelectorAll("[data-jump]").forEach(function(b){
@@ -5828,19 +6060,9 @@ function addContribs(pl, songs, done){
     if(done) done(n);
   });
 }
-/* remove uma contribuição: o botão só aparece para o autor dela (na
-   playlist salva) e para o dono (na página dele, qualquer uma) */
-function removeContrib(pl, c){
-  if(!c || !fbDb) return;
-  openConfirm("Remover a contribuição “"+c.title+"” — "+c.artist+"? Ela sai da playlist para todos que salvaram.", function(){
-    fbDb.collection("contribs").doc(c.id).delete().then(function(){
-      var t=shareTokenOf(pl);
-      if(t) contribsCache[t]=(contribsCache[t]||[]).filter(function(x){ return x.id!==c.id; });
-      if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
-      toast("Contribuição removida");
-    }).catch(function(){ toast("Não foi possível remover agora. Confira a conexão e tente de novo.", true); });
-  }, "Remover");
-}
+/* a remoção de contribuições mora no removeContribInstant (junto
+   das outras exclusões do gesto Mail): apaga na hora, sem
+   confirmação, com Desfazer — ver o bloco do deslizar-para-apagar */
 function openContribSong(c){
   openSharedSong(contribAsSong(c));
 }
