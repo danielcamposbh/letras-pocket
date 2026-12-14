@@ -593,13 +593,13 @@
   /* ---------- deslizar para apagar (estilo Apple Mail) ----------
      A linha desliza para a esquerda e a faixa vermelha com a lixeira
      abre progressivamente seguindo o dedo; arrastar até perto do fim
-     (ou tocar na faixa já aberta, ou na lixeirinha da linha) NÃO
-     apaga na hora: a linha volta ao lugar e abre a confirmação do
-     app nomeando o item — só o "Excluir" dela apaga, com o colapso
-     da linha, e a barrinha do Desfazer aparece logo acima da barra
-     de abas. Só existe onde o item já pode ser apagado/removido
-     hoje; a rolagem vertical não é afetada (touch-action: pan-y e o
-     gesto só engata quando o arrasto é claramente horizontal). */
+     (ou tocar na faixa já aberta, ou na lixeirinha da linha) apaga
+     NA HORA (OPÇÃO 1, decisão final do Daniel), sem nenhuma
+     confirmação: a linha colapsa e some, e a barrinha do Desfazer
+     aparece logo acima da barra de abas. Só existe onde o item já
+     pode ser apagado/removido hoje; a rolagem vertical não é
+     afetada (touch-action: pan-y e o gesto só engata quando o
+     arrasto é claramente horizontal). */
   .swipe-wrap{
     position:relative; overflow:hidden; background:#e03131;
     border-bottom:1px solid var(--line);
@@ -614,9 +614,9 @@
   }
   .swipe-action svg{ width:26px; height:26px; flex:none; transition:transform .15s ease; }
   .swipe-action:active{ background:#c92a2a; }
-  /* arrasto longo o bastante para pedir a exclusão ao soltar: a
-     faixa escurece e a lixeira cresce um pouco, avisando que soltar
-     abre a confirmação de exclusão */
+  /* arrasto longo o bastante para apagar ao soltar: a faixa
+     escurece e a lixeira cresce um pouco, avisando que soltar
+     apaga na hora */
   .swipe-wrap.sw-full .swipe-action{ background:#c92a2a; }
   .swipe-wrap.sw-full .swipe-action svg{ transform:scale(1.2); }
   .swipe-fg{
@@ -3324,12 +3324,11 @@ function renderFavoritos(){
   });
   main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
     attachSwipe(wrap, null, function(){
-      /* OPÇÃO 2: o gesto pede a remoção; a linha já voltou ao lugar
-         e a confirmação nomeia o favorito — só o "Remover" dela tira
-         o favorito, com o colapso e o Desfazer */
+      /* OPÇÃO 1: o gesto apaga NA HORA, sem confirmação — o favorito
+         sai com o colapso da linha e o Desfazer o devolve */
       var idx=+wrap.getAttribute("data-swipe-fav");
       var f=db.favorites[idx]; if(!f) return;
-      confirmSwipeDelete(wrap, "Remover “"+f.title+"” dos favoritos?", "Remover", function(){
+      swipeDeleteNow(wrap, function(){
         removeFavInstant(idx);
       });
     });
@@ -3337,36 +3336,32 @@ function renderFavoritos(){
 }
 
 /* ---------- deslizar para apagar (estilo Apple Mail) ----------
-   Pedido do Daniel (14/12/2026): ele testou a opção 1 (arrasto total
-   apagava na hora, sem pergunta) e pediu a OPÇÃO 2 — o gesto segue
-   EXATAMENTE o do Mail: arrastar a linha para a esquerda faz a faixa
+   Decisão final do Daniel (14/12/2026): OPÇÃO 1 — depois de testar
+   a opção 2 (com confirmação), ele mandou voltar à primeira: o gesto
+   segue EXATAMENTE o do Mail e apaga NA HORA, sem nenhuma
+   confirmação: arrastar a linha para a esquerda faz a faixa
    vermelha com a lixeira abrir progressivamente seguindo o dedo;
    arrastar até perto do fim (mais da metade da linha), tocar na
-   faixa já aberta OU tocar na lixeirinha da linha NÃO apaga na
-   hora: a linha volta ao lugar e abre a CONFIRMAÇÃO do app
-   (openConfirm) nomeando o item — "Excluir a música '…'?",
-   "Excluir a playlist '…'?", "Remover '…' dos favoritos?" — com
-   Cancelar e o botão destrutivo em vermelho. Só depois do toque em
-   Excluir/Remover é que o item apaga, com o mesmo colapso da linha
-   da opção 1. E o DESFAZER continua: a barrinha escura logo acima da
-   barra de abas (showUndo) fica ~5s após a exclusão confirmada e
-   restaura o item EXATAMENTE como estava (mesma posição; playlist
-   com todas as músicas). Cancelar não muda nada. Soltar antes da
-   metade da faixa (44px) fecha; entre 44px e o limiar do arrasto
-   total, a faixa fica aberta esperando o toque.
+   faixa já aberta OU tocar na lixeirinha da linha apaga o item no
+   ato, com o colapso da linha. E o DESFAZER continua igual: a
+   barrinha escura logo acima da barra de abas (showUndo) fica ~5s
+   após a exclusão e restaura o item EXATAMENTE como estava (mesma
+   posição; playlist com todas as músicas). Soltar antes da metade
+   da faixa (44px) fecha; entre 44px e o limiar do arrasto total, a
+   faixa fica aberta esperando o toque.
    O gesto só é montado onde a ação de apagar/remover já existe hoje
    para aquele item e usuário:
    - lista de playlists: playlists próprias (Excluir) e salvas de um
      compartilhamento (Remover da minha conta); a MISSA COMPLETA, que
      é indeletável, NÃO ganha invólucro nem botão;
    - página da playlist: músicas próprias, adições próprias de quem
-     salvou e CONTRIBUIÇÕES públicas — confirmada a exclusão, apagam
-     com Desfazer; a contribuição é remota (vale para todos que
-     salvaram), então o documento é apagado no Firestore logo depois
-     e o Desfazer o recria com o mesmo conteúdo e o mesmo createdAt,
-     de volta à mesma posição para todos (se o apagamento remoto
-     falhar, a música volta sozinha para a lista, com aviso);
-   - favoritos: confirmada a remoção, sai com Desfazer.
+     salvou e CONTRIBUIÇÕES públicas — apagam na hora, com Desfazer;
+     a contribuição é remota (vale para todos que salvaram), então o
+     documento é apagado no Firestore logo depois e o Desfazer o
+     recria com o mesmo conteúdo e o mesmo createdAt, de volta à
+     mesma posição para todos (se o apagamento remoto falhar, a
+     música volta sozinha para a lista, com aviso);
+   - favoritos: a remoção é na hora, com Desfazer.
    Conflitos: o gesto só engata com arrasto claramente horizontal
    (|dx| > |dy| após 9px) e o CSS usa touch-action:pan-y, então a
    rolagem vertical segue normal; fica desligado no modo de editar a
@@ -3420,17 +3415,14 @@ function collapseSwipeRow(wrap, commit){
   setTimeout(function(){ wrap.style.height="0px"; wrap.style.opacity="0"; wrap.style.borderBottomWidth="0px"; }, 40);
   setTimeout(commit, 350);
 }
-/* confirmSwipeDelete(wrap, message, yesLabel, doDelete): o final da
-   OPÇÃO 2 — abre a confirmação do app (openConfirm) nomeando o item;
-   Cancelar não muda nada; tocar no botão destrutivo apaga com a
-   MESMA animação de colapso da opção 1 e só então roda doDelete (a
-   exclusão de verdade, que por sua vez mostra o Desfazer). Sem wrap
-   (uso futuro), confirma e apaga direto, sem animação. */
-function confirmSwipeDelete(wrap, message, yesLabel, doDelete){
-  openConfirm(message, function(){
-    if(wrap && wrap.parentNode) collapseSwipeRow(wrap, doDelete);
-    else doDelete();
-  }, yesLabel);
+/* swipeDeleteNow(wrap, doDelete): o final da OPÇÃO 1 — apaga NA
+   HORA, sem nenhuma confirmação: roda a animação de colapso da
+   linha e só então doDelete (a exclusão de verdade, que por sua vez
+   mostra o Desfazer). Sem wrap (uso futuro), apaga direto, sem
+   animação. */
+function swipeDeleteNow(wrap, doDelete){
+  if(wrap && wrap.parentNode) collapseSwipeRow(wrap, doDelete);
+  else doDelete();
 }
 /* attachSwipe(wrap, onAction, onMailDelete):
    - SEM onMailDelete (caminho simples, mantido para usos futuros):
@@ -3438,9 +3430,9 @@ function confirmSwipeDelete(wrap, message, yesLabel, doDelete){
    - COM onMailDelete (estilo Mail, o usado em todas as listas hoje):
      a faixa cresce seguindo o dedo até a largura toda da linha;
      soltar além do limiar (metade da linha, no mínimo 150px) OU
-     tocar na faixa já aberta NÃO apaga: a linha volta ao lugar e o
-     callback onMailDelete abre a confirmação da opção 2
-     (confirmSwipeDelete) — apagar mesmo, só depois dela. */
+     tocar na faixa já aberta apaga NA HORA (OPÇÃO 1): o callback
+     onMailDelete roda a exclusão com o colapso da linha
+     (swipeDeleteNow), sem nenhuma confirmação. */
 function attachSwipe(wrap, onAction, onMailDelete){
   var fg=wrap.querySelector(".swipe-fg"), act=wrap.querySelector(".swipe-action");
   if(!fg || !act) return;
@@ -3449,10 +3441,10 @@ function attachSwipe(wrap, onAction, onMailDelete){
   var pid=null, startX=0, startY=0, baseX=0, curX=0, dragging=false, engaged=false, moved=0;
   function fullThreshold(){ return Math.max(150, wrap.offsetWidth*0.5); }
   function fireRequest(){
-    /* OPÇÃO 2: a linha volta ao lugar (a faixa fecha) e quem chamou
-       abre a confirmação nomeando o item; nada apaga aqui */
+    /* OPÇÃO 1: apaga NA HORA — quem chamou roda a exclusão com o
+       colapso da linha (swipeDeleteNow), sem nenhuma confirmação;
+       a faixa volta à largura normal antes do colapso começar */
     resetStrip();
-    closeSwipeWrap(wrap);
     if(onMailDelete) onMailDelete(wrap);
   }
   function resetStrip(){
@@ -3488,7 +3480,7 @@ function attachSwipe(wrap, onAction, onMailDelete){
     if(mail){
       /* a linha segue o dedo até o fim e a faixa vermelha cresce
          junto, progressivamente; passou do limiar, a faixa ganha o
-         aviso visual de que soltar pede a confirmação de exclusão */
+         aviso visual de que soltar apaga na hora */
       curX=Math.max(-wrap.offsetWidth, Math.min(0, baseX+dx));
       act.style.width=Math.max(SWIPE_W, -curX)+"px";
       wrap.classList.toggle("sw-full", -curX>=fullThreshold());
@@ -3534,8 +3526,8 @@ function attachSwipe(wrap, onAction, onMailDelete){
     if(onAction) onAction(wrap);
   });
 }
-/* ---------- DESFAZER (depois da exclusão confirmada do gesto) ----------
-   A cada exclusão confirmada (OPÇÃO 2), a barrinha escura aparece logo acima
+/* ---------- DESFAZER (depois da exclusão do gesto) ----------
+   A cada exclusão pelo gesto (OPÇÃO 1, na hora), a barrinha escura aparece logo acima
    da barra de abas com o que foi removido e o botão "Desfazer" em
    dourado; fica ~5s e some sozinha. O restore devolve o item
    EXATAMENTE como estava (mesmo objeto, mesma posição na lista).
@@ -3568,8 +3560,8 @@ document.getElementById("undoBtn").addEventListener("click", function(){
   document.getElementById("undobar").classList.remove("show");
   if(r) r();
 });
-/* exclusão de playlist própria a partir da LISTA, pelo gesto (já
-   confirmada na folha da OPÇÃO 2): apaga e o Desfazer devolve a
+/* exclusão de playlist própria a partir da LISTA, pelo gesto
+   (OPÇÃO 1, na hora, sem confirmação): apaga e o Desfazer devolve a
    playlist com todas as músicas e na mesma posição. Os links de compartilhamento dela
    só são revogados quando o Desfazer expira (finalize do showUndo) —
    desfazer antes disso mantém os links vivos, como se nada tivesse
@@ -3587,9 +3579,9 @@ function deletePlaylistInstant(pl){
       .forEach(function(m){ try{ revokeShare(m); }catch(e){} });
   });
 }
-/* remoção da conta a partir da LISTA, pelo gesto (já confirmada na
-   folha da OPÇÃO 2): sai e o Desfazer devolve a playlist salva na
-   mesma posição (a original continua com o dono, como sempre) */
+/* remoção da conta a partir da LISTA, pelo gesto (OPÇÃO 1, na
+   hora, sem confirmação): sai e o Desfazer devolve a playlist salva
+   na mesma posição (a original continua com o dono, como sempre) */
 function unsavePlaylistInstant(pl){
   var idx=db.playlists.indexOf(pl); if(idx<0) return;
   db.playlists.splice(idx,1); save();
@@ -3599,8 +3591,8 @@ function unsavePlaylistInstant(pl){
     if(view.name==="playlists") renderPlaylists();
   });
 }
-/* música de playlist própria, pelo gesto (já confirmada na folha
-   da OPÇÃO 2): sai e o Desfazer a devolve na mesma posição dentro
+/* música de playlist própria, pelo gesto (OPÇÃO 1, na hora, sem
+   confirmação): sai e o Desfazer a devolve na mesma posição dentro
    da playlist */
 function removeSongInstant(pl, idx){
   var s=pl.songs[idx]; if(!s) return;
@@ -3612,9 +3604,9 @@ function removeSongInstant(pl, idx){
     if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
   });
 }
-/* adição própria numa playlist salva, pelo gesto (já confirmada na
-   folha da OPÇÃO 2): sai só da versão de quem recebeu; o Desfazer a
-   devolve na mesma posição */
+/* adição própria numa playlist salva, pelo gesto (OPÇÃO 1, na
+   hora, sem confirmação): sai só da versão de quem recebeu; o
+   Desfazer a devolve na mesma posição */
 function removeExtraInstant(pl, idx){
   var s=extrasOf(pl)[idx]; if(!s) return;
   extrasOf(pl).splice(idx,1); save();
@@ -3624,8 +3616,8 @@ function removeExtraInstant(pl, idx){
     if(view.name==="playlist" && view.id===pl.id) renderPlaylist(pl.id);
   });
 }
-/* contribuição pública, pelo gesto ou pela lixeirinha da linha (já
-   confirmada na folha da OPÇÃO 2): sai da lista e o documento é
+/* contribuição pública, pelo gesto ou pela lixeirinha da linha
+   (OPÇÃO 1, na hora, sem confirmação): sai da lista e o documento é
    apagado no Firestore em seguida; o Desfazer a devolve na mesma posição para
    todos — o documento é recriado com o MESMO conteúdo e o MESMO
    createdAt (a ordem das contribuições é por createdAt), ganhando
@@ -3667,8 +3659,8 @@ function removeContribInstant(pl, c){
     });
   }
 }
-/* favorito, pelo gesto na lista de Favoritos (já confirmado na
-   folha da OPÇÃO 2): sai e o Desfazer o devolve na mesma posição */
+/* favorito, pelo gesto na lista de Favoritos (OPÇÃO 1, na hora,
+   sem confirmação): sai e o Desfazer o devolve na mesma posição */
 function removeFavInstant(idx){
   var f=db.favorites[idx]; if(!f) return;
   db.favorites.splice(idx,1); save();
@@ -3730,10 +3722,9 @@ function renderPlaylists(){
   main.querySelectorAll("[data-pl]").forEach(function(b){
     b.addEventListener("click", function(){ go({name:"playlist", id:b.getAttribute("data-pl")}); });
   });
-  /* deslizar para apagar/remover, estilo Mail — OPÇÃO 2: arrasto
-     total ou toque na faixa aberta devolve a linha ao lugar e abre a
-     confirmação nomeando a playlist; só o botão destrutivo dela
-     apaga, com o colapso e o Desfazer logo acima da barra de abas
+  /* deslizar para apagar/remover, estilo Mail — OPÇÃO 1: arrasto
+     total ou toque na faixa aberta apaga NA HORA, sem confirmação,
+     com o colapso da linha e o Desfazer logo acima da barra de abas
      (excluir a própria ou remover o salvamento da conta) */
   main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
     attachSwipe(wrap, null, function(){
@@ -3741,11 +3732,11 @@ function renderPlaylists(){
       if(!p) return;
       if(isMissaList(p)){ toast(MISSA_APAGAR_MSG, true); return; }
       if(p.sharedRef){
-        confirmSwipeDelete(wrap, "Remover a playlist “"+p.name+"” da sua conta?", "Remover", function(){
+        swipeDeleteNow(wrap, function(){
           unsavePlaylistInstant(p);
         });
       } else {
-        confirmSwipeDelete(wrap, "Excluir a playlist “"+p.name+"”?", "Excluir", function(){
+        swipeDeleteNow(wrap, function(){
           deletePlaylistInstant(p);
         });
       }
@@ -4143,12 +4134,11 @@ function renderPlaylist(id){
     }
   }
   main.innerHTML=h;
-  /* deslizar para remover, estilo Mail — OPÇÃO 2: em TODAS as linhas
+  /* deslizar para remover, estilo Mail — OPÇÃO 1: em TODAS as linhas
      com gesto (músicas próprias, adições de quem salvou e
      contribuições públicas), o arrasto total ou o toque na faixa
-     aberta devolve a linha ao lugar e abre a confirmação nomeando a
-     música; só o "Excluir" dela remove, com o colapso e o Desfazer
-     devolvendo a música na mesma posição */
+     aberta apaga NA HORA, sem confirmação, com o colapso da linha e
+     o Desfazer devolvendo a música na mesma posição */
   main.querySelectorAll(".swipe-wrap").forEach(function(wrap){
     var bC=wrap.querySelector("[data-rcm]"), bRm=wrap.querySelector("[data-rm]"), bEx=wrap.querySelector("[data-rmex]");
     if(!bC && !bRm && !bEx) return;
@@ -4157,19 +4147,19 @@ function renderPlaylist(id){
     var cObj=bC? contribsOf(pl)[+bC.getAttribute("data-rcm")] : null;
     attachSwipe(wrap, null, function(){
       if(bC){
-        if(cObj) confirmSwipeDelete(wrap, "Excluir a música “"+cObj.title+"”?", "Excluir", function(){
+        if(cObj) swipeDeleteNow(wrap, function(){
           removeContribInstant(pl, cObj);
         });
       }
       else if(bRm){
         var sRm=pl.songs[+bRm.getAttribute("data-rm")]; if(!sRm) return;
-        confirmSwipeDelete(wrap, "Excluir a música “"+sRm.title+"”?", "Excluir", function(){
+        swipeDeleteNow(wrap, function(){
           removeSongInstant(pl, +bRm.getAttribute("data-rm"));
         });
       }
       else if(bEx){
         var sEx=extrasOf(pl)[+bEx.getAttribute("data-rmex")]; if(!sEx) return;
-        confirmSwipeDelete(wrap, "Excluir a música “"+sEx.title+"”?", "Excluir", function(){
+        swipeDeleteNow(wrap, function(){
           removeExtraInstant(pl, +bEx.getAttribute("data-rmex"));
         });
       }
@@ -4286,13 +4276,13 @@ function renderPlaylist(id){
   });
   main.querySelectorAll("[data-rm]").forEach(function(b){
     b.addEventListener("click", function(){
-      /* a lixeirinha da linha faz o mesmo que o gesto (OPÇÃO 2):
-         abre a confirmação nomeando a música e só o "Excluir" dela
-         remove, com o colapso da linha e o Desfazer (a trava da
-         MISSA COMPLETA mora dentro do removeSongInstant) */
+      /* a lixeirinha da linha faz o mesmo que o gesto (OPÇÃO 1):
+         apaga NA HORA, sem confirmação, com o colapso da linha e o
+         Desfazer (a trava da MISSA COMPLETA mora dentro do
+         removeSongInstant) */
       var idxRm=+b.getAttribute("data-rm");
       var sRm2=pl.songs[idxRm]; if(!sRm2) return;
-      confirmSwipeDelete(b.closest(".swipe-wrap"), "Excluir a música “"+sRm2.title+"”?", "Excluir", function(){
+      swipeDeleteNow(b.closest(".swipe-wrap"), function(){
         removeSongInstant(pl, idxRm);
       });
     });
@@ -4302,13 +4292,13 @@ function renderPlaylist(id){
     b.addEventListener("click", function(){ var s=extrasOf(pl)[+b.getAttribute("data-esong")]; if(s) openSong(s.title, s.artist, s.lrclibId, s.momento); });
   });
   /* ...e remover SOMENTE as próprias adições (as do dono não têm
-     botão): pela confirmação da OPÇÃO 2, igual ao gesto, com o
-     Desfazer depois */
+     botão): na hora, sem confirmação (OPÇÃO 1), igual ao gesto, com
+     o Desfazer depois */
   main.querySelectorAll("[data-rmex]").forEach(function(b){
     b.addEventListener("click", function(){
       var idxEx=+b.getAttribute("data-rmex");
       var sEx2=extrasOf(pl)[idxEx]; if(!sEx2) return;
-      confirmSwipeDelete(b.closest(".swipe-wrap"), "Excluir a música “"+sEx2.title+"”?", "Excluir", function(){
+      swipeDeleteNow(b.closest(".swipe-wrap"), function(){
         removeExtraInstant(pl, idxEx);
       });
     });
@@ -4318,12 +4308,12 @@ function renderPlaylist(id){
     b.addEventListener("click", function(){ var c=contribsOf(pl)[+b.getAttribute("data-csong")]; if(c) openContribSong(c); });
   });
   /* ...e remover (o botão só é desenhado para quem pode: o autor da
-     contribuição e, na página do dono, o próprio dono): pela
-     confirmação da OPÇÃO 2, igual ao gesto, com o Desfazer depois */
+     contribuição e, na página do dono, o próprio dono): na hora,
+     sem confirmação (OPÇÃO 1), igual ao gesto, com o Desfazer depois */
   main.querySelectorAll("[data-rcm]").forEach(function(b){
     b.addEventListener("click", function(){
       var c=contribsOf(pl)[+b.getAttribute("data-rcm")];
-      if(c) confirmSwipeDelete(b.closest(".swipe-wrap"), "Excluir a música “"+c.title+"”?", "Excluir", function(){
+      if(c) swipeDeleteNow(b.closest(".swipe-wrap"), function(){
         removeContribInstant(pl, c);
       });
     });
