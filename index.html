@@ -1162,23 +1162,6 @@
     background:var(--card); color:var(--text); border:1px solid var(--line);
     border-radius:10px; padding:6px 14px; font-size:15px; font-weight:600;
   }
-  /* sensibilidade do afinador: pílula segmentada no canto superior
-     direito, no MESMO lugar e na mesma linguagem visual da pílula da
-     luazinha da tela inicial (fundo do cartão, borda fina, raio total,
-     dourado no estado ativo) — vale nos dois temas pelas variáveis */
-  .tn-sens{ display:flex; align-items:center; gap:7px; flex:none; }
-  .tn-sens-label{ font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap; }
-  .tn-sens-pill{
-    display:flex; align-items:center; gap:2px; flex:none;
-    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:3px;
-  }
-  .tn-sens-btn{
-    appearance:none; border:none; background:transparent; color:var(--muted);
-    font-family:inherit; font-weight:800; font-size:12.5px; line-height:1;
-    border-radius:999px; padding:5px 11px; min-height:26px; cursor:pointer;
-    transition:background 150ms, color 150ms;
-  }
-  .tn-sens-btn.on{ background:var(--gold2); color:#fff; box-shadow:0 2px 6px rgba(163,127,29,.3); }
   .tn-brand{ text-align:center; }
   .tn-church{ display:flex; justify-content:center; }
   .tn-church img{
@@ -1345,13 +1328,6 @@
     <div class="tn-wrap">
       <div class="tn-toprow">
         <button class="tn-back" id="tnBack" type="button">← Voltar</button>
-        <div class="tn-sens">
-          <span class="tn-sens-label" id="tnSensLabel">Sensibilidade</span>
-          <div class="tn-sens-pill" role="group" aria-labelledby="tnSensLabel">
-            <button class="tn-sens-btn" id="tnSensNormal" type="button" aria-pressed="true">Normal</button>
-            <button class="tn-sens-btn" id="tnSensAlta" type="button" aria-pressed="false">Alta</button>
-          </div>
-        </div>
       </div>
       <header class="tn-brand">
         <div class="tn-church"><img id="tnChurch" alt="Igrejinha do Pocket Letras, com notas musicais coloridas saindo do telhado"></div>
@@ -2688,39 +2664,29 @@ var tnCtx=null, tnAnalyser=null, tnStream=null, tnRaf=null;
 var tnListening=false;
 var tnBuf=new Float32Array(2048);
 var tnFreqHistory=[], tnDisplayCents=0, tnLastSignalAt=0;
-/* ---------- sensibilidade do afinador (Normal / Alta) ----------
-   Escolha gravada NESTE aparelho, numa chave própria da camada
-   protegida `store` (mesmo padrão da dica da primeira vez: nunca
-   entra no payload da conta). Padrão de fábrica: Normal.
-   Normal = o motor EXATAMENTE como sempre foi (o sinal entra puro
-   na análise, com o portão de ruído original de 0,012).
-   Alta = o MESMO motor, mas o sinal é amplificado 3× no digital
-   ANTES da análise (ver tnLoop): com o ganho, o portão de 0,012
-   passa a valer, no sinal original, como ~0,004 — o afinador
-   "escuta" notas mais suaves e de um pouco mais longe.
-   A captura NÃO muda em nenhum dos modos (mesmos constraints de
-   getUserMedia) e trocar de modo com o afinador rodando vale na
-   hora: o tnLoop lê tnSensAlta a cada quadro, sem reiniciar o
-   microfone nem pedir permissão de novo. */
-var TNSENS_KEY="pocketletras_tnsens_v1";
-var tnSensAlta=false;
-try{ tnSensAlta = store.get(TNSENS_KEY)==="alta"; }catch(e){}
-var tnSensNormalBtn=document.getElementById("tnSensNormal"),
-    tnSensAltaBtn=document.getElementById("tnSensAlta");
-function tnPaintSens(){
-  tnSensNormalBtn.classList.toggle("on", !tnSensAlta);
-  tnSensAltaBtn.classList.toggle("on", tnSensAlta);
-  tnSensNormalBtn.setAttribute("aria-pressed", tnSensAlta? "false":"true");
-  tnSensAltaBtn.setAttribute("aria-pressed", tnSensAlta? "true":"false");
-}
-function tnSetSens(alta){
-  tnSensAlta=!!alta;
-  try{ store.set(TNSENS_KEY, tnSensAlta? "alta":"normal"); }catch(e){}
-  tnPaintSens();
-}
-tnSensNormalBtn.addEventListener("click", function(){ tnSetSens(false); });
-tnSensAltaBtn.addEventListener("click", function(){ tnSetSens(true); });
-tnPaintSens();
+/* ---------- sensibilidade do afinador: ALTA FIXA ----------
+   Decisão do Daniel após o teste real com o violão (14/12/2026):
+   o modo Alta foi aprovado e virou o ÚNICO modo — a pílula
+   "Sensibilidade Normal | Alta" saiu da tela. O motor é o mesmo
+   de sempre, mas o sinal é amplificado 3× no digital ANTES da
+   análise (ver tnLoop): com o ganho, o portão de ruído de 0,012
+   do tnAutoCorrelate vale, no sinal original, como ~0,004 — o
+   afinador "escuta" notas mais suaves e de um pouco mais longe.
+   A captura NÃO muda (mesmos constraints de getUserMedia). */
+/* ---------- retenção da leitura (release/hold) ----------
+   Comportamento dos afinadores bons (referência do Daniel: o do
+   Cifra Club): depois que uma nota é detectada com confiança, a
+   exibição (nome da nota e posição da agulha) fica TRAVADA nela
+   enquanto a corda ainda estiver soando — o nível do sinal acima
+   do limiar de soltura TN_RELEASE_RMS, BEM mais baixo que o
+   limiar de detecção (0,012 já com o ganho). Durante o decaimento
+   a agulha só desliza devagar até assentar nos cents travados,
+   sem pular nem escapar. A leitura só é liberada quando o som
+   fica abaixo do limiar de soltura por TN_RELEASE_MS seguidos
+   (o som acabou de verdade). A resposta inicial NÃO muda: tocou
+   a corda, a nota aparece na hora, como sempre. */
+var TN_RELEASE_RMS=0.004, TN_RELEASE_MS=300;
+var tnHoldCents=null, tnSilentSince=0, tnShownCents=0;
 function tnAutoCorrelate(buffer, sampleRate){
   var size=buffer.length;
   var rms=0;
@@ -2792,6 +2758,7 @@ function tnUpdate(freq){
   }
   var target=TN_STRINGS[targetIdx];
   var cents=tnCentsBetween(smooth, target.freq);
+  tnShownCents=cents;
   tnNoteBig.innerHTML=name+"<sub>"+octave+"</sub>";
   tnNotePt.textContent=TN_NOTE_PT[((midiRound%12)+12)%12]+" · alvo: "+target.num+" corda ("+target.pt+")";
   tnFreqEl.textContent=smooth.toFixed(1).replace(".",",")+" Hz";
@@ -2815,20 +2782,43 @@ function tnUpdate(freq){
 function tnLoop(){
   if(!tnListening) return;
   tnAnalyser.getFloatTimeDomainData(tnBuf);
-  if(tnSensAlta){
-    /* modo Alta: ganho digital de 3× sobre o sinal, antes da análise
-       (o buffer é recarregado a cada quadro, então a amplificação é
-       só deste quadro; no modo Normal o sinal segue puro, intacto) */
-    for(var gi=0; gi<tnBuf.length; gi++) tnBuf[gi]*=3;
-  }
+  /* sensibilidade ALTA fixa: ganho digital de 3× sobre o sinal,
+     sempre, antes da análise (o buffer é recarregado a cada
+     quadro, então a amplificação é só deste quadro) */
+  for(var gi=0; gi<tnBuf.length; gi++) tnBuf[gi]*=3;
+  var rmsSum=0;
+  for(var ri=0; ri<tnBuf.length; ri++) rmsSum+=tnBuf[ri]*tnBuf[ri];
+  var rmsNow=Math.sqrt(rmsSum/tnBuf.length);
   var freq=tnAutoCorrelate(tnBuf, tnCtx.sampleRate);
+  var now=Date.now();
   if(freq>0){
+    /* detecção confiante: mostra na hora (resposta inicial intacta)
+       e TRAVA a leitura nesta nota para a retenção abaixo */
     tnUpdate(freq);
-  } else if(Date.now()-tnLastSignalAt>700){
-    tnFreqHistory=[];
-    tnDisplayCents+=(0-tnDisplayCents)*0.12;
+    tnHoldCents=tnShownCents;
+    tnSilentSince=0;
+  } else if(tnHoldCents!==null && rmsNow>TN_RELEASE_RMS){
+    /* sem altura confiável neste quadro, mas a corda AINDA está
+       soando (nível acima do limiar de soltura): mantém a leitura
+       travada — nome, estado e chips não mudam; a agulha só
+       desliza devagar até assentar nos cents travados */
+    tnDisplayCents+=(Math.max(-50, Math.min(50, tnHoldCents))-tnDisplayCents)*0.06;
     tnSetNeedle(tnDisplayCents);
-    if(tnNoteBig.textContent!=="—") tnShowNoSignal();
+    tnSilentSince=0;
+  } else {
+    /* sem detecção e sem som suficiente para segurar: conta o
+       silêncio e só libera a leitura travada quando o som fica
+       abaixo do limiar de soltura por TN_RELEASE_MS seguidos */
+    if(tnHoldCents!==null){
+      if(!tnSilentSince) tnSilentSince=now;
+      if(now-tnSilentSince>=TN_RELEASE_MS) tnHoldCents=null;
+    }
+    if(tnHoldCents===null && now-tnLastSignalAt>700){
+      tnFreqHistory=[];
+      tnDisplayCents+=(0-tnDisplayCents)*0.12;
+      tnSetNeedle(tnDisplayCents);
+      if(tnNoteBig.textContent!=="—") tnShowNoSignal();
+    }
   }
   tnRaf=requestAnimationFrame(tnLoop);
 }
@@ -2856,6 +2846,7 @@ function tnStart(){
       tnListening=true;
       tnLastSignalAt=0;
       tnFreqHistory=[];
+      tnHoldCents=null; tnSilentSince=0;
       tnCta.classList.add("listening");
       tnCtaLabel.textContent="Parar";
       tnShowNoSignal();
@@ -2880,6 +2871,7 @@ function tnStop(){
   tnCentsEl.textContent="– cents";
   tnStatus.textContent="Parado";
   tnStatus.className="tn-status idle";
+  tnHoldCents=null; tnSilentSince=0;
   tnDisplayCents=0;
   tnSetNeedle(0);
   tnPaintStrings(-1, false);
