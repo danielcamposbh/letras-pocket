@@ -1135,10 +1135,15 @@
      O mesmo afinador do app separado Pocket Afinador, com as cores
      do tema daqui (variáveis --bg/--card/--line/--gold…), então o
      Modo legenda o acompanha sozinho. A camada é FIXA, do topo até
-     a barra de abas (bottom: var(--tabh)), e cabe numa tela só, sem
-     rolagem: a coluna distribui os blocos com space-between e as
-     media queries de altura apertam os tamanhos em telas baixas,
-     como no app separado. */
+     a barra de abas (bottom: var(--tabh)). O botão "Começar a
+     afinar" mora DENTRO do cartão do medidor, logo abaixo do
+     estado — nunca no fim da página. A coluna distribui os blocos
+     com space-between e as media queries de altura apertam os
+     tamanhos em telas baixas, como no app separado; se mesmo assim
+     o conteúdo não couber (ex.: aberto pelo link no navegador, com
+     a barra do Safari/Chrome visível), a coluna ROLA por dentro
+     (overflow-y:auto na .tn-wrap) como rede de segurança, e no
+     modo navegador a tela usa o layout compacto (.tn-compact). */
   .tuner{
     --tn-green:#2e9e5b; --tn-green-soft:#e2f4e8; --tn-gold-soft:#f3e5bd; --tn-red:#c0452f;
     position:fixed; left:0; right:0; top:0; bottom:var(--tabh); z-index:45;
@@ -1150,12 +1155,16 @@
   body.legend .tuner{ --tn-green:#4cc97c; --tn-green-soft:#1e3a28; --tn-gold-soft:#3d3018; }
   .tn-wrap{
     max-width:460px; margin:0 auto; height:100%;
-    /* respiro inferior de 30px (o mesmo de antes): o círculo da
-       Missa sobe 16px para fora da barra, por cima da borda inferior
-       desta camada — o último bloco (o rodapé com o botão
-       "Instruções") termina 30px acima dessa borda, ou seja, 14px
-       ACIMA do alcance do círculo, sem nada ficar atrás dele */
-    padding:10px 18px 30px; display:flex; flex-direction:column; justify-content:space-between;
+    /* respiro inferior de 48px: o círculo da Missa sobe 16px para
+       fora da barra, por cima da borda inferior desta camada — o
+       último bloco (o rodapé com o botão "Instruções") termina 48px
+       acima dessa borda, ou seja, 32px ACIMA do alcance do círculo,
+       sem nada ficar atrás dele, inclusive rolando até o fim */
+    padding:10px 18px 48px; display:flex; flex-direction:column; justify-content:space-between;
+    /* rede de segurança: se o conteúdo não couber na altura (tela
+       baixa ou navegador com a barra visível), a coluna rola por
+       dentro em vez de esconder o que não coube */
+    overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   }
   .tn-toprow{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .tn-back{
@@ -1207,6 +1216,9 @@
   }
   .tn-status.ok{ background:var(--tn-green-soft); color:var(--tn-green); }
   .tn-status.idle{ background:var(--bg); color:var(--muted); border:1px solid var(--line); }
+  /* o botão principal mora dentro do cartão do medidor, logo
+     abaixo da pílula de estado */
+  .tn-card .tn-cta{ margin-top:12px; }
   /* faixa strobe de precisão (só exibição): listras que deslizam na
      direção e na velocidade do desvio em cents e praticamente param
      no zero — ajuste fino além dos cents, alimentada pela mesma
@@ -1319,6 +1331,38 @@
     .tn-note-big{ font-size:34px; }
     .tn-strings-hint{ display:none; }
   }
+  /* ---------- MODO NAVEGADOR (sem atalho na tela inicial) ----------
+     Aberto pelo link no navegador, a barra do Safari/Chrome rouba
+     altura e a tela inteira precisa caber na altura visível mais
+     curta — a mesma correção vencedora do afinador separado:
+     cabeçalho, medidor e cartões menores e margens verticais
+     compactas. A classe .tn-compact é posta pelo JS quando NÃO é
+     standalone; pelo atalho da tela inicial, nada muda. */
+  .tuner.tn-compact .tn-wrap{ padding-top:6px; padding-left:16px; padding-right:16px; }
+  .tuner.tn-compact .tn-back{ padding:5px 12px; font-size:14px; }
+  .tuner.tn-compact .tn-church img{ height:clamp(34px, 10svh, 46px); }
+  .tuner.tn-compact .tn-wordmark{ font-size:20px; }
+  .tuner.tn-compact .tn-card{ border-radius:22px; padding:8px 14px 10px; }
+  .tuner.tn-compact .tn-gauge{ width:min(100%, 29svh); }
+  .tuner.tn-compact .tn-note-row{ margin-top:-18px; }
+  .tuner.tn-compact .tn-note-big{ font-size:36px; }
+  .tuner.tn-compact .tn-note-big sub{ font-size:18px; }
+  .tuner.tn-compact .tn-note-pt{ font-size:12.5px; min-height:16px; }
+  .tuner.tn-compact .tn-readings{ margin-top:6px; gap:8px; }
+  .tuner.tn-compact .tn-chip{ padding:3px 10px; font-size:12px; min-width:84px; }
+  .tuner.tn-compact .tn-strobe{ height:11px; margin-top:8px; }
+  .tuner.tn-compact .tn-status{ margin-top:8px; padding:6px 14px; font-size:13.5px; }
+  .tuner.tn-compact .tn-card .tn-cta{ margin-top:10px; min-height:46px; font-size:16.5px; }
+  .tuner.tn-compact .tn-strings-label{ font-size:11.5px; margin-bottom:4px; }
+  .tuner.tn-compact .tn-strings{ gap:6px; }
+  .tuner.tn-compact .tn-string-btn{ min-height:44px; padding:6px 2px 5px; border-radius:14px; }
+  .tuner.tn-compact .tn-string-btn .s-note{ font-size:17px; }
+  .tuner.tn-compact .tn-string-btn .s-num{ font-size:10px; }
+  .tuner.tn-compact .tn-string-btn .s-hz{ font-size:9px; }
+  .tuner.tn-compact .tn-strings-hint{ font-size:11px; margin-top:4px; line-height:1.35; }
+  .tuner.tn-compact .tn-a4-btn{ width:32px; height:32px; font-size:18px; }
+  .tuner.tn-compact .tn-a4-val{ font-size:13px; min-width:120px; }
+  .tuner.tn-compact .tn-help-btn{ padding:4px 12px; font-size:12px; }
 
   .hidden{ display:none !important; }
 </style>
@@ -1405,6 +1449,7 @@
         </div>
         <div class="tn-strobe" id="tnStrobe" aria-hidden="true"></div>
         <div class="tn-status idle" id="tnStatus">Parado</div>
+        <button class="tn-cta" id="tnCta" type="button"><span class="dot"></span><span id="tnCtaLabel">Começar a afinar</span></button>
       </section>
       <div class="tn-strings-block">
         <p class="tn-strings-label">Cordas do violão — toque para escolher a corda alvo</p>
@@ -1416,7 +1461,6 @@
         <span class="tn-a4-val" id="tnA4Val">Lá central: 440 Hz</span>
         <button class="tn-a4-btn" id="tnA4Plus" type="button" aria-label="Aumentar o Lá central">+</button>
       </div>
-      <button class="tn-cta" id="tnCta" type="button"><span class="dot"></span><span id="tnCtaLabel">Começar a afinar</span></button>
       <div class="tn-foot">
         <button class="tn-help-btn" id="tnHelpBtn" type="button">Instruções</button>
       </div>
@@ -2683,6 +2727,17 @@ var tnNeedle=document.getElementById("tnNeedle"),
     tnStringsRow=document.getElementById("tnStrings"),
     tnHint=document.getElementById("tnHint"),
     tnStrobeEl=document.getElementById("tnStrobe");
+/* ---------- modo navegador x atalho da tela inicial ----------
+   Como no afinador separado: aberto pelo link no navegador (sem
+   ser atalho/standalone), a barra do navegador rouba altura e a
+   tela do afinador usa o layout compacto (classe tn-compact no
+   CSS); pelo atalho da tela inicial (standalone), o layout segue
+   o de sempre. */
+var tnStandaloneMode=false;
+try{
+  tnStandaloneMode=(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone===true;
+}catch(e){}
+if(!tnStandaloneMode) document.getElementById("tunerOverlay").classList.add("tn-compact");
 document.getElementById("tnChurch").src=IGREJINHA_HERO;
 var tnStringBtns=[], tnSelected=-1;
 TN_STRINGS.forEach(function(s, i){
