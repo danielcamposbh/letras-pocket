@@ -2684,9 +2684,25 @@ var tnFreqHistory=[], tnDisplayCents=0, tnLastSignalAt=0;
    sem pular nem escapar. A leitura só é liberada quando o som
    fica abaixo do limiar de soltura por TN_RELEASE_MS seguidos
    (o som acabou de verdade). A resposta inicial NÃO muda: tocou
-   a corda, a nota aparece na hora, como sempre. */
+   a corda, a nota aparece na hora, como sempre.
+   AJUSTE FINO (teste real do Daniel com vídeo, 14/12/2026): nas
+   notas AGUDAS o som da corda decai fisicamente mais rápido e a
+   leitura escapava pra "ouvindo…" em ~1s, enquanto nas graves
+   ela sustentava bem. Por isso a retenção agora DEPENDE DA
+   FREQUÊNCIA da nota travada (tnReleaseParams): até ~165 Hz
+   (6ª e 5ª cordas) NADA muda — valem TN_RELEASE_RMS/TN_RELEASE_MS
+   como aprovados. Daí pra cima, de forma gradual (escala
+   logarítmica, uma oitava até ~330 Hz), o limiar de soltura cai
+   até a metade e a janela de silêncio cresce até 2,5× — no topo
+   (1ª corda, ~330 Hz) o sustain efetivo passa do dobro do atual,
+   compensando o decaimento natural da corda aguda. */
 var TN_RELEASE_RMS=0.004, TN_RELEASE_MS=300;
-var tnHoldCents=null, tnSilentSince=0, tnShownCents=0;
+var tnHoldCents=null, tnSilentSince=0, tnShownCents=0, tnHoldFreq=0;
+function tnReleaseParams(){
+  var t=0;
+  if(tnHoldFreq>165) t=Math.min(1, Math.log2(tnHoldFreq/165));
+  return { rms: TN_RELEASE_RMS*(1-0.5*t), ms: TN_RELEASE_MS*(1+1.5*t) };
+}
 function tnAutoCorrelate(buffer, sampleRate){
   var size=buffer.length;
   var rms=0;
@@ -2791,13 +2807,18 @@ function tnLoop(){
   var rmsNow=Math.sqrt(rmsSum/tnBuf.length);
   var freq=tnAutoCorrelate(tnBuf, tnCtx.sampleRate);
   var now=Date.now();
+  /* retenção conforme a altura da nota travada: graves usam os
+     valores-base; agudas seguram por mais tempo (ver o bloco da
+     retenção acima) */
+  var rel=tnReleaseParams();
   if(freq>0){
     /* detecção confiante: mostra na hora (resposta inicial intacta)
        e TRAVA a leitura nesta nota para a retenção abaixo */
     tnUpdate(freq);
     tnHoldCents=tnShownCents;
+    tnHoldFreq=freq;
     tnSilentSince=0;
-  } else if(tnHoldCents!==null && rmsNow>TN_RELEASE_RMS){
+  } else if(tnHoldCents!==null && rmsNow>rel.rms){
     /* sem altura confiável neste quadro, mas a corda AINDA está
        soando (nível acima do limiar de soltura): mantém a leitura
        travada — nome, estado e chips não mudam; a agulha só
@@ -2811,7 +2832,7 @@ function tnLoop(){
        abaixo do limiar de soltura por TN_RELEASE_MS seguidos */
     if(tnHoldCents!==null){
       if(!tnSilentSince) tnSilentSince=now;
-      if(now-tnSilentSince>=TN_RELEASE_MS) tnHoldCents=null;
+      if(now-tnSilentSince>=rel.ms){ tnHoldCents=null; tnHoldFreq=0; }
     }
     if(tnHoldCents===null && now-tnLastSignalAt>700){
       tnFreqHistory=[];
