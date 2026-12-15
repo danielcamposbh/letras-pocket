@@ -2664,6 +2664,11 @@ function tnSelectString(i){
     tnSelected=i;
     tnHint.textContent="Corda alvo: "+TN_STRINGS[i].num+" ("+TN_STRINGS[i].pt+"). Toque nela de novo para voltar ao automático.";
   }
+  /* trocar a corda alvo na mão não é uma "troca de nota" detectada:
+     a próxima leitura entra como ataque seco, sem passar pela
+     confirmação de troca de nota */
+  tnLastNoteKey=null;
+  tnPendingKey=null; tnPendingSince=0;
   tnPaintStrings(-1, false);
 }
 function tnPaintStrings(suggested, tuned){
@@ -2748,6 +2753,24 @@ function tnClearFrozen(){
    poucos quadros; o estado (afinada/baixa/alta) usa o valor
    suavizado, que é o mesmo no fim das contas. */
 var tnSmoothCents=null, tnSmoothFreq=null, tnLastNoteKey=null;
+/* ---------- confirmação de troca de nota ----------
+   Teste real do Daniel (vídeo, 14/12/2026): tocando várias cordas
+   em sequência (ou com harmônicos fortes), o nome da nota PULAVA de
+   uma pra outra a cada segundo, com cents extremos (Ré# → Ré → Si
+   → Dó → Si, +239/−238 cents), em vez de travar na nota que está
+   soando de verdade — no Cifra Club a troca é bem mais assentada.
+   Agora, quando a nota detectada é DIFERENTE da nota exibida/
+   travada, ela só assume a tela depois de detectada de forma
+   consistente por TN_NOTE_CONFIRM_MS (~100ms, alguns quadros
+   seguidos) — ver tnUpdate. Piscadas rápidas de outra nota
+   (incluindo o erro de oitava pra baixo: Mi 165 Hz no meio da
+   mizinha) são ignoradas e a leitura atual fica intocada. A
+   PRIMEIRA nota vinda do silêncio continua instantânea
+   (tnLastNoteKey nulo = ataque, como sempre), e cents/Hz da MESMA
+   nota seguem em tempo real: só a TROCA de nota ganha a
+   confirmação. */
+var TN_NOTE_CONFIRM_MS=100;
+var tnPendingKey=null, tnPendingSince=0;
 function tnReleaseParams(){
   var t=0;
   if(tnHoldFreq>165) t=Math.min(1, Math.log2(tnHoldFreq/165));
@@ -2796,8 +2819,16 @@ function tnSetNeedle(cents){
   tnNeedle.style.transform="rotate("+deg.toFixed(1)+"deg)";
 }
 function tnShowNoSignal(){
+  /* com o congelado ativo, NADA muda na tela: a última leitura
+     inteira — nota, Hz, cents, agulha e o texto de estado (ex.:
+     "Afinada!" ou "Um pouco alta — afrouxe a tarraxa") — fica como
+     estava, só esmaecida, até o prazo vencer; o "ouvindo…" só
+     entra pelo vencimento em tnLoop, que limpa o congelado ANTES
+     de chamar esta função */
+  if(tnFrozen) return;
   tnClearFrozen();
   tnSmoothCents=null; tnSmoothFreq=null; tnLastNoteKey=null;
+  tnPendingKey=null; tnPendingSince=0;
   tnNoteBig.textContent="—";
   tnNotePt.textContent="ouvindo…";
   tnFreqEl.textContent="– Hz";
@@ -2831,6 +2862,25 @@ function tnUpdate(freq){
      a MESMA nota segue soando, a exibição desliza pela média
      exponencial — sem tremedeira, sem atrasar o ataque */
   var noteKey=midiRound+":"+targetIdx;
+  /* confirmação de troca de nota (ver o bloco junto das variáveis):
+     nota DIFERENTE da exibida precisa se repetir por ~100ms para
+     assumir a tela; enquanto não confirma, a função devolve false
+     e a leitura atual fica INTOCADA — nem o nome da nota piscante
+     nem os cents extremos dela aparecem. Nota igual à exibida,
+     primeira nota após o silêncio e nota durante o congelado não
+     passam por esta espera */
+  if(!tnFrozen && tnLastNoteKey!==null && noteKey!==tnLastNoteKey){
+    var tnNowMs=Date.now();
+    if(tnPendingKey!==noteKey){
+      tnPendingKey=noteKey;
+      tnPendingSince=tnNowMs;
+      return false;
+    }
+    if(tnNowMs-tnPendingSince<TN_NOTE_CONFIRM_MS) return false;
+    tnPendingKey=null; tnPendingSince=0;
+  } else {
+    tnPendingKey=null; tnPendingSince=0;
+  }
   var isAttack=tnFrozen || tnLastNoteKey===null || noteKey!==tnLastNoteKey;
   if(isAttack){
     tnSmoothCents=cents;
@@ -2862,6 +2912,7 @@ function tnUpdate(freq){
     tnStatus.className="tn-status";
   }
   tnPaintStrings(targetIdx, tuned);
+  return true;
 }
 function tnLoop(){
   if(!tnListening) return;
@@ -2880,11 +2931,16 @@ function tnLoop(){
      retenção acima) */
   var rel=tnReleaseParams();
   if(freq>0){
-    /* detecção confiante: mostra na hora (resposta inicial intacta)
-       e TRAVA a leitura nesta nota para a retenção abaixo */
-    tnUpdate(freq);
-    tnHoldCents=tnShownCents;
-    tnHoldFreq=freq;
+    /* detecção confiante: a primeira nota mostra na hora (resposta
+       inicial intacta) e TRAVA a leitura nesta nota para a retenção
+       abaixo. tnUpdate devolve false enquanto uma TROCA de nota
+       aguarda a confirmação de ~100ms: nesse caso a leitura travada
+       (cents e frequência de retenção) segue a da nota exibida,
+       intocada */
+    if(tnUpdate(freq)){
+      tnHoldCents=tnShownCents;
+      tnHoldFreq=freq;
+    }
     tnSilentSince=0;
   } else if(tnHoldCents!==null && rmsNow>rel.rms){
     /* sem altura confiável neste quadro, mas a corda AINDA está
@@ -2911,12 +2967,15 @@ function tnLoop(){
     }
     if(tnHoldCents===null){
       if(tnFrozen){
-        /* congelada: nome, agulha e cents ficam parados e
-           esmaecidos até o prazo vencer; aí sim volta à espera */
+        /* congelada: a leitura INTEIRA fica parada e esmaecida —
+           nome, agulha, cents, Hz e o texto de estado (ex.:
+           "Afinada!") — até o prazo vencer; só AÍ o congelado é
+           limpo e a tela volta à espera ("ouvindo…") */
         if(now-tnFrozenSince>=TN_FREEZE_MS){
           tnFreqHistory=[];
           tnDisplayCents+=(0-tnDisplayCents)*0.12;
           tnSetNeedle(tnDisplayCents);
+          tnClearFrozen();
           tnShowNoSignal();
         }
       } else if(now-tnLastSignalAt>700){
@@ -2954,6 +3013,8 @@ function tnStart(){
       tnLastSignalAt=0;
       tnFreqHistory=[];
       tnHoldCents=null; tnSilentSince=0;
+      tnPendingKey=null; tnPendingSince=0;
+      tnClearFrozen();
       tnCta.classList.add("listening");
       tnCtaLabel.textContent="Parar";
       tnShowNoSignal();
@@ -2981,6 +3042,7 @@ function tnStop(){
   tnHoldCents=null; tnSilentSince=0;
   tnClearFrozen();
   tnSmoothCents=null; tnSmoothFreq=null; tnLastNoteKey=null;
+  tnPendingKey=null; tnPendingSince=0;
   tnDisplayCents=0;
   tnSetNeedle(0);
   tnPaintStrings(-1, false);
