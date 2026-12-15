@@ -1185,21 +1185,9 @@
   .tn-gauge{ position:relative; width:min(100%, 36svh); margin:0 auto; }
   .tn-gauge svg{ display:block; width:100%; height:auto; }
   .tn-needle{
-    transition:transform 120ms linear;
+    transition:transform 90ms linear;
     transform-box:view-box; transform-origin:150px 148px;
   }
-  /* leitura congelada (pós-som): a última leitura continua visível
-     por alguns segundos, porém ESMAECIDA, até voltar à espera —
-     comportamento do afinador do Cifra Club (vídeo do Daniel,
-     14/12/2026). Só o miolo da leitura apaga: medidor/agulha, nome
-     da nota, chips e estado; o cartão e as cordas seguem normais. */
-  .tn-card .tn-gauge, .tn-card .tn-note-row, .tn-card .tn-readings{
-    transition:opacity 250ms ease;
-  }
-  .tn-card.frozen .tn-gauge,
-  .tn-card.frozen .tn-note-row,
-  .tn-card.frozen .tn-readings,
-  .tn-card.frozen .tn-status{ opacity:.42; }
   .tn-note-row{ text-align:center; margin-top:-22px; position:relative; }
   .tn-note-big{ font-size:44px; font-weight:900; line-height:1; letter-spacing:-.02em; }
   .tn-note-big sub{ font-size:21px; font-weight:800; color:var(--muted); }
@@ -1215,7 +1203,7 @@
     margin:10px auto 0; width:fit-content; max-width:100%;
     border-radius:999px; padding:7px 16px; font-weight:900; font-size:14.5px;
     text-align:center; background:var(--tn-gold-soft); color:var(--orange-d);
-    transition:background 150ms, color 150ms, opacity 250ms ease;
+    transition:background 150ms, color 150ms;
   }
   .tn-status.ok{ background:var(--tn-green-soft); color:var(--tn-green); }
   .tn-status.idle{ background:var(--bg); color:var(--muted); border:1px solid var(--line); }
@@ -1345,7 +1333,7 @@
         <div class="tn-church"><img id="tnChurch" alt="Igrejinha do Pocket Letras, com notas musicais coloridas saindo do telhado"></div>
         <div class="tn-wordmark"><span class="gold">Pocket</span> <span class="ink">Afinador</span><span class="gold">.</span></div>
       </header>
-      <section class="tn-card" id="tnCard" aria-label="Medidor de afinação">
+      <section class="tn-card" aria-label="Medidor de afinação">
         <div class="tn-gauge">
           <svg viewBox="0 0 300 168" role="img" aria-label="Medidor de desvio em cents, de menos 50 a mais 50">
             <path d="M 30 148 A 120 120 0 0 1 270 148" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
@@ -2628,8 +2616,7 @@ var TN_STRINGS=[
 ];
 var TN_NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 var TN_NOTE_PT=["Dó","Dó sustenido","Ré","Ré sustenido","Mi","Fá","Fá sustenido","Sol","Sol sustenido","Lá","Lá sustenido","Si"];
-var tnCard=document.getElementById("tnCard"),
-    tnNeedle=document.getElementById("tnNeedle"),
+var tnNeedle=document.getElementById("tnNeedle"),
     tnNoteBig=document.getElementById("tnNoteBig"),
     tnNotePt=document.getElementById("tnNotePt"),
     tnFreqEl=document.getElementById("tnFreq"),
@@ -2664,11 +2651,6 @@ function tnSelectString(i){
     tnSelected=i;
     tnHint.textContent="Corda alvo: "+TN_STRINGS[i].num+" ("+TN_STRINGS[i].pt+"). Toque nela de novo para voltar ao automático.";
   }
-  /* trocar a corda alvo na mão não é uma "troca de nota" detectada:
-     a próxima leitura entra como ataque seco, sem passar pela
-     confirmação de troca de nota */
-  tnLastNoteKey=null;
-  tnPendingKey=null; tnPendingSince=0;
   tnPaintStrings(-1, false);
 }
 function tnPaintStrings(suggested, tuned){
@@ -2716,61 +2698,6 @@ var tnFreqHistory=[], tnDisplayCents=0, tnLastSignalAt=0;
    compensando o decaimento natural da corda aguda. */
 var TN_RELEASE_RMS=0.004, TN_RELEASE_MS=300;
 var tnHoldCents=null, tnSilentSince=0, tnShownCents=0, tnHoldFreq=0;
-/* ---------- leitura congelada depois que o som acaba ----------
-   Calibragem pelo vídeo do afinador do Cifra Club (Daniel,
-   14/12/2026): quando a retenção acima libera a nota (o som
-   acabou), a última leitura NÃO some na hora — ela continua na
-   tela por TN_FREEZE_MS, ESMAECIDA (classe .frozen no cartão:
-   nome da nota, agulha, cents, Hz e estado, todos apagados),
-   e só então volta ao "ouvindo…". Se uma nota nova soar nesse
-   intervalo, ela assume a tela na hora (ataque instantâneo,
-   como sempre) e o esmaecido sai no ato. */
-var TN_FREEZE_MS=2500;
-var tnFrozen=false, tnFrozenSince=0;
-function tnEnterFrozen(){
-  if(tnFrozen) return;
-  if(tnNoteBig.textContent==="—") return;
-  tnFrozen=true;
-  tnFrozenSince=Date.now();
-  tnCard.classList.add("frozen");
-}
-function tnClearFrozen(){
-  tnFrozen=false;
-  tnFrozenSince=0;
-  tnCard.classList.remove("frozen");
-}
-/* ---------- acompanhamento suave enquanto a nota soa ----------
-   Mesma calibragem do vídeo: girando a tarraxa, a leitura do
-   Cifra Club DESLIZA contínua e estável, sem tremer. Aqui a
-   leitura EXIBIDA (agulha e cents, e também o Hz) passa por uma
-   média exponencial (tnSmoothCents/tnSmoothFreq) e a agulha
-   persegue esse valor suavizado — o tremor quadro a quadro da
-   autocorrelação some, mas o deslize acompanha o giro. O ATAQUE
-   não muda: nota nova (ou a primeira depois do silêncio/conge-
-   lada) entra seca, sem média — a suavização só vale ENQUANTO a
-   mesma nota continua soando. E a precisão final não muda: com
-   a corda estável, a média converge para a leitura real em
-   poucos quadros; o estado (afinada/baixa/alta) usa o valor
-   suavizado, que é o mesmo no fim das contas. */
-var tnSmoothCents=null, tnSmoothFreq=null, tnLastNoteKey=null;
-/* ---------- confirmação de troca de nota ----------
-   Teste real do Daniel (vídeo, 14/12/2026): tocando várias cordas
-   em sequência (ou com harmônicos fortes), o nome da nota PULAVA de
-   uma pra outra a cada segundo, com cents extremos (Ré# → Ré → Si
-   → Dó → Si, +239/−238 cents), em vez de travar na nota que está
-   soando de verdade — no Cifra Club a troca é bem mais assentada.
-   Agora, quando a nota detectada é DIFERENTE da nota exibida/
-   travada, ela só assume a tela depois de detectada de forma
-   consistente por TN_NOTE_CONFIRM_MS (~100ms, alguns quadros
-   seguidos) — ver tnUpdate. Piscadas rápidas de outra nota
-   (incluindo o erro de oitava pra baixo: Mi 165 Hz no meio da
-   mizinha) são ignoradas e a leitura atual fica intocada. A
-   PRIMEIRA nota vinda do silêncio continua instantânea
-   (tnLastNoteKey nulo = ataque, como sempre), e cents/Hz da MESMA
-   nota seguem em tempo real: só a TROCA de nota ganha a
-   confirmação. */
-var TN_NOTE_CONFIRM_MS=100;
-var tnPendingKey=null, tnPendingSince=0;
 function tnReleaseParams(){
   var t=0;
   if(tnHoldFreq>165) t=Math.min(1, Math.log2(tnHoldFreq/165));
@@ -2819,16 +2746,6 @@ function tnSetNeedle(cents){
   tnNeedle.style.transform="rotate("+deg.toFixed(1)+"deg)";
 }
 function tnShowNoSignal(){
-  /* com o congelado ativo, NADA muda na tela: a última leitura
-     inteira — nota, Hz, cents, agulha e o texto de estado (ex.:
-     "Afinada!" ou "Um pouco alta — afrouxe a tarraxa") — fica como
-     estava, só esmaecida, até o prazo vencer; o "ouvindo…" só
-     entra pelo vencimento em tnLoop, que limpa o congelado ANTES
-     de chamar esta função */
-  if(tnFrozen) return;
-  tnClearFrozen();
-  tnSmoothCents=null; tnSmoothFreq=null; tnLastNoteKey=null;
-  tnPendingKey=null; tnPendingSince=0;
   tnNoteBig.textContent="—";
   tnNotePt.textContent="ouvindo…";
   tnFreqEl.textContent="– Hz";
@@ -2857,54 +2774,19 @@ function tnUpdate(freq){
   }
   var target=TN_STRINGS[targetIdx];
   var cents=tnCentsBetween(smooth, target.freq);
-  /* acompanhamento suave: ataque (nota nova, ou a primeira após
-     silêncio/leitura congelada) entra seco, sem média; enquanto
-     a MESMA nota segue soando, a exibição desliza pela média
-     exponencial — sem tremedeira, sem atrasar o ataque */
-  var noteKey=midiRound+":"+targetIdx;
-  /* confirmação de troca de nota (ver o bloco junto das variáveis):
-     nota DIFERENTE da exibida precisa se repetir por ~100ms para
-     assumir a tela; enquanto não confirma, a função devolve false
-     e a leitura atual fica INTOCADA — nem o nome da nota piscante
-     nem os cents extremos dela aparecem. Nota igual à exibida,
-     primeira nota após o silêncio e nota durante o congelado não
-     passam por esta espera */
-  if(!tnFrozen && tnLastNoteKey!==null && noteKey!==tnLastNoteKey){
-    var tnNowMs=Date.now();
-    if(tnPendingKey!==noteKey){
-      tnPendingKey=noteKey;
-      tnPendingSince=tnNowMs;
-      return false;
-    }
-    if(tnNowMs-tnPendingSince<TN_NOTE_CONFIRM_MS) return false;
-    tnPendingKey=null; tnPendingSince=0;
-  } else {
-    tnPendingKey=null; tnPendingSince=0;
-  }
-  var isAttack=tnFrozen || tnLastNoteKey===null || noteKey!==tnLastNoteKey;
-  if(isAttack){
-    tnSmoothCents=cents;
-    tnSmoothFreq=smooth;
-    tnDisplayCents=Math.max(-50, Math.min(50, cents));
-  } else {
-    tnSmoothCents+=(cents-tnSmoothCents)*0.22;
-    tnSmoothFreq+=(smooth-tnSmoothFreq)*0.25;
-    tnDisplayCents+=(Math.max(-50, Math.min(50, tnSmoothCents))-tnDisplayCents)*0.22;
-  }
-  tnLastNoteKey=noteKey;
-  if(tnFrozen) tnClearFrozen();
-  tnShownCents=tnSmoothCents;
+  tnShownCents=cents;
   tnNoteBig.innerHTML=name+"<sub>"+octave+"</sub>";
   tnNotePt.textContent=TN_NOTE_PT[((midiRound%12)+12)%12]+" · alvo: "+target.num+" corda ("+target.pt+")";
-  tnFreqEl.textContent=tnSmoothFreq.toFixed(1).replace(".",",")+" Hz";
-  var centsRound=Math.round(tnSmoothCents);
+  tnFreqEl.textContent=smooth.toFixed(1).replace(".",",")+" Hz";
+  var centsRound=Math.round(cents);
   tnCentsEl.textContent=(centsRound>0?"+":"")+centsRound+" cents";
+  tnDisplayCents+=(Math.max(-50, Math.min(50, cents))-tnDisplayCents)*0.35;
   tnSetNeedle(tnDisplayCents);
-  var tuned=Math.abs(tnSmoothCents)<=5;
+  var tuned=Math.abs(cents)<=5;
   if(tuned){
     tnStatus.textContent="Afinada!";
     tnStatus.className="tn-status ok";
-  } else if(tnSmoothCents<-5){
+  } else if(cents<-5){
     tnStatus.textContent="Um pouco baixa — aperte a tarraxa";
     tnStatus.className="tn-status";
   } else {
@@ -2912,7 +2794,6 @@ function tnUpdate(freq){
     tnStatus.className="tn-status";
   }
   tnPaintStrings(targetIdx, tuned);
-  return true;
 }
 function tnLoop(){
   if(!tnListening) return;
@@ -2931,16 +2812,11 @@ function tnLoop(){
      retenção acima) */
   var rel=tnReleaseParams();
   if(freq>0){
-    /* detecção confiante: a primeira nota mostra na hora (resposta
-       inicial intacta) e TRAVA a leitura nesta nota para a retenção
-       abaixo. tnUpdate devolve false enquanto uma TROCA de nota
-       aguarda a confirmação de ~100ms: nesse caso a leitura travada
-       (cents e frequência de retenção) segue a da nota exibida,
-       intocada */
-    if(tnUpdate(freq)){
-      tnHoldCents=tnShownCents;
-      tnHoldFreq=freq;
-    }
+    /* detecção confiante: mostra na hora (resposta inicial intacta)
+       e TRAVA a leitura nesta nota para a retenção abaixo */
+    tnUpdate(freq);
+    tnHoldCents=tnShownCents;
+    tnHoldFreq=freq;
     tnSilentSince=0;
   } else if(tnHoldCents!==null && rmsNow>rel.rms){
     /* sem altura confiável neste quadro, mas a corda AINDA está
@@ -2956,34 +2832,13 @@ function tnLoop(){
        abaixo do limiar de soltura por TN_RELEASE_MS seguidos */
     if(tnHoldCents!==null){
       if(!tnSilentSince) tnSilentSince=now;
-      if(now-tnSilentSince>=rel.ms){
-        tnHoldCents=null; tnHoldFreq=0; tnSilentSince=0;
-        /* a retenção liberou: em vez de sumir, a leitura CONGELA
-           esmaecida por TN_FREEZE_MS (ver o bloco da leitura
-           congelada); nota nova nesse intervalo assume na hora
-           pelo ramo freq>0 acima, que limpa o congelado */
-        tnEnterFrozen();
-      }
+      if(now-tnSilentSince>=rel.ms){ tnHoldCents=null; tnHoldFreq=0; }
     }
-    if(tnHoldCents===null){
-      if(tnFrozen){
-        /* congelada: a leitura INTEIRA fica parada e esmaecida —
-           nome, agulha, cents, Hz e o texto de estado (ex.:
-           "Afinada!") — até o prazo vencer; só AÍ o congelado é
-           limpo e a tela volta à espera ("ouvindo…") */
-        if(now-tnFrozenSince>=TN_FREEZE_MS){
-          tnFreqHistory=[];
-          tnDisplayCents+=(0-tnDisplayCents)*0.12;
-          tnSetNeedle(tnDisplayCents);
-          tnClearFrozen();
-          tnShowNoSignal();
-        }
-      } else if(now-tnLastSignalAt>700){
-        tnFreqHistory=[];
-        tnDisplayCents+=(0-tnDisplayCents)*0.12;
-        tnSetNeedle(tnDisplayCents);
-        if(tnNoteBig.textContent!=="—") tnShowNoSignal();
-      }
+    if(tnHoldCents===null && now-tnLastSignalAt>700){
+      tnFreqHistory=[];
+      tnDisplayCents+=(0-tnDisplayCents)*0.12;
+      tnSetNeedle(tnDisplayCents);
+      if(tnNoteBig.textContent!=="—") tnShowNoSignal();
     }
   }
   tnRaf=requestAnimationFrame(tnLoop);
@@ -3013,8 +2868,6 @@ function tnStart(){
       tnLastSignalAt=0;
       tnFreqHistory=[];
       tnHoldCents=null; tnSilentSince=0;
-      tnPendingKey=null; tnPendingSince=0;
-      tnClearFrozen();
       tnCta.classList.add("listening");
       tnCtaLabel.textContent="Parar";
       tnShowNoSignal();
@@ -3040,9 +2893,6 @@ function tnStop(){
   tnStatus.textContent="Parado";
   tnStatus.className="tn-status idle";
   tnHoldCents=null; tnSilentSince=0;
-  tnClearFrozen();
-  tnSmoothCents=null; tnSmoothFreq=null; tnLastNoteKey=null;
-  tnPendingKey=null; tnPendingSince=0;
   tnDisplayCents=0;
   tnSetNeedle(0);
   tnPaintStrings(-1, false);
