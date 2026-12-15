@@ -1207,6 +1207,38 @@
   }
   .tn-status.ok{ background:var(--tn-green-soft); color:var(--tn-green); }
   .tn-status.idle{ background:var(--bg); color:var(--muted); border:1px solid var(--line); }
+  /* faixa strobe de precisão (só exibição): listras que deslizam na
+     direção e na velocidade do desvio em cents e praticamente param
+     no zero — ajuste fino além dos cents, alimentada pela mesma
+     leitura ao vivo do medidor */
+  .tn-strobe{
+    position:relative; height:14px; margin-top:10px; border-radius:7px;
+    border:1px solid var(--line); background-color:var(--bg);
+    background-image:repeating-linear-gradient(90deg, var(--muted) 0, var(--muted) 2px, transparent 2px, transparent 16px);
+    background-position:0 0; overflow:hidden; opacity:.8;
+  }
+  .tn-strobe::after{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:2px;
+    margin-left:-1px; background:var(--tn-green);
+  }
+  /* calibração do Lá central (A4): controle discreto − / valor / + */
+  .tn-a4{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    margin-top:2px;
+  }
+  .tn-a4-btn{
+    appearance:none; width:36px; height:36px; border-radius:50%;
+    background:var(--card); border:1px solid var(--line); color:var(--text);
+    font-family:inherit; font-size:20px; font-weight:900; line-height:1;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .tn-a4-btn:active{ transform:scale(.94); }
+  .tn-a4-btn:disabled{ opacity:.35; cursor:default; }
+  .tn-a4-btn:disabled:active{ transform:none; }
+  .tn-a4-val{
+    font-weight:800; font-size:14px; color:var(--muted);
+    font-variant-numeric:tabular-nums; min-width:132px; text-align:center;
+  }
   .tn-strings-block{ margin-top:2px; }
   .tn-strings-label{ margin:0 2px 6px; font-weight:900; font-size:12.5px; color:var(--muted); }
   .tn-strings{ display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; }
@@ -1371,12 +1403,18 @@
           <div class="tn-chip"><b id="tnFreq">– Hz</b></div>
           <div class="tn-chip"><b id="tnCents">– cents</b></div>
         </div>
+        <div class="tn-strobe" id="tnStrobe" aria-hidden="true"></div>
         <div class="tn-status idle" id="tnStatus">Parado</div>
       </section>
       <div class="tn-strings-block">
         <p class="tn-strings-label">Cordas do violão — toque para escolher a corda alvo</p>
         <div class="tn-strings" id="tnStrings" role="group" aria-label="Cordas do violão"></div>
         <p class="tn-strings-hint" id="tnHint">Sem escolher, o afinador segue a corda mais próxima do som que ouvir.</p>
+      </div>
+      <div class="tn-a4" aria-label="Calibração do Lá central">
+        <button class="tn-a4-btn" id="tnA4Minus" type="button" aria-label="Diminuir o Lá central">−</button>
+        <span class="tn-a4-val" id="tnA4Val">Lá central: 440 Hz</span>
+        <button class="tn-a4-btn" id="tnA4Plus" type="button" aria-label="Aumentar o Lá central">+</button>
       </div>
       <button class="tn-cta" id="tnCta" type="button"><span class="dot"></span><span id="tnCtaLabel">Começar a afinar</span></button>
       <div class="tn-foot">
@@ -1392,6 +1430,8 @@
           <li>Quando a agulha parar no meio e ficar verde, a corda está afinada.</li>
           <li>Nota um pouco baixa: aperte a tarraxa. Nota um pouco alta: afrouxe a tarraxa.</li>
           <li>Sem escolher uma corda, o afinador segue sozinho a corda mais próxima do som. Tocando numa corda da lista, ela vira o alvo — toque nela de novo para voltar ao automático.</li>
+          <li>A faixinha listrada sob o medidor é o ajuste fino: quanto mais perto da afinação, mais devagar ela desliza — parou de andar, a corda está no ponto.</li>
+          <li>Lá central: com os botões − e +, você ajusta a referência de 430 a 450 Hz (o padrão é 440) para tocar junto com piano ou banda. A escolha fica salva no aparelho.</li>
         </ul>
         <button class="tn-sheet-close" id="tnHelpClose" type="button">Fechar</button>
       </div>
@@ -2616,6 +2656,19 @@ var TN_STRINGS=[
 ];
 var TN_NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 var TN_NOTE_PT=["Dó","Dó sustenido","Ré","Ré sustenido","Mi","Fá","Fá sustenido","Sol","Sol sustenido","Lá","Lá sustenido","Si"];
+/* ---------- calibração do Lá central (A4) ----------
+   Referência ajustável de 430 a 450 Hz em passos de 1 Hz (padrão
+   440), salva NESTE aparelho pela camada store do app. Todas as
+   frequências-alvo, cents e textos de alvo derivam dela na hora
+   (tnTargetFreq), sem reiniciar nada: as frequências de TN_STRINGS
+   são as de 440 Hz e escalam pela razão tnA4/440. */
+var TN_A4_KEY="tnA4Ref";
+var tnA4=440;
+try{
+  var tnA4Saved=parseInt(store.get(TN_A4_KEY), 10);
+  if(tnA4Saved>=430 && tnA4Saved<=450) tnA4=tnA4Saved;
+}catch(e){}
+function tnTargetFreq(s){ return s.freq*(tnA4/440); }
 var tnNeedle=document.getElementById("tnNeedle"),
     tnNoteBig=document.getElementById("tnNoteBig"),
     tnNotePt=document.getElementById("tnNotePt"),
@@ -2628,17 +2681,18 @@ var tnNeedle=document.getElementById("tnNeedle"),
     tnErrText=document.getElementById("tnErrText"),
     tnHelpBd=document.getElementById("tnHelpBd"),
     tnStringsRow=document.getElementById("tnStrings"),
-    tnHint=document.getElementById("tnHint");
+    tnHint=document.getElementById("tnHint"),
+    tnStrobeEl=document.getElementById("tnStrobe");
 document.getElementById("tnChurch").src=IGREJINHA_HERO;
 var tnStringBtns=[], tnSelected=-1;
 TN_STRINGS.forEach(function(s, i){
   var b=document.createElement("button");
   b.type="button";
   b.className="tn-string-btn";
-  b.setAttribute("aria-label", "Corda "+s.num+", nota "+s.pt+", "+s.freq.toFixed(2).replace(".",",")+" hertz");
+  b.setAttribute("aria-label", "Corda "+s.num+", nota "+s.pt+", "+tnTargetFreq(s).toFixed(2).replace(".",",")+" hertz");
   b.innerHTML='<span class="s-note">'+s.label+'</span>'
     +'<span class="s-num">'+s.num+' corda</span>'
-    +'<span class="s-hz">'+s.freq.toFixed(1).replace(".",",")+' Hz</span>';
+    +'<span class="s-hz">'+tnTargetFreq(s).toFixed(1).replace(".",",")+' Hz</span>';
   b.addEventListener("click", function(){ tnSelectString(i); });
   tnStringsRow.appendChild(b);
   tnStringBtns.push(b);
@@ -2660,9 +2714,44 @@ function tnPaintStrings(suggested, tuned){
     b.classList.toggle("tuned", i!==tnSelected && i===suggested && tuned);
   });
 }
+/* controle do Lá central: − / + em passos de 1 Hz, valor sempre
+   visível; repinta o valor, os limites dos botões e os Hz de alvo
+   de cada corda. A leitura ao vivo já usa tnA4/tnTargetFreq, então
+   a mudança vale na hora, inclusive com o afinador escutando. */
+var tnA4Val=document.getElementById("tnA4Val"),
+    tnA4Minus=document.getElementById("tnA4Minus"),
+    tnA4Plus=document.getElementById("tnA4Plus");
+function tnPaintA4(){
+  tnA4Val.textContent="Lá central: "+tnA4+" Hz";
+  tnA4Minus.disabled=tnA4<=430;
+  tnA4Plus.disabled=tnA4>=450;
+  tnStringBtns.forEach(function(b, i){
+    var s=TN_STRINGS[i], tf=tnTargetFreq(s);
+    b.setAttribute("aria-label", "Corda "+s.num+", nota "+s.pt+", "+tf.toFixed(2).replace(".",",")+" hertz");
+    var hz=b.querySelector(".s-hz");
+    if(hz) hz.textContent=tf.toFixed(1).replace(".",",")+" Hz";
+  });
+}
+function tnSetA4(v){
+  v=Math.max(430, Math.min(450, Math.round(v)));
+  if(v===tnA4){ tnPaintA4(); return; }
+  tnA4=v;
+  try{ store.set(TN_A4_KEY, String(tnA4)); }catch(e){}
+  tnPaintA4();
+}
+tnA4Minus.addEventListener("click", function(){ tnSetA4(tnA4-1); });
+tnA4Plus.addEventListener("click", function(){ tnSetA4(tnA4+1); });
+tnPaintA4();
 var tnCtx=null, tnAnalyser=null, tnStream=null, tnRaf=null;
 var tnListening=false;
 var tnBuf=new Float32Array(2048);
+/* histórico rolante do sinal (com o ganho já aplicado): guarda as
+   últimas 8192 amostras para a janela longa das cordas graves no
+   tnLoop. É só memória de análise — a captura não muda. */
+var tnHist=new Float32Array(8192), tnHistLen=0;
+/* faixa strobe: deslocamento acumulado das listras e o instante do
+   último quadro (o deslize é proporcional ao desvio exibido) */
+var tnStrobeOff=0, tnStrobeLast=0;
 var tnFreqHistory=[], tnDisplayCents=0, tnLastSignalAt=0;
 /* ---------- sensibilidade do afinador: ALTA FIXA ----------
    Decisão do Daniel após o teste real com o violão (14/12/2026):
@@ -2729,6 +2818,33 @@ function tnAutoCorrelate(buffer, sampleRate){
   maxVal=-1; maxPos=-1;
   for(var k=d; k<n; k++){ if(corr[k]>maxVal){ maxVal=corr[k]; maxPos=k; } }
   if(maxPos<=0) return -1;
+  /* correção de oitava/sub-harmônico: se METADE do lag escolhido (o
+     dobro da frequência) tiver correlação normalizada quase tão
+     forte, a fundamental é ela — o pico no lag dobrado costuma ser
+     harmônico da corda, não a nota. Prefere-se sempre a fundamental
+     dentro da faixa do violão (teto de 450 Hz). Repete até 3×. */
+  for(var oc=0; oc<3; oc++){
+    var half=Math.round(maxPos/2);
+    if(half<=20) break;
+    if(sampleRate/half>450) break;
+    var bestHalf=-1, bestHalfPos=-1;
+    for(var hl=Math.max(21, half-2); hl<=Math.min(n-1, half+2); hl++){
+      var hv=corr[hl]/(n-hl);
+      if(hv>bestHalf){ bestHalf=hv; bestHalfPos=hl; }
+    }
+    if(bestHalfPos>0 && bestHalf>=(maxVal/(n-maxPos))*0.88){
+      maxPos=bestHalfPos; maxVal=corr[maxPos];
+    } else break;
+  }
+  /* clareza/periodicidade (filtro de ruído): a autocorrelação
+     normalizada no pico de uma corda de verdade fica perto de 1;
+     ruído ambiente e sons sem altura definida ficam bem abaixo.
+     Abaixo do limiar, o quadro é tratado como "sem nota" — a
+     retenção existente cobre a piscada, sem atraso no ataque. */
+  var avgE=corr[0]/n;
+  if(avgE<=0) return -1;
+  var clarity=(maxVal/(n-maxPos))/avgE;
+  if(clarity<0.35) return -1;
   var shift=0;
   if(maxPos>0 && maxPos<n-1){
     var x1=corr[maxPos-1], x2=corr[maxPos], x3=corr[maxPos+1];
@@ -2760,7 +2876,7 @@ function tnUpdate(freq){
   if(tnFreqHistory.length>5) tnFreqHistory.shift();
   var sorted=tnFreqHistory.slice().sort(function(a, b){ return a-b; });
   var smooth=sorted[Math.floor(sorted.length/2)];
-  var midi=69+12*Math.log2(smooth/440);
+  var midi=69+12*Math.log2(smooth/tnA4);
   var midiRound=Math.round(midi);
   var name=TN_NOTE_NAMES[((midiRound%12)+12)%12];
   var octave=Math.floor(midiRound/12)-1;
@@ -2768,12 +2884,12 @@ function tnUpdate(freq){
   if(targetIdx<0){
     var best=1e9;
     TN_STRINGS.forEach(function(s, i){
-      var cc=Math.abs(tnCentsBetween(smooth, s.freq));
+      var cc=Math.abs(tnCentsBetween(smooth, tnTargetFreq(s)));
       if(cc<best){ best=cc; targetIdx=i; }
     });
   }
   var target=TN_STRINGS[targetIdx];
-  var cents=tnCentsBetween(smooth, target.freq);
+  var cents=tnCentsBetween(smooth, tnTargetFreq(target));
   tnShownCents=cents;
   tnNoteBig.innerHTML=name+"<sub>"+octave+"</sub>";
   tnNotePt.textContent=TN_NOTE_PT[((midiRound%12)+12)%12]+" · alvo: "+target.num+" corda ("+target.pt+")";
@@ -2797,6 +2913,16 @@ function tnUpdate(freq){
 }
 function tnLoop(){
   if(!tnListening) return;
+  /* faixa strobe (só exibição): as listras deslizam na direção e na
+     velocidade do desvio exibido (tnDisplayCents, a mesma leitura
+     da agulha) e praticamente param no zero. Não toca em detecção,
+     retenção nem tempos. */
+  var sNow=performance.now();
+  if(tnStrobeLast){
+    tnStrobeOff-=tnDisplayCents*(sNow-tnStrobeLast)*0.0022;
+    tnStrobeEl.style.backgroundPosition=tnStrobeOff.toFixed(1)+"px 0px";
+  }
+  tnStrobeLast=sNow;
   tnAnalyser.getFloatTimeDomainData(tnBuf);
   /* sensibilidade ALTA fixa: ganho digital de 3× sobre o sinal,
      sempre, antes da análise (o buffer é recarregado a cada
@@ -2805,7 +2931,33 @@ function tnLoop(){
   var rmsSum=0;
   for(var ri=0; ri<tnBuf.length; ri++) rmsSum+=tnBuf[ri]*tnBuf[ri];
   var rmsNow=Math.sqrt(rmsSum/tnBuf.length);
+  /* alimenta o histórico rolante com o quadro já amplificado */
+  if(tnHistLen>=8192){
+    tnHist.copyWithin(0, tnBuf.length);
+    tnHist.set(tnBuf, 8192-tnBuf.length);
+  } else {
+    var take=Math.min(tnBuf.length, 8192-tnHistLen);
+    tnHist.set(tnBuf.subarray(0, take), tnHistLen);
+    tnHistLen+=take;
+  }
   var freq=tnAutoCorrelate(tnBuf, tnCtx.sampleRate);
+  /* reforço das cordas GRAVES: a janela curta (2048) tem poucos
+     ciclos do Mi grave; quando a leitura é grave (<160 Hz) ou a
+     janela curta não achou nota, tenta a janela longa (4096
+     amostras do histórico já capturado — nenhum atraso novo no
+     ataque, que continua vindo da janela curta). A leitura longa
+     só assume se concordar com a curta (mesma nota ou a oitava
+     dela) ou se a curta não achou nada. */
+  if((freq<0 || freq<160) && tnHistLen>=4096){
+    var fl=tnAutoCorrelate(tnHist.slice(tnHistLen-4096, tnHistLen), tnCtx.sampleRate);
+    if(fl>0){
+      if(freq<0) freq=fl;
+      else {
+        var dcL=Math.abs(tnCentsBetween(fl, freq));
+        if(dcL<60 || Math.abs(dcL-1200)<60) freq=fl;
+      }
+    }
+  }
   var now=Date.now();
   /* retenção conforme a altura da nota travada: graves usam os
      valores-base; agudas seguram por mais tempo (ver o bloco da
@@ -2867,6 +3019,7 @@ function tnStart(){
       tnListening=true;
       tnLastSignalAt=0;
       tnFreqHistory=[];
+      tnHistLen=0; tnStrobeLast=0;
       tnHoldCents=null; tnSilentSince=0;
       tnCta.classList.add("listening");
       tnCtaLabel.textContent="Parar";
@@ -2893,6 +3046,7 @@ function tnStop(){
   tnStatus.textContent="Parado";
   tnStatus.className="tn-status idle";
   tnHoldCents=null; tnSilentSince=0;
+  tnStrobeLast=0;
   tnDisplayCents=0;
   tnSetNeedle(0);
   tnPaintStrings(-1, false);
