@@ -2341,17 +2341,31 @@ function isSalmoItem(title, artist, momento, plMomento){
 function salmoRefOf(title){
   return normMatch(title||"").replace(/^salmo responsorial\s*/,"").replace(/^salmo\s*/,"");
 }
+/* listas das sementes de domingo (13/12 e 20/12): os textos embutidos
+   do dia — Salmo e Aclamação — são resolvidos de qualquer uma delas;
+   as referências de cada domingo são distintas, sem colisão */
+function dayTextSeedLists(){
+  var lists=[];
+  try{ if(typeof GAUDETE_SONGS!=="undefined"&&GAUDETE_SONGS) lists.push(GAUDETE_SONGS); }catch(e){}
+  try{ if(typeof ADVENTO4_SONGS!=="undefined"&&ADVENTO4_SONGS) lists.push(ADVENTO4_SONGS); }catch(e){}
+  return lists;
+}
 /* texto do salmo na semente do domingo: casa pela referência (exata ou
    mesmo livro+capítulo, ex.: "lc 1"); sem semente correspondente, "" */
 function salmoSeedLyric(title){
   try{
-    if(typeof GAUDETE_SONGS==="undefined"||!GAUDETE_SONGS) return "";
-    var ref=salmoRefOf(title), head=ref.split(" ").slice(0,2).join(" "), i, s;
-    for(i=0;i<GAUDETE_SONGS.length;i++){ s=GAUDETE_SONGS[i];
-      if(s && s.momento==="Salmo" && s.lyric && salmoRefOf(s.title)===ref) return s.lyric; }
+    var lists=dayTextSeedLists();
+    if(!lists.length) return "";
+    var ref=salmoRefOf(title), head=ref.split(" ").slice(0,2).join(" "), li, i, s;
+    for(li=0;li<lists.length;li++){
+      for(i=0;i<lists[li].length;i++){ s=lists[li][i];
+        if(s && s.momento==="Salmo" && s.lyric && salmoRefOf(s.title)===ref) return s.lyric; }
+    }
     if(head){
-      for(i=0;i<GAUDETE_SONGS.length;i++){ s=GAUDETE_SONGS[i];
-        if(s && s.momento==="Salmo" && s.lyric && salmoRefOf(s.title).split(" ").slice(0,2).join(" ")===head) return s.lyric; }
+      for(li=0;li<lists.length;li++){
+        for(i=0;i<lists[li].length;i++){ s=lists[li][i];
+          if(s && s.momento==="Salmo" && s.lyric && salmoRefOf(s.title).split(" ").slice(0,2).join(" ")===head) return s.lyric; }
+      }
     }
   }catch(e){}
   return "";
@@ -2382,13 +2396,18 @@ function aclamacaoRefOf(title){
    (exata ou mesmo livro+capítulo); sem semente correspondente, "" */
 function aclamacaoSeedLyric(title){
   try{
-    if(typeof GAUDETE_SONGS==="undefined"||!GAUDETE_SONGS) return "";
-    var ref=aclamacaoRefOf(title), head=ref.split(" ").slice(0,2).join(" "), i, s;
-    for(i=0;i<GAUDETE_SONGS.length;i++){ s=GAUDETE_SONGS[i];
-      if(s && s.momento==="Aclamação" && s.lyric && aclamacaoRefOf(s.title)===ref) return s.lyric; }
+    var lists=dayTextSeedLists();
+    if(!lists.length) return "";
+    var ref=aclamacaoRefOf(title), head=ref.split(" ").slice(0,2).join(" "), li, i, s;
+    for(li=0;li<lists.length;li++){
+      for(i=0;i<lists[li].length;i++){ s=lists[li][i];
+        if(s && s.momento==="Aclamação" && s.lyric && aclamacaoRefOf(s.title)===ref) return s.lyric; }
+    }
     if(head){
-      for(i=0;i<GAUDETE_SONGS.length;i++){ s=GAUDETE_SONGS[i];
-        if(s && s.momento==="Aclamação" && s.lyric && aclamacaoRefOf(s.title).split(" ").slice(0,2).join(" ")===head) return s.lyric; }
+      for(li=0;li<lists.length;li++){
+        for(i=0;i<lists[li].length;i++){ s=lists[li][i];
+          if(s && s.momento==="Aclamação" && s.lyric && aclamacaoRefOf(s.title).split(" ").slice(0,2).join(" ")===head) return s.lyric; }
+      }
     }
   }catch(e){}
   return "";
@@ -6007,6 +6026,7 @@ function enterCloud(user){
        da varredura sobe a lista limpa para o Firestore */
     try{ sweepExpiredSuggestions(); }catch(e){}
     try{ restoreGaudeteAfterLogin(); }catch(e){}
+    try{ restoreAdvento4AfterLogin(); }catch(e){}
     updateAccountUI();
     render();
     /* com a conta carregada: garante que os documentos públicos das
@@ -6989,6 +7009,52 @@ function seedGaudete(){
   /* playlist de domingo: nasce com a data e as leituras do domingo */
   pl.sundayDate=GAUDETE_DATE; pl.readings=GAUDETE_READINGS; pl.readingsUrl=GAUDETE_READINGS_URL; save();
 }
+/* ---------- PLAYLIST DE DOMINGO SEMEADA: 4º DOMINGO DO ADVENTO (20/12) ----------
+   Sugestão de domingo (20/12/2026, Ano B) semeada UMA única vez por
+   aparelho, no mesmo padrão da playlist de 13/12 (seedGaudete): marca
+   própria no armazenamento protegido (chave pocketletras_advento4_v1;
+   se o usuário apagar a playlist, ela NÃO volta), nome no padrão
+   "Missa DD/MM — ...", a data do domingo guardada (sundayDate — vale a
+   regra de expiração das sugestões: domingo + 14 dias, salvo se o
+   usuário a mantiver) e as LEITURAS do domingo guardadas (título, URL
+   e itens — é o que liga o botão "Leituras do domingo"). Sem Glória:
+   é domingo do Advento. O Salmo (Sl 88(89)) e a Aclamação (Lc 1,38)
+   são itens próprios de TEXTO EMBUTIDO (artista "Liturgia do dia",
+   ids próprios 987654321 e 987654322): abrem direto do texto salvo,
+   com o selo do app, e NUNCA são buscados no LRCLIB — a resolução do
+   texto pela semente passa por dayTextSeedLists, que cobre também
+   ADVENTO4_SONGS. As demais músicas entram com a letra salva do texto
+   embutido do app (EMBEDDED_TRACKS) de cada uma, como na de 13/12.
+   A MISSA COMPLETA, a playlist de 13/12 e qualquer playlist de festa
+   já existente NÃO são tocadas por esta semeadura. */
+var ADVENTO4_NAME="Missa 20/12 — 4º Domingo do Advento (Ano B)";
+var ADVENTO4_SEED_KEY="pocketletras_advento4_v1";
+var ADVENTO4_DATE="2026-12-20";
+var ADVENTO4_READINGS_TITLE="4º Domingo do Advento (Ano B)";
+var ADVENTO4_READINGS_URL="https://pocketterco.com.br/liturgia/20/12/2026";
+var ADVENTO4_READINGS=[
+ {label:"Primeira Leitura", ref:"2Sm 7,1-5.8b-12.14a.16", intro:"Leitura do Segundo Livro de Samuel", text:""},
+ {label:"Salmo Responsorial", ref:"Sl 88(89),2-3.4-5.27.29 (R. 2a)", intro:"Refrão: Ó Senhor, eu cantarei eternamente o vosso amor!", text:""},
+ {label:"Segunda Leitura", ref:"Rm 16,25-27", intro:"Leitura da Carta de São Paulo aos Romanos", text:""},
+ {label:"Evangelho", ref:"Lc 1,26-38", intro:"Proclamação do Evangelho de Jesus Cristo segundo Lucas", text:""}
+];
+var ADVENTO4_SONGS=[{"title":"Vigia Esperando a Aurora","artist":"Monsenhor Jonas Abib","lyric":"Vigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nAo longe, um galo vai cantar seu canto\nO Sol, no céu, vai estender seu manto\nNa madrugada eu estarei desperto\nQue já vem perto o dia do Senhor\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nA minha voz vai acordar meu povo\nLouvando a Deus que faz um mundo novo\nNão vou ligar se a madrugada é fria\nQue um novo dia logo vai chegar\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nSe é noite escura, acendo a minha tocha\nDentro do peito o Sol já desabrocha\nFilho da luz, não vou dormir: Vigio\nAo mundo frio vou levar o amor!\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor","lrclibId":990000046,"momento":"Canto de Entrada"},{"title":"Kyrie Eleison","artist":"Comunidade Católica Shalom","lyric":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão, ó bom Pastor\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison\n\nComo o ladrão perdoado\nEncontro o Paraíso ao teu lado\nLembra-te de mim, pecador por tua cruz\nChriste Eleison\nChriste Eleison\nChriste Eleison\n\nComo a pecadora caída\nDerramo aos teus pés minha vida\nVê as lágrimas do meu coração e salva-me!\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison!","lrclibId":990000010,"momento":"Ato Penitencial"},{"title":"Salmo — Sl 88(89),2-3.4-5.27.29","artist":"Liturgia do dia","lyric":"Ó Senhor, eu cantarei eternamente o vosso amor!\n\nÓ Senhor, eu cantarei eternamente o vosso amor, de geração em geração eu cantarei vossa verdade! Porque dissestes: “O amor é garantido para sempre!” E a vossa lealdade é tão firme como os céus.\n\nÓ Senhor, eu cantarei eternamente o vosso amor!\n\n“Eu firmei uma aliança com meu servo, meu eleito, e eu fiz um juramento a Davi, meu servidor. Para sempre, no teu trono, firmarei tua linhagem, de geração em geração garantirei o teu reinado!”\n\nÓ Senhor, eu cantarei eternamente o vosso amor!\n\nEle, então, me invocará: ‘Ó Senhor, vós sois meu Pai, sois meu Deus, sois meu rochedo onde encontro a salvação!’ Guardarei eternamente para ele a minha graça e com ele firmarei minha aliança indissolúvel.”\n\nÓ Senhor, eu cantarei eternamente o vosso amor!","lrclibId":987654321,"momento":"Salmo"},{"title":"Aclamação — Lc 1,38","artist":"Liturgia do dia","lyric":"Aleluia, Aleluia, Aleluia.\n\nEis a serva do Senhor; cumpra-se em mim a tua palavra!\n\nAleluia, Aleluia, Aleluia.","lrclibId":987654322,"momento":"Aclamação"},{"title":"Venho, Senhor, Oferecer","artist":"Maria do Rosário","lyric":"Venho, Senhor, oferecer\nCom esse vinho e esse pão\nTudo que existe em meu ser\nTudo que há em meu coração\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei","lrclibId":990000006,"momento":"Ofertório"},{"title":"Santo, Senhor Deus do Universo","artist":"Músicas Católicas","lyric":"Santo, Santo, Santo\nSenhor, Deus do universo\n\nO céu e a terra proclamam\nA Vossa glória\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana\n\nBendito aquele que vem\nEm nome do Senhor\n\nBendito aquele que vem\nEm nome do Senhor\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana","lrclibId":990000007,"momento":"Santo"},{"title":"Cordeiro de Deus","artist":"Comunidade Shalom","lyric":"Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz","lrclibId":990000027,"momento":"Cordeiro de Deus"},{"title":"Quando Teu Pai Revelou o Segredo a Maria","artist":"Músicas Católicas","lyric":"Quando teu Pai revelou o segredo a Maria\nQue, pela força do Espírito, conceberia\nA ti, Jesus, ela não hesitou logo em responder\nFaça-se em mim, pobre serva, o que a Deus aprouver!\n\nHoje imitando a Maria, que é imagem da Igreja\nNossa família outra vez te recebe e deseja\nCheia de fé, de esperança e de amor, dizer sim a Deus\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nPor um decreto do Pai ela foi escolhida\nPara gerar-te, ó Senhor, que és origem da vida\nCheia do Espírito Santo no corpo e no coração\nFoi quem melhor cooperou com a tua missão.\n\nNa comunhão recebemos o Espírito Santo\nE vem contigo, Jesus, o teu Pai sacrossanto\nVamos agora ajudar-te no plano da salvação\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nNo coração de Maria, no olhar doce e terno\nSempre tiveste na vida um apoio materno\nDesde Belém, Nazaré, só viveu para te servir\nQuando morrias na cruz, tua mãe estava ali.\n\nMãe amorosa da Igreja quer ser nosso auxílio\nReproduzir nos cristãos as feições de teu Filho\nComo ela fez em Caná, nos convida a te obedecer\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nDe outra Mãe, a Igreja, um dia nascemos\nPelo batismo, tua vida imortal recebemos\nSendo fiel, conservou tuas palavras e transmitiu\nA nós, seus filhos amados, e a ti conduziu.\n\nVendo que os homens têm fome de amor e verdade\nTantos são pobres e fracos, sem paz e amizade\nDeste à Igreja a missão de gerar-te nos corações\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!","lrclibId":990000002,"momento":"Comunhão"},{"title":"O Pão da Vida","artist":"Músicas Católicas","lyric":"Na comunhão Jesus se dá no pão\nO cordeiro imolado é refeição\nNosso alimento de amor e salvação\nEm torno desse altar somos irmãos\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nToma e come, isto é o meu corpo\nQue do trigo se faz pão, é refeição\nNa eucaristia o vinho se torna sangue\nVerdadeira bebida, nossa alegria\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor","lrclibId":990000012,"momento":"Comunhão"},{"title":"Consagração a Nossa Senhora","artist":"Músicas Católicas","lyric":"Ó, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém\n\nÓ, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém","lrclibId":990000053,"momento":"Canto Final"}];
+function advento4SeedDone(){ try{ return !!store.get(ADVENTO4_SEED_KEY); }catch(e){ return false; } }
+function seedAdvento4(){
+  if(advento4SeedDone()) return;
+  try{ store.set(ADVENTO4_SEED_KEY,"1"); }catch(e){}
+  for(var i=0;i<db.playlists.length;i++) if(norm(db.playlists[i].name)===norm(ADVENTO4_NAME)) return;
+  var songs=ADVENTO4_SONGS.map(function(s){ return mkSong(s.title, s.artist, s.lyric, s.lrclibId, s.momento); });
+  var pl=createPlaylist(ADVENTO4_NAME, songs);
+  /* como na de 13/12: a playlist nasce com a etiqueta de cada música
+     (o momento que ela tem NESTA celebração) e abre no modo
+     "Por momentos" */
+  songs.forEach(function(sg,i){ sg.plMomento=ADVENTO4_SONGS[i].momento||""; });
+  pl.viewMode="moments";
+  /* playlist de domingo: nasce com a data, as leituras e o título
+     das leituras deste domingo */
+  pl.sundayDate=ADVENTO4_DATE; pl.readings=ADVENTO4_READINGS; pl.readingsUrl=ADVENTO4_READINGS_URL; pl.readingsTitle=ADVENTO4_READINGS_TITLE; save();
+}
 /* renomeação do momento (pedido do Daniel, 13/12): "Salmo
    Responsorial" passa a ser só "Salmo" em todo o app — o nome
    completo ficou grande demais nas listas. As cópias já salvas neste
@@ -7196,6 +7262,7 @@ function migrateGaudete(){
 }
 try{ seedGaudete(); }catch(e){}
 try{ migrateGaudete(); }catch(e){}
+try{ seedAdvento4(); }catch(e){}
 /* abertura do app: playlists de sugestão vencidas (celebração + 14
    dias) e não guardadas pelo usuário somem da lista, sem aviso */
 try{ sweepExpiredSuggestions(); }catch(e){}
@@ -7221,6 +7288,25 @@ function restoreGaudeteAfterLogin(){
     if(n===norm(GAUDETE_NAME) || n===norm(GAUDETE_OLD_NAME)) found=p;
   });
   if(found){ db.playlists.unshift(found); save(); migrateGaudete(); }
+}
+/* login DEPOIS da semeadura neste aparelho (20/12): o mesmo papel do
+   restoreGaudeteAfterLogin — se a troca para os dados da conta tirar
+   da lista a playlist recém-criada neste aparelho, ela volta a partir
+   do retrato do aparelho e sobe junto no save. Se já estiver na
+   conta, nada muda; apagada pelo usuário, a marca da semeadura
+   (pocketletras_advento4_v1) impede que ela ressuscite. */
+function restoreAdvento4AfterLogin(){
+  if(!advento4SeedDone() || !deviceSnapshot) return;
+  for(var i=0;i<db.playlists.length;i++){
+    if(norm(db.playlists[i].name)===norm(ADVENTO4_NAME)) return;
+  }
+  var dev=JSON.parse(deviceSnapshot);
+  var found=null;
+  (dev.playlists||[]).forEach(function(p){
+    if(found || !p || isMissaList(p)) return;
+    if(norm(p.name)===norm(ADVENTO4_NAME)) found=p;
+  });
+  if(found){ db.playlists.unshift(found); save(); }
 }
 
 
