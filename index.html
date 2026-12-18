@@ -1993,6 +1993,36 @@ CIFRAS_DATA.forEach(function(r){
   CIFRA_BY_MNK[r.m+"§"+nk]=r;
   if(!CIFRA_BY_NK[nk]) CIFRA_BY_NK[nk]=r;
 });
+/* apelidos das faixas embutidas: os registros de EMBEDDED_TRACKS trazem
+   títulos/artistas alternativos (ta/aa) — ex.: o Kyrie Eleison chega como
+   "Comunidade Católica Shalom", mas a cifra está arquivada como
+   "Missionário Shalom". A cifra achada por qualquer par (título, artista)
+   das variantes é registrada também sob TODOS os pares, só onde a chave
+   ainda estiver vazia — nunca sobrescreve um registro já indexado. */
+EMBEDDED_TRACKS.forEach(function(tr){
+  if(!tr) return;
+  var ta=tr.ta||[], aa=tr.aa||[];
+  if(!ta.length && !aa.length) return;
+  var T=[tr.t].concat(ta), A=[tr.a].concat(aa);
+  var r=null;
+  for(var i=0;i<T.length && !r;i++){
+    for(var j=0;j<A.length;j++){
+      var found=CIFRA_BY_NK[normMatch(T[i])+"|"+normMatch(A[j])];
+      if(found){ r=found; break; }
+    }
+  }
+  if(!r) return;
+  T.forEach(function(t){
+    A.forEach(function(a){
+      var nk=normMatch(t)+"|"+normMatch(a);
+      if(!CIFRA_BY_NK[nk]) CIFRA_BY_NK[nk]=r;
+      if(!CIFRA_BY_MNK[r.m+"§"+nk]) CIFRA_BY_MNK[r.m+"§"+nk]=r;
+      var k=songKey(t,a);
+      if(!CIFRA_BY_K[k]) CIFRA_BY_K[k]=r;
+      if(!CIFRA_BY_MK[r.m+"§"+k]) CIFRA_BY_MK[r.m+"§"+k]=r;
+    });
+  });
+});
 /* a cifra da música aberta: casa primeiro pelo momento + a chave da
    música (título|artista da base da Missa); sem momento, pela chave;
    por fim, pelo título/artista sem pontuação (normMatch) */
