@@ -7053,6 +7053,19 @@ function loadFirebaseCifra(){
   });
   return cifraFbPromise;
 }
+function cshWait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+/* o add() resolve no cliente (cache) antes de a gravação se confirmar
+   no servidor; aqui a gente só segue quando o servidor já enxerga o
+   documento — até 6 tentativas, ~700ms entre elas. Se nenhuma
+   confirmar, rejeita e cai no .catch de cshShareLink (link morto
+   nunca é exibido). */
+function cshConfirmRef(ref, tentativas){
+  return ref.get({source:"server"}).then(function(snap){
+    if(snap && snap.exists) return ref;
+    if(tentativas<=1) throw new Error("nao-confirmou");
+    return cshWait(700).then(function(){ return cshConfirmRef(ref, tentativas-1); });
+  });
+}
 function cshCopyLink(link){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(link).then(function(){
@@ -7072,6 +7085,9 @@ function cshShareLink(d){
       titulo:d.titulo, artista:d.artista, tom:d.tom, momento:d.momento,
       cifra:d.cifra, baseId:d.baseId, de:cifraMeuNome, createdAt:Date.now()
     });
+  }).then(function(ref){
+    cshSetStatus("⏳ Confirmando o link...");
+    return cshConfirmRef(ref, 6);
   }).then(function(ref){
     var link="https://danielcamposbh.github.io/letras-pocket/#cifra="+ref.id;
     if(navigator.share){
@@ -7096,11 +7112,28 @@ function cifraRecvBack(){
   cifraRecv=null;
   goHome();
 }
+/* quem abre o link na hora pode ler "não existe" só porque a
+   gravação ainda não propagou no servidor; antes de declarar
+   apagado, tenta de novo até 4 vezes (~1,2s entre elas), sempre
+   lendo do servidor. Erro de rede NÃO entra aqui: rejeita e cai
+   no estado "net" de openCifraRecebida, como sempre. */
+function cifraRecvRetry(docRef, tentativas){
+  return cshWait(1200).then(function(){
+    return docRef.get({source:"server"});
+  }).then(function(snap){
+    if((snap && snap.exists) || tentativas<=1) return snap;
+    return cifraRecvRetry(docRef, tentativas-1);
+  });
+}
 function openCifraRecebida(id){
   cifraRecv={ status:"loading", data:null, error:"" };
   go({name:"cifraRecebida"});
   loadFirebaseCifra().then(function(db){
-    return db.collection("cifraShares").doc(id).get();
+    var docRef=db.collection("cifraShares").doc(id);
+    return docRef.get().then(function(snap){
+      if(snap && snap.exists) return snap;
+      return cifraRecvRetry(docRef, 4);
+    });
   }).then(function(snap){
     if(!snap || !snap.exists) cifraRecv={ status:"error", data:null, error:"notfound" };
     else cifraRecv={ status:"ok", data:snap.data()||{}, error:"" };
