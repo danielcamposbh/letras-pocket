@@ -6605,7 +6605,32 @@ function cedDelete(){
    destino é o mesmo: fecha tudo e volta para a aba Cifras */
 function deleteImportedCifra(id){
   cifraImports=cifraImports.filter(function(r){ return r.id!==id; });
+  /* a importada some também de onde ela foi guardada pelo usuário —
+     favorito, playlists próprias e a camada myExtras das recebidas:
+     sem essa limpeza, esses itens viram ÓRFÃOS abrindo a página
+     "Esta música ainda não tem cifra" (achado da verificação ao
+     vivo de 18/12/2026; conserto autorizado pelo Daniel). A remoção
+     do db vai pelo save() de sempre (aparelho + conta). A MISSA
+     COMPLETA nunca é tocada (importada nunca entra nela) e as
+     contribuições colaborativas (contribs) são documentos à parte,
+     fora desta limpeza. */
+  var impKey="imp§"+id, dbChanged=false;
+  function isImpRef(s){ return !!s && (s.importId===id || s.key===impKey); }
+  var nf=db.favorites.filter(function(f){ return !isImpRef(f); });
+  if(nf.length!==db.favorites.length){ db.favorites=nf; dbChanged=true; }
+  (db.playlists||[]).forEach(function(pl){
+    if(!pl || isMissaList(pl)) return;
+    if(Array.isArray(pl.myExtras) && pl.myExtras.length){
+      var ne=pl.myExtras.filter(function(s){ return !isImpRef(s); });
+      if(ne.length!==pl.myExtras.length){ pl.myExtras=ne; dbChanged=true; }
+    }
+    if(!isSharedSaved(pl) && Array.isArray(pl.songs)){
+      var ns=pl.songs.filter(function(s){ return !isImpRef(s); });
+      if(ns.length!==pl.songs.length){ pl.songs=ns; dbChanged=true; }
+    }
+  });
   cifraSaveUserData();
+  if(dbChanged) save();
   currentSong=null;
   view={name:"cifras"};
   render();
