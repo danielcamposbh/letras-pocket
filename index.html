@@ -503,11 +503,12 @@
      controles */
   .songactions .legendpill{ flex:none; }
   .songactions.mrow .legendpill{ margin-left:auto; }
-  /* fileira da página da música: os QUATRO itens ficam SEMPRE numa
-     linha só, mesmo na largura de um celular (~390px) — nunca quebram
+  /* fileira da página da música: os itens ficam SEMPRE numa linha
+     só, mesmo na largura de um celular (~390px) — nunca quebram
      para uma segunda linha. Na ESQUERDA, coração e listinha em
      caixinhas gêmeas (a listinha usa .icobtn.boxed, cópia da caixinha
-     do coração); na DIREITA, a luazinha (empurrada pelo
+     do coração); no MEIO, a pílulazinha Letra|Cifra (ajuste de
+     18/12/2026); na DIREITA, a luazinha (empurrada pelo
      margin-left:auto dela) e, logo depois, os pontinhos ⋮ fechando a
      fileira no canto. Para caber tudo, os espaçamentos e o respiro
      interno dos botões dessa fileira encolhem um pouco, sem mudar o
@@ -532,6 +533,9 @@
        duas continuarem gêmeas também no celular */
     .songactions.mrow .icobtn.boxed{ padding:8px 9px; }
     .songactions.mrow .icobtn.boxed svg{ width:22px; height:22px; }
+    /* a pílulazinha Letra|Cifra encolhe um tiquinho no celular, para
+       a fileira inteira caber numa linha só sem apertar ninguém */
+    .songactions.mrow .songtab{ padding:6px 7px; font-size:13px; }
     .songactions.mrow .plmenuwrap.after-pill{ margin-left:-2px; }
   }
   /* favorito: só o coração, em destaque — preenchido e laranja quando
@@ -1385,15 +1389,24 @@
      cifra (Tom/Capotraste/Simples/Fonte, como no Pocket Cifras), o
      painel da cifra com acordes laranja sobre a sílaba, a caixa de
      "ainda não tem cifra" e a lista da aba Cifras. */
+  /* pílula PEQUENA (ajuste de 18/12/2026): não mora mais sob o
+     título — mora DENTRO da fileira de ações da página da música,
+     no meio dela. Largura só do conteúdo, ~38px de altura, textos
+     "Letra"/"Cifra" sempre visíveis */
   .songtabs{
     display:flex; background:var(--card); border:1.5px solid var(--line2);
-    border-radius:999px; padding:3px; margin:12px 0 2px;
+    border-radius:999px; padding:3px; flex:none; align-self:center;
   }
   .songtab{
-    flex:1; background:transparent; border:none; border-radius:999px;
-    padding:8px 6px; font-size:15.5px; font-weight:700; color:var(--muted); min-height:2.4rem;
+    flex:none; background:transparent; border:none; border-radius:999px;
+    padding:6px 9px; font-size:13.5px; font-weight:700; color:var(--muted);
+    min-height:0; line-height:1.2; white-space:nowrap;
   }
   .songtab.on{ background:var(--gold2); color:#fff; }
+  /* a pílula divide o espaço livre da fileira com a luazinha (que
+     também tem margin-left:auto): a pílula fica no MEIO da fileira e
+     a luazinha continua encostada na direita, logo antes do ⋮ */
+  .songactions.mrow .songtabs{ margin-left:auto; }
   .cf-controls{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
   .cf-ctl{
     display:flex; align-items:center; gap:7px; background:var(--card);
@@ -5460,15 +5473,25 @@ function renderMusica(){
     +(s.album?'<div class="salbum">Álbum: '+esc(s.album)+'</div>':'')
     +'</div>'
     /* visíveis: à ESQUERDA, o coração de favorito (como sempre) e a
-       listinha de adicionar à playlist NA CAIXINHA gêmea da dele; à
-       DIREITA, a pílula da luazinha e, coladinhos nela, os três
-       pontinhos em pé do menu "Mais" fechando a fileira no canto —
-       o menu abre alinhado à direita, sob os pontinhos, sempre
-       inteiro dentro da tela. O restante mora no menu, como na
-       página da playlist */
+       listinha de adicionar à playlist NA CAIXINHA gêmea da dele; no
+       MEIO, a pílulazinha Letra|Cifra; à DIREITA, a pílula da
+       luazinha e, coladinhos nela, os três pontinhos em pé do menu
+       "Mais" fechando a fileira no canto — o menu abre alinhado à
+       direita, sob os pontinhos, sempre inteiro dentro da tela.
+       O restante mora no menu, como na página da playlist */
     +'<div class="songactions mrow">'
     +'<button class="btn favbtn'+(fav?" on":"")+'" type="button" id="mFav" aria-label="Favoritar" aria-pressed="'+(fav?"true":"false")+'">'+(fav?"❤️":"♡")+'</button>'
     +'<button class="icobtn boxed" type="button" id="mAddPl" aria-label="Adicionar à playlist">'+SVG_PLAYLIST_ADD+'</button>'
+    /* alternador Letra|Cifra PEQUENO (ajuste de 18/12/2026): mora
+       AQUI, no meio da fileira de ações — depois do coração e da
+       listinha, antes da luazinha e do ⋮ — SEMPRE visível, em toda
+       música. Sob o título/artista não vai mais nada: aquele espaço
+       voltou a ficar livre, como era antes do Passo 1. O bloco de
+       controles da cifra só existe na visão Cifra, logo abaixo da
+       fileira; na visão Letra a página segue limpa como sempre foi. */
+    +'<div class="songtabs" role="tablist" aria-label="Ver a letra ou a cifra">'
+    +'<button type="button" class="songtab'+(songTab==="letra"?" on":"")+'" id="tabLetra" role="tab" aria-selected="'+(songTab==="letra"?"true":"false")+'">🎤 Letra</button>'
+    +'<button type="button" class="songtab'+(songTab==="cifra"?" on":"")+'" id="tabCifra" role="tab" aria-selected="'+(songTab==="cifra"?"true":"false")+'">🎸 Cifra</button></div>'
     /* a pílula da luazinha fica no canto direito da fileira, na MESMA
        linha dos outros botões, empurrada para a direita
        (margin-left:auto na .mrow) — ela só anda um pouco para a
@@ -5484,14 +5507,6 @@ function renderMusica(){
     +'<button type="button" id="mLegend">'+(legendOn?"Modo claro":"Modo legenda")+'</button>'
     +'</div></div>'
     +'</div>'
-    /* alternador Letra|Cifra: UMA pílula segmentada logo abaixo do
-       título e do artista, SEMPRE visível, em toda música — a fileira
-       de ações acima fica no lugar de sempre, sem nenhuma mudança.
-       O bloco de controles da cifra só existe na visão Cifra; na
-       visão Letra a página segue limpa como sempre foi. */
-    +'<div class="songtabs" role="tablist" aria-label="Ver a letra ou a cifra">'
-    +'<button type="button" class="songtab'+(songTab==="letra"?" on":"")+'" id="tabLetra" role="tab" aria-selected="'+(songTab==="letra"?"true":"false")+'">🎤 Letra</button>'
-    +'<button type="button" class="songtab'+(songTab==="cifra"?" on":"")+'" id="tabCifra" role="tab" aria-selected="'+(songTab==="cifra"?"true":"false")+'">🎸 Cifra</button></div>'
     /* sem botões de tamanho: a linha do rótulo fica limpa — o tamanho
        muda só pela pinça (ou pelo duplo clique no computador), no
        painel inferior */
