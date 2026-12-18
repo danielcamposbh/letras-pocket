@@ -124,6 +124,12 @@
      aba atual; em Favoritos, Playlists, Missa e nas demais telas a
      fileira da luazinha some, sem mudar marca nem busca */
   .topbar:not(.is-buscar) .legendrow{ display:none !important; }
+  /* o campo de busca do topo (#headerSearch) aparece SOMENTE na tela
+     inicial (view "buscar", classe .is-buscar no #topbar): nas abas
+     Favoritos, Playlists, MISSA e Cifras ele some — a aba Cifras
+     mantém a busca própria dela ("Buscar cifra...") e as playlists
+     a busca interna, que não moram no #topbar */
+  .topbar:not(.is-buscar) .headersearch{ display:none !important; }
   .legendpill{
     display:flex; align-items:center; gap:5px; flex:none;
     background:var(--card); border:1px solid var(--line); border-radius:999px;
