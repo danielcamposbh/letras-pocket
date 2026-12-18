@@ -2939,7 +2939,10 @@ document.querySelectorAll(".tabbar button").forEach(function(b){
        digitados. Sem nada disso, vai direto, sem perguntar. */
 var missaAddFormMi=null;   // momento do formulário de adição à Missa aberto
 function goHome(){
-  hideSuggest(); exitFS(); navStack=[]; view={name:"buscar"}; render(); window.scrollTo(0,0);
+  hideSuggest(); exitFS(); navStack=[]; view={name:"buscar"};
+  searchState={q:"", results:null, checked:{}, msg:""};
+  var hi=document.getElementById("hdrInput"); if(hi) hi.value="";
+  render(); window.scrollTo(0,0);
 }
 function pendingWork(){
   var maT=document.getElementById("maTitle"), maA=document.getElementById("maArtist");
