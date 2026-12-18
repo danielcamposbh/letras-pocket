@@ -1578,6 +1578,37 @@
   body.legend .cfb-now{ color:#f0a13f; }
   body.legend .ced-ownseal{ color:#f5c86e; background:#3a2c10; }
 
+  /* ---------- IMPORTAR CIFRA (Passo 3 da unificação) ----------
+     A camada #cfImport reaproveita a casca da .ceditor (mesma tela
+     cheia sobre o app); aqui moram só as peças do formulário: o botão
+     de arquivo dourado PRIMEIRO, a linha de status e os campos. */
+  .cimp-filebtn{
+    display:block; margin-top:16px; background:var(--gold2); color:#fff; text-align:center;
+    border-radius:12px; padding:14px 12px; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .cimp-status{
+    margin-top:12px; background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+    padding:10px 12px; font-size:14px; line-height:1.5; color:var(--muted);
+  }
+  .cimp-fld{ display:block; margin-top:14px; font-size:13px; font-weight:700; color:var(--muted); }
+  .cimp-fld input, .cimp-fld select, .cimp-fld textarea{
+    display:block; width:100%; box-sizing:border-box; margin-top:6px;
+    background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+    padding:12px; font-size:16px; color:var(--text); font-family:inherit; outline:none;
+  }
+  .cimp-fld textarea{
+    min-height:38vh; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size:13.5px; line-height:1.55; resize:vertical;
+  }
+  .cimp-fld input:focus, .cimp-fld select:focus, .cimp-fld textarea:focus{ border-color:var(--gold); }
+  .cimp-fld input:disabled, .cimp-fld select:disabled{ opacity:.6; }
+  .cf-impbtn{ width:100%; margin:2px 0 14px; padding:13px; font-size:16px; font-weight:700; }
+  .cf-seal.imp{ color:#7c4a03; background:#fdf0d5; }
+  /* as peças da importação no Modo legenda (tema escuro global) */
+  body.legend .cimp-status{ background:#221b10; border-color:#3d3420; color:#b8a678; }
+  body.legend .cimp-fld input, body.legend .cimp-fld select, body.legend .cimp-fld textarea{ background:#221b10; border-color:#3d3420; color:#f3ead3; }
+  body.legend .cf-seal.imp{ color:#f5c86e; background:#3a2c10; }
+
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -1717,6 +1748,26 @@
       </div>
       <div id="cedBody"></div>
       <div class="ced-actions" id="cedActions"></div>
+    </div>
+  </div>
+  <!-- TELA DE IMPORTAR CIFRA (Passo 3 da unificação): camada em tela
+       cheia como a do editor, modelada na tela "Importar cifra" do
+       Pocket Cifras avulso — Escolher arquivo PRIMEIRO (PDF do
+       CifraClub ou .txt), o app pré-preenche título/artista/tom/cifra
+       e a pessoa só confere e salva. Importar NUNCA toca a base:
+       vira cifraEdits (música conhecida) ou cifraImports (nova). -->
+  <div class="ceditor" id="cfImport">
+    <div class="ced-wrap">
+      <div><button class="ced-back" id="cimpBack" type="button">← Voltar</button></div>
+      <h1 class="ced-h">Importar cifra</h1>
+      <label class="cimp-filebtn">📂 Escolher arquivo (PDF do CifraClub ou .txt)<input id="cimpFile" type="file" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>
+      <div class="cimp-status" id="cimpStatus">O app lê o arquivo e já preenche nome, artista, tom e a cifra — você só confere e salva. Sem arquivo? Cole o texto mais abaixo.</div>
+      <label class="cimp-fld">Título da música *<input id="cimpTitulo" type="text" placeholder="Ex.: Terra Seca" autocomplete="off"></label>
+      <label class="cimp-fld">Artista<input id="cimpArtista" type="text" placeholder="Ex.: Fraternidade São João Paulo II" autocomplete="off"></label>
+      <label class="cimp-fld">Momento da celebração (se quiser)<select id="cimpMomento"></select></label>
+      <label class="cimp-fld">Tom (se souber)<input id="cimpTom" type="text" placeholder="Ex.: G" autocomplete="off"></label>
+      <label class="cimp-fld">Texto da cifra *<textarea id="cimpTexto" spellcheck="false" placeholder="Cole aqui a cifra, com os acordes sobre a letra..."></textarea></label>
+      <div class="ced-actions"><button class="btn gold" type="button" id="cimpSave" style="font-weight:600;">💾 Salvar e abrir a cifra</button></div>
     </div>
   </div>
   <div class="selbar" id="selbar"></div>
@@ -2063,7 +2114,37 @@ var songTab="letra", songTabKey=null, cifraJump=false;
 var CIFRA_USER_KEY="pocketletras_cifras_v1";
 var cifraEdits={}, cifraSettings={};
 var cifraDeviceSnapshot=null, cifraMergePending=false;
+/* ---------- PASSO 3: as cifras IMPORTADAS pelo usuário ----------
+   cifraImports = registros {id, t, a, tom, m, c} de músicas que NÃO
+   estão na base (a importação de música conhecida vira cifraEdits,
+   como no editor — ver cimpSaveImport). A identidade da importada é
+   a chave "imp§"+id, e ela viaja nas MESMAS duas camadas das outras
+   cifras pessoais: o registro CIFRA_USER_KEY do aparelho (campo
+   "imports") e o campo "cifraImports" do documento users/{uid}. */
+var cifraImports=[];
+/* nome de quem compartilha cifras DESTE aparelho (Passo 3 —
+   compartilhar): perguntado uma única vez na folha de compartilhar
+   e gravado SÓ no registro do aparelho (campo meuNome de
+   CIFRA_USER_KEY) — nunca sobe para a conta (writeCloud não o
+   inclui) */
+var cifraMeuNome="";
+var cifraImportSeq=0;
+function cifraImportKey(rec){ return "imp§"+(rec? rec.id : ""); }
+function cifraImportById(id){
+  if(!id) return null;
+  for(var i=0;i<cifraImports.length;i++) if(cifraImports[i] && cifraImports[i].id===id) return cifraImports[i];
+  return null;
+}
+function cifraImportByKey(key){
+  if(!key || key.indexOf("imp§")!==0) return null;
+  return cifraImportById(key.slice(4));
+}
+function newCifraImportId(){
+  cifraImportSeq++;
+  return "u"+Date.now().toString(36)+cifraImportSeq;
+}
 function cifraEditKey(s){
+  if(s && s.importId) return "imp§"+s.importId;
   var r=cifraForSong(s);
   if(r) return r.m+"§"+r.k;
   return s.key||songKey(s.title,s.artist);
@@ -2082,15 +2163,58 @@ function cifraEffective(s){
     rec.mine=true;
     return { key:key, base:base, rec:rec, mine:true };
   }
+  /* nem base com cifra, nem versão editada: se a música é uma
+     IMPORTADA do usuário (Passo 3), ela mesma é a cifra — o
+     pseudo-registro tem o formato dos da base, para a visão Cifra,
+     os controles (via cifraStateFor com a chave imp) e o editor
+     funcionarem sobre ela sem mais adaptações */
+  if(!base || !base.c){
+    var irec= s && s.importId ? cifraImportById(s.importId) : (s? cifraImportByKey(s.key) : null);
+    if(irec && irec.c && irec.c.trim()){
+      var ikey=cifraImportKey(irec);
+      var pseudo={ m:irec.m||"", t:irec.t, a:irec.a, k:ikey, tom:irec.tom||"", alt:false, conf:false, ae:"", c:irec.c };
+      var prec={}; for(var pp in pseudo) prec[pp]=pseudo[pp];
+      prec.mine=true;
+      return { key:ikey, base:pseudo, rec:prec, mine:true, imp:irec.id };
+    }
+  }
   return { key:key, base:base, rec:(base && base.c)? base : null, mine:false };
+}
+/* a letra pura de uma cifra (porto do "Só a letra" do Pocket Cifras
+   avulso): some com as linhas de acordes e com as de tablatura
+   (com "|"), os rótulos de seção [Assim] viram linha própria, as
+   linhas da letra ficam (aparadas) e as vazias separam as estrofes,
+   colapsando 3+ quebras seguidas em 2 */
+function cfLyricFromCifra(texto){
+  var out=[];
+  String(texto||"").split("\n").forEach(function(raw){
+    var line=raw;
+    var lm=/^\s*\[([^\]]*)\]\s?/.exec(line);
+    if(lm){
+      var after=line.slice(lm[0].length);
+      out.push("["+lm[1]+"]");
+      if(!after.trim() || cfIsChordLine(after)) return;
+      line=after;
+    }
+    if(cfIsChordLine(line)) return;
+    if(line.indexOf("|")>=0) return;
+    if(!line.trim()){ out.push(""); return; }
+    out.push(line.trim());
+  });
+  return out.join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\n+|\n+$/g,"");
 }
 function cifraSaveUserData(){
   try{
     /* logado, o aparelho continua guardando os dados DESTE aparelho
        (o retrato), como o localViewOfDb do db; a conta é atualizada
        à parte pelo cloudOnSave */
-    if(typeof cloudActive!=="undefined" && cloudActive && cifraDeviceSnapshot) store.set(CIFRA_USER_KEY, cifraDeviceSnapshot);
-    else store.set(CIFRA_USER_KEY, JSON.stringify({edits:cifraEdits, settings:cifraSettings}));
+    if(typeof cloudActive!=="undefined" && cloudActive && cifraDeviceSnapshot){
+      var dv=null;
+      try{ dv=JSON.parse(cifraDeviceSnapshot); }catch(e){}
+      if(dv) store.set(CIFRA_USER_KEY, JSON.stringify({edits:dv.edits||{}, settings:dv.settings||{}, imports:dv.imports||[], meuNome:(typeof dv.meuNome==="string"? dv.meuNome : cifraMeuNome)}));
+      else store.set(CIFRA_USER_KEY, cifraDeviceSnapshot);
+    }
+    else store.set(CIFRA_USER_KEY, JSON.stringify({edits:cifraEdits, settings:cifraSettings, imports:cifraImports, meuNome:cifraMeuNome}));
   }catch(e){}
   try{ cloudOnSave(); }catch(e){}
 }
@@ -2712,7 +2836,7 @@ try{ var lpRaw=store.get(PREFKEY); if(lpRaw){ var lpObj=JSON.parse(lpRaw); if(lp
    carga fica AQUI porque a camada `store` só existe a partir deste
    ponto do arquivo — o motor de cifras, mais acima, só declara as
    variáveis e as funções (ver o bloco do Passo 2 junto dele) */
-try{ var cuRaw=store.get(CIFRA_USER_KEY); if(cuRaw){ var cuObj=JSON.parse(cuRaw); if(cuObj){ if(cuObj.edits && typeof cuObj.edits==="object") cifraEdits=cuObj.edits; if(cuObj.settings && typeof cuObj.settings==="object") cifraSettings=cuObj.settings; } } }catch(e){}
+try{ var cuRaw=store.get(CIFRA_USER_KEY); if(cuRaw){ var cuObj=JSON.parse(cuRaw); if(cuObj){ if(cuObj.edits && typeof cuObj.edits==="object") cifraEdits=cuObj.edits; if(cuObj.settings && typeof cuObj.settings==="object") cifraSettings=cuObj.settings; if(Array.isArray(cuObj.imports)) cifraImports=cuObj.imports; if(typeof cuObj.meuNome==="string") cifraMeuNome=cuObj.meuNome; } } }catch(e){}
 /* as preferências do aparelho (tema + os dois tamanhos) moram juntas
    no mesmo registro: gravar uma nunca apaga as outras */
 function savePrefs(){ try{ store.set(PREFKEY, JSON.stringify({legend:!!legendOn, font:fontIdx, cfont:cifraFontIdx})); }catch(e){} }
@@ -2999,7 +3123,7 @@ document.getElementById("brandMark").addEventListener("click", brandHome);
 /* chave "Legenda" da entrada: liga/desliga o tema escuro global na hora */
 document.getElementById("legendToggle").addEventListener("click", function(){ setLegend(!legendOn); });
 function setTabs(){
-  var map={buscar:"buscar",favoritos:"favoritos",playlists:"playlists",playlist:"playlists",leituras:"playlists",missa:"missa",cifras:"cifras",musica:null,compartilhada:null};
+  var map={buscar:"buscar",favoritos:"favoritos",playlists:"playlists",playlist:"playlists",leituras:"playlists",missa:"missa",cifras:"cifras",musica:null,compartilhada:null,cifraRecebida:null};
   document.querySelectorAll(".tabbar button").forEach(function(b){
     /* com o afinador aberto, quem fica acesa é a aba Afinador — a
        vista por baixo não muda, então o mapa não vale nesse momento */
@@ -3512,6 +3636,7 @@ function render(){
   else if(view.name==="missa") renderMissa();
   else if(view.name==="cifras") renderCifras();
   else if(view.name==="compartilhada") renderShared();
+  else if(view.name==="cifraRecebida") renderCifraRecebida();
   else if(view.name==="sobre") renderSobre();
   else if(view.name==="leituradia") renderLeituraDia();
 }
@@ -5968,16 +6093,19 @@ function openAddPanel(pl, targetMomento){
 
 /* ---------- MÚSICA (letra) ---------- */
 /* ---------- ABA CIFRAS ----------
-   Lista somente-leitura das cifras da base (CIFRAS_DATA), agrupadas
-   pelos 13 momentos da Missa na ordem canônica e nas cores da aba
-   Missa, com busca própria. As músicas sem cifra aparecem no seu
-   momento com o selo "sem cifra". Tocar numa música abre a página
-   dela já na visão Cifra. Sem importar/adicionar (passos futuros). */
+   Lista das cifras da base (CIFRAS_DATA), agrupadas pelos 13
+   momentos da Missa na ordem canônica e nas cores da aba Missa, com
+   busca própria. As músicas sem cifra aparecem no seu momento com o
+   selo "sem cifra". Tocar numa música abre a página dela já na
+   visão Cifra. Passo 3 (18/12/2026): o botão "＋ Importar cifra"
+   abre a tela de importação, e as cifras importadas pelo usuário
+   (cifraImports) moram no grupo dourado "Minhas cifras", no fim. */
 var cifrasQ="";
 function renderCifras(){
   var q=norm(cifrasQ);
   var h='<h1 class="pagetitle">Cifras</h1>'
-    +'<div class="cf-searchrow"><input type="text" id="cfQ" placeholder="Buscar cifra..." autocomplete="off" enterkeyhint="search" value="'+esc(cifrasQ)+'"></div>';
+    +'<div class="cf-searchrow"><input type="text" id="cfQ" placeholder="Buscar cifra..." autocomplete="off" enterkeyhint="search" value="'+esc(cifrasQ)+'"></div>'
+    +'<button class="btn gold cf-impbtn" type="button" id="cfImpBtn">＋ Importar cifra</button>';
   var any=false;
   MISSA.forEach(function(m){
     var list=CIFRAS_DATA.filter(function(r){ return r.m===m.momento; });
@@ -5998,6 +6126,24 @@ function renderCifras(){
     });
     h+='</div>';
   });
+  /* grupo próprio das importadas do usuário (Passo 3): fora da base,
+     vivem em cifraImports — aparelho + conta, como as edições */
+  var impList=cifraImports.filter(function(r){ return r && r.c; });
+  if(q) impList=impList.filter(function(r){ return norm(r.t).indexOf(q)>=0||norm(r.a).indexOf(q)>=0; });
+  if(impList.length){
+    any=true;
+    h+='<div class="moment"><div class="momenthead" style="border-left:5px solid #c9920e;background:rgba(201,146,14,.08);border-radius:0 10px 10px 0;padding:7px 10px;"><h2 style="color:#c9920e">Minhas cifras</h2>'
+      +'<span class="mc">'+impList.length+(impList.length===1?" cifra":" cifras")+'</span></div>';
+    impList.forEach(function(r){
+      h+='<button class="row cfrow" type="button" data-cfimp="'+esc(r.id)+'">'
+        +'<span class="grow"><span class="t" style="display:block;">'+esc(r.t)+'</span>'
+        +'<span class="a" style="display:block;">'+esc(r.a)+'</span></span>'
+        +'<span class="cf-seal imp">importada</span>'
+        +(r.tom?'<span class="cf-tom">'+esc(r.tom)+'</span>':'')
+        +'<span class="chev">›</span></button>';
+    });
+    h+='</div>';
+  }
   if(!any) h+='<div class="status">Nenhuma cifra encontrada para essa busca.</div>';
   main.innerHTML=h;
   var inp=document.getElementById("cfQ");
@@ -6014,6 +6160,24 @@ function renderCifras(){
       openSong(r.t, r.a, null, r.m);
     });
   });
+  var impBtn=document.getElementById("cfImpBtn");
+  if(impBtn) impBtn.addEventListener("click", function(){ cimpOpen(); });
+  main.querySelectorAll("[data-cfimp]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var rec=cifraImportById(b.getAttribute("data-cfimp"));
+      if(!rec) return;
+      cifraJump=true;
+      openImportSong(rec);
+    });
+  });
+}
+/* abre a página de uma música IMPORTADA pelo usuário (Passo 3): a
+   letra é extraída da própria cifra e a visão inicial é a Cifra
+   (cifraJump é armado por quem chama, como nas outras aberturas) */
+function openImportSong(rec){
+  if(!rec) return;
+  currentSong={ key:cifraImportKey(rec), title:rec.t, artist:rec.a, lyric:cfLyricFromCifra(rec.c), lrclibId:null, known:false, momento:rec.m||"", importId:rec.id };
+  go({name:"musica"});
 }
 
 /* ---------- página da música: visão CIFRA (só leitura) ---------- */
@@ -6023,8 +6187,8 @@ function cifraViewHTML(s){
   var r=eff.rec;
   if(!r || !r.c){
     /* música sem cifra (nem na base, nem versão do usuário): a caixa
-       tracejada com o convite — o botão abre o editor VAZIO e a
-       pessoa cria a cifra dela (Passo 2) */
+       tracejada com o convite — o botão abre a tela de IMPORTAÇÃO já
+       mirando nesta música (Passo 3): arquivo, colar ou escrever */
     return '<div class="cf-none">'+CF_DIAGRAM
       +'<div class="cf-none-t">Esta música ainda não tem cifra</div>'
       +'<p class="cf-none-p">Se você tem a cifra dela, adicione a sua: escreva ou cole o texto da cifra, com os acordes sobre a letra.</p>'
@@ -6045,9 +6209,11 @@ function cifraViewHTML(s){
     +'</div>';
   if(st.capo>0) h+='<div class="cf-capoinfo">Soando em <b>'+esc(sound||"—")+'</b> · formas de <b>'+esc(shapes||"—")+'</b> · capotraste na casa '+st.capo+'</div>';
   else if(st.shift!==0) h+='<div class="cf-capoinfo">Tom original: <b>'+esc(r.tom||"—")+'</b></div>';
-  if(eff.mine) h+='<div><span class="ced-ownseal">✏️ editada por você</span></div>';
+  if(eff.mine) h+='<div><span class="ced-ownseal">'+(eff.imp? "📥 importada por você" : "✏️ editada por você")+'</span></div>';
   h+='<div class="cf-panel" id="cifraPanel" title="Toque para alternar a tela cheia" style="font-size:'+fontSteps[cifraFontIdx].px+'px">'+cfRenderCifra(r, st)+'</div>'
-    +(eff.mine
+    +(eff.imp
+      ? '<div class="cf-src">Cifra importada por você · toque para tela cheia · pinça ajusta a fonte</div>'
+      : eff.mine
       ? '<div class="cf-src">Sua versão desta cifra · toque para tela cheia · pinça ajusta a fonte</div>'
       : '<div class="cf-src">Toque na cifra para tela cheia · pinça ajusta a fonte · Fonte: CifraClub</div>');
   return h;
@@ -6075,6 +6241,7 @@ function cedOpen(song){
         tom:(eff.base && eff.base.tom)? eff.base.tom : "",
         baseText:baseText, text:start, original:start,
         hadUser:(typeof existing==="string"),
+        impId: eff.imp || null,
         tab: start.trim()? "acordes" : "texto" };
   cedBuilder=null;
   document.getElementById("cfEditor").classList.add("open");
@@ -6103,7 +6270,9 @@ function cedDirty(){
 function cedRender(){
   if(!ced) return;
   document.getElementById("cedSub").textContent=ced.title+" — "+ced.artist;
-  document.getElementById("cedNote").innerHTML= ced.baseText
+  document.getElementById("cedNote").innerHTML= ced.impId
+    ? 'Esta cifra foi <b>importada por você</b>. A edição mexe <b>nela mesma</b>: o que você salvar aqui passa a ser o texto da sua cifra importada, neste aparelho e na sua conta.'
+    : ced.baseText
     ? 'A edição é feita no <b>tom original'+(ced.tom?' ('+esc(ced.tom)+')':'')+'</b>. Transposição, simplificação e capotraste continuam valendo por cima da sua versão.'
     : 'Esta música ainda não tem cifra na base. A cifra que você salvar aqui é a <b>sua versão pessoal</b>: fica neste aparelho e na sua conta, e só você vê.';
   document.getElementById("cedTabA").classList.toggle("on", ced.tab==="acordes");
@@ -6119,8 +6288,9 @@ function cedRender(){
       +'<div class="ced-hint">O texto cru da cifra: cada acorde sobre a linha da letra, na coluna da sua sílaba.</div>';
   }
   var acts='<button class="btn gold" type="button" id="cedSave" style="font-weight:600;">💾 Salvar minha versão</button>';
-  if(ced.baseText && ced.hadUser) acts+='<button class="btn" type="button" id="cedRestore">↩ Restaurar original</button>';
-  if(!ced.baseText && ced.hadUser) acts+='<button class="btn red" type="button" id="cedDelete">🗑 Apagar cifra</button>';
+  if(ced.impId) acts+='<button class="btn red" type="button" id="cedDelImp">🗑 Apagar cifra</button>';
+  else if(ced.baseText && ced.hadUser) acts+='<button class="btn" type="button" id="cedRestore">↩ Restaurar original</button>';
+  if(!ced.impId && !ced.baseText && ced.hadUser) acts+='<button class="btn red" type="button" id="cedDelete">🗑 Apagar cifra</button>';
   var ael=document.getElementById("cedActions");
   ael.innerHTML=acts;
   document.getElementById("cedSave").addEventListener("click", function(){
@@ -6130,6 +6300,8 @@ function cedRender(){
   if(rb) rb.addEventListener("click", cedRestore);
   var dbn=document.getElementById("cedDelete");
   if(dbn) dbn.addEventListener("click", cedDelete);
+  var dib=document.getElementById("cedDelImp");
+  if(dib) dib.addEventListener("click", cedDeleteImport);
 }
 function cedSetTab(tab){
   if(!ced || ced.tab===tab) return;
@@ -6379,6 +6551,13 @@ function cedSave(){
   cedSyncText();
   var val=cedNormTxt(ced.text);
   if(!val.trim()){ toast("A cifra ficou vazia — não salvei.", true); return false; }
+  /* importada (Passo 3): salvar grava NO registro importado — sem
+     tocar em cifraEdits e sem a regra de "igual à base apaga" */
+  if(ced.impId){
+    var irec=cifraImportById(ced.impId);
+    if(irec){ irec.c=val; cifraSaveUserData(); }
+    return true;
+  }
   if(ced.baseText && val===cedNormTxt(ced.baseText)) delete cifraEdits[ced.key];
   else cifraEdits[ced.key]=val;
   cifraSaveUserData();
@@ -6400,6 +6579,26 @@ function cedDelete(){
     cifraSaveUserData();
     cedClose(true);
     toast("Sua cifra foi apagada");
+  }, "Apagar");
+}
+/* apagar uma cifra IMPORTADA (Passo 3): some o registro de
+   cifraImports — do editor e do menu ⋮ da página da música, o
+   destino é o mesmo: fecha tudo e volta para a aba Cifras */
+function deleteImportedCifra(id){
+  cifraImports=cifraImports.filter(function(r){ return r.id!==id; });
+  cifraSaveUserData();
+  currentSong=null;
+  view={name:"cifras"};
+  render();
+  toast("Cifra importada apagada");
+}
+function cedDeleteImport(){
+  if(!ced || !ced.impId) return;
+  var id=ced.impId;
+  openConfirm("Apagar esta cifra importada? Ela some deste aparelho e da sua conta.", function(){
+    ced=null; cedBuilder=null;
+    document.getElementById("cfEditor").classList.remove("open");
+    deleteImportedCifra(id);
   }, "Apagar");
 }
 function cedTryExit(){
@@ -6426,8 +6625,562 @@ document.getElementById("cedBack").addEventListener("click", cedTryExit);
 document.getElementById("cedTabA").addEventListener("click", function(){ cedSetTab("acordes"); });
 document.getElementById("cedTabT").addEventListener("click", function(){ cedSetTab("texto"); });
 
+/* ============================================================
+   IMPORTAR CIFRA (Passo 3) — porto da tela "Importar cifra" do
+   Pocket Cifras avulso: Escolher arquivo PRIMEIRO (PDF do
+   CifraClub ou .txt), pré-preenchimento de título/artista/tom/
+   cifra, formulário de conferência e a pergunta ao sair sem
+   salvar. Salvar NUNCA toca a base: música conhecida vira a
+   versão do usuário (cifraEdits, com a folha de conflito quando
+   ela já tem cifra); música nova vira registro em cifraImports.
+   ============================================================ */
+var cimp=null;   /* {target:null|{title,artist,momento,key}, baseId:""} */
+var CIMP_STATUS0="O app lê o arquivo e já preenche nome, artista, tom e a cifra — você só confere e salva. Sem arquivo? Cole o texto mais abaixo.";
+function cimpEl(id){ return document.getElementById(id); }
+function cimpSetStatus(msg){ var el=cimpEl("cimpStatus"); if(el) el.textContent=msg; }
+function cimpSetField(id, v){ var el=cimpEl(id); if(el && v) el.value=v; }
+function cimpFillMomentos(){
+  var sel=cimpEl("cimpMomento"); if(!sel) return;
+  var h='<option value="">Minhas cifras (fora da lista da Missa)</option>';
+  MISSA.forEach(function(m){ h+='<option value="'+esc(m.momento)+'">'+esc(m.momento)+'</option>'; });
+  sel.innerHTML=h;
+}
+function cimpResetForm(){
+  cimpFillMomentos();
+  ["cimpTitulo","cimpArtista","cimpTom","cimpTexto"].forEach(function(id){
+    var el=cimpEl(id); if(el){ el.value=""; el.disabled=false; }
+  });
+  var sel=cimpEl("cimpMomento"); if(sel){ sel.value=""; sel.disabled=false; }
+  var f=cimpEl("cimpFile"); if(f) f.value="";
+  cimpSetStatus(CIMP_STATUS0);
+}
+function cimpOpen(){
+  cimp={target:null, baseId:""};
+  cimpResetForm();
+  cimpEl("cfImport").classList.add("open");
+}
+/* abrir mirando numa música (o "+ Adicionar cifra" da caixa
+   tracejada): título/artista vêm dela e ficam TRAVADOS, o momento
+   também — a pessoa só traz o arquivo ou cola o texto */
+function cimpOpenFor(song){
+  if(!song) return;
+  cimp={target:{title:song.title, artist:song.artist, momento:song.momento||"", key:cifraEditKey(song)}, baseId:""};
+  cimpResetForm();
+  var t=cimpEl("cimpTitulo"), a=cimpEl("cimpArtista"), sel=cimpEl("cimpMomento");
+  if(t){ t.value=song.title; t.disabled=true; }
+  if(a){ a.value=song.artist; a.disabled=true; }
+  if(sel){ if(song.momento) sel.value=song.momento; sel.disabled=true; }
+  cimpEl("cfImport").classList.add("open");
+  setTimeout(function(){ var tx=cimpEl("cimpTexto"); if(tx) tx.focus(); },80);
+}
+function cimpClose(){
+  cimp=null;
+  cimpEl("cfImport").classList.remove("open");
+}
+/* cabeçalho dos arquivos de cifra compartilhados ("PocketCifras/1"):
+   campos antes do "\n---\n", o corpo da cifra depois — o MESMO
+   formato que o Pocket Cifras avulso lê e grava */
+function parseCifraShareHeader(text){
+  if(!/^PocketCifras\/1/.test(text||"")) return null;
+  var idx=text.indexOf("\n---\n"); if(idx<0) return null;
+  var head=text.slice(0,idx), body=text.slice(idx+5).replace(/^\n+/,"");
+  function get(k){ var m=new RegExp("^"+k+":\\s*(.*)$","m").exec(head); return m? m[1].trim() : ""; }
+  return { titulo:get("Titulo"), artista:get("Artista"), tom:get("Tom"), momento:get("Momento"), baseId:get("BaseId"), de:get("De"), cifra:body };
+}
+/* ---------- leitura de PDF do CifraClub (porto do avulso) ----------
+   O pdf.js 3.11.174 (cdnjs) carrega SÓ quando um PDF é escolhido
+   (lazy, script + worker). A extração reconstrói as colunas dos
+   acordes num canvas de caracteres: itens em fonte mono entram na
+   coluna exata (x convertido pela largura mediana do caractere
+   mono); as linhas não-mono são unidas por espaço. */
+var cimpPdfJsPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(cimpPdfJsPromise) return cimpPdfJsPromise;
+  cimpPdfJsPromise=new Promise(function(resolve, reject){
+    var sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; resolve(window.pdfjsLib); }catch(e){ reject(e); } };
+    sc.onerror=function(){ reject(new Error("load")); };
+    document.head.appendChild(sc);
+  });
+  return cimpPdfJsPromise;
+}
+async function parseCifraPDF(file){
+  var lib=await loadPdfJs();
+  var buf=await file.arrayBuffer();
+  var doc=await lib.getDocument({data:buf}).promise;
+  var metaTitle="";
+  try{ var md=await doc.getMetadata(); if(md && md.info && md.info.Title) metaTitle=md.info.Title; }catch(e){}
+  var pagesItems=[];
+  var x0=Infinity;
+  for(var p=1;p<=doc.numPages;p++){
+    var page=await doc.getPage(p);
+    var tc=await page.getTextContent();
+    var styles=tc.styles||{};
+    var items=tc.items.map(function(it){
+      var fam=(styles[it.fontName] && styles[it.fontName].fontFamily)||"";
+      return { str:it.str, x:it.transform[4], y:it.transform[5], w:it.width||0, h:it.height||10, mono:/mono/i.test(fam) };
+    }).filter(function(it){ return it.str.length; });
+    items.forEach(function(it){ if(it.x<x0) x0=it.x; });
+    pagesItems.push(items);
+  }
+  if(!isFinite(x0)) x0=0;
+  /* largura do caractere mono: mediana de w/len dos itens mono com 4+ caracteres */
+  var ratios=[];
+  pagesItems.forEach(function(items){ items.forEach(function(it){ if(it.mono && it.str.length>=4 && it.w>0) ratios.push(it.w/it.str.length); }); });
+  ratios.sort(function(a,b){ return a-b; });
+  var chw=ratios.length? ratios[Math.floor(ratios.length/2)] : 6.3;
+  var rawLines=[];
+  pagesItems.forEach(function(items){
+    var groups={};
+    items.forEach(function(it){
+      var key=Math.round(it.y/4)*4;
+      (groups[key]=groups[key]||[]).push(it);
+    });
+    Object.keys(groups).map(Number).sort(function(a,b){ return b-a; }).forEach(function(key){
+      var ls=groups[key];
+      var mono=ls.filter(function(it){ return it.mono; });
+      if(mono.length){
+        var canvas=[];
+        mono.slice().sort(function(a,b){ return a.x-b.x; }).forEach(function(it){
+          var col=Math.round((it.x-x0)/chw);
+          for(var i=0;i<it.str.length;i++){
+            var pp=col+i;
+            while(canvas.length<=pp) canvas.push(" ");
+            canvas[pp]=it.str[i];
+          }
+        });
+        rawLines.push(canvas.join("").replace(/\s+$/,""));
+      } else {
+        rawLines.push(ls.slice().sort(function(a,b){ return a.x-b.x; }).map(function(it){ return it.str; }).join(" ").trim());
+      }
+    });
+  });
+  /* cabeçalho: linha 0 = título, linha 1 = artista; Composição e
+     Afinação são puladas; o metadado "Artista - Música - Cifra Club"
+     é a reserva quando título/artista não vêm nas linhas */
+  var titulo="", artista="", tom="";
+  var body=[];
+  rawLines.forEach(function(txt, i){
+    var st=txt.trim();
+    if(i===0){ titulo=st; return; }
+    if(i===1){ artista=st; return; }
+    if(/^(Composição|Afinação)/.test(st)) return;
+    /* a linha real dos PDFs é "Tom : C" (com espaço antes dos
+       dois-pontos) — a regex precisa tolerar esse espaço */
+    var m=/^Tom\s*:\s*(\S+)/.exec(st);
+    if(m && !tom){ tom=m[1]; return; }
+    body.push(txt);
+  });
+  while(body.length && !body[0].trim()) body.shift();
+  while(body.length && !body[body.length-1].trim()) body.pop();
+  if((!titulo||!artista) && metaTitle){
+    var mm=/^(.*?)\s+-\s+(.*?)\s+-\s+Cifra Club/.exec(metaTitle);
+    if(mm){ if(!artista) artista=mm[1]; if(!titulo) titulo=mm[2]; }
+  }
+  return { titulo:titulo, artista:artista, tom:tom, cifra:body.join("\n") };
+}
+function cimpHandleFile(file){
+  if(!file) return;
+  var isPDF=/\.pdf$/i.test(file.name||"")||file.type==="application/pdf";
+  if(!isPDF){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var raw=String(rd.result||"");
+      var hdr=parseCifraShareHeader(raw);
+      var t=cimpEl("cimpTexto");
+      if(hdr){
+        if(t) t.value=hdr.cifra;
+        cimpSetField("cimpTitulo", hdr.titulo);
+        cimpSetField("cimpArtista", hdr.artista);
+        cimpSetField("cimpTom", hdr.tom);
+        if(cimp) cimp.baseId=hdr.baseId||"";
+        cimpSetStatus("✔ Cifra compartilhada por "+(hdr.de||"um amigo")+"! Confira os campos e salve.");
+      } else {
+        if(t) t.value=raw;
+        cimpSetStatus("Arquivo de texto carregado — preencha título e artista e salve.");
+      }
+    };
+    rd.readAsText(file);
+    return;
+  }
+  cimpSetStatus("⏳ Analisando o PDF...");
+  parseCifraPDF(file).then(function(res){
+    cimpSetField("cimpTitulo", res.titulo);
+    cimpSetField("cimpArtista", res.artista);
+    cimpSetField("cimpTom", res.tom);
+    cimpSetField("cimpTexto", res.cifra);
+    if(res.cifra && res.cifra.trim()) cimpSetStatus('✔ PDF lido: "'+(res.titulo||"sem título")+'"'+(res.tom?" · Tom "+res.tom:"")+". Confira os campos, escolha o momento se quiser, e salve.");
+    else cimpSetStatus("O PDF abriu, mas não achei texto de cifra nele (pode ser PDF de imagem/foto). Nesse caso, cole o texto da cifra no campo abaixo.");
+  }).catch(function(){
+    cimpSetStatus("Não consegui ler este PDF agora (a leitura precisa de internet na primeira vez). Você pode colar o texto da cifra no campo abaixo.");
+  });
+}
+/* ---------- salvar a importação ---------- */
+function cimpSaveImport(){
+  if(!cimp) return;
+  var texto=(cimpEl("cimpTexto").value||"").replace(/\s+$/,"");
+  if(!texto.trim()){ toast("Falta o texto da cifra — cole o texto, escolha um arquivo .txt ou um PDF.", true); return; }
+  var titulo=cimpEl("cimpTitulo").value.trim();
+  var artista=cimpEl("cimpArtista").value.trim();
+  var tom=cimpEl("cimpTom").value.trim();
+  var baseId=cimp.baseId||"";
+  /* texto colado com o cabeçalho de compartilhamento: os campos vêm
+     dele (preenchendo os vazios do formulário), como no .txt */
+  var hdr=parseCifraShareHeader(texto);
+  if(hdr){
+    texto=hdr.cifra.replace(/\s+$/,"");
+    if(!titulo) titulo=hdr.titulo;
+    if(!artista) artista=hdr.artista;
+    if(!tom) tom=hdr.tom;
+    if(hdr.baseId) baseId=hdr.baseId;
+    if(!texto.trim()){ toast("Falta o texto da cifra — cole o texto, escolha um arquivo .txt ou um PDF.", true); return; }
+  }
+  /* destino: (a) a música mirada; (b) o BaseId do cabeçalho, se ele
+     resolve na base; (c) título/artista do formulário, se casam com
+     um registro da base */
+  var dest=null;
+  if(cimp.target){
+    dest={ title:cimp.target.title, artist:cimp.target.artist, momento:cimp.target.momento||"", key:cimp.target.key };
+  } else if(baseId && CIFRA_BY_K[baseId]){
+    var br=CIFRA_BY_K[baseId];
+    dest={ title:br.t, artist:br.a, momento:br.m, key:cifraEditKey({title:br.t, artist:br.a, momento:br.m}) };
+  } else if(titulo){
+    var reg=cifraForSong({title:titulo, artist:artista});
+    if(reg) dest={ title:reg.t, artist:reg.a, momento:reg.m, key:cifraEditKey({title:reg.t, artist:reg.a, momento:reg.m}) };
+  }
+  if(dest){
+    var eff=cifraEffective({title:dest.title, artist:dest.artist, momento:dest.momento, key:dest.key});
+    var doSave=function(){
+      /* gravar = a regra do editor: igual à base apaga a versão do
+         usuário; diferente, grava a importada como a versão dele */
+      if(eff.base && eff.base.c && texto===cedNormTxt(eff.base.c)) delete cifraEdits[eff.key];
+      else cifraEdits[eff.key]=texto;
+      cifraSaveUserData();
+      cimpClose();
+      cifraJump=true;
+      openSong(dest.title, dest.artist, null, dest.momento);
+      toast("Cifra importada ✓");
+    };
+    /* a música já tem uma cifra e a importada é outra: uma linha de
+       resumo (tom atual × tom da importada) e a decisão — sem tela
+       de comparação */
+    if(eff.rec && eff.rec.c && cedNormTxt(eff.rec.c)!==texto){
+      sheet.innerHTML='<h3>Usar a cifra importada?</h3>'
+        +'<p class="ced-exitp">Esta música já tem uma cifra (Tom '+(eff.rec.tom||"—")+'). A importada está em Tom '+(tom||"—")+'.</p>'
+        +'<div class="macts col">'
+        +'<button class="btn gold" type="button" id="cimpCfUse" style="font-weight:600;">Usar a importada</button>'
+        +'<button class="btn" type="button" id="cimpCfDiscard">Descartar</button></div>';
+      overlay.classList.add("show");
+      document.getElementById("cimpCfUse").addEventListener("click", function(){ closeSheet(); doSave(); });
+      document.getElementById("cimpCfDiscard").addEventListener("click", function(){ closeSheet(); cimpClose(); });
+      return;
+    }
+    doSave();
+    return;
+  }
+  /* sem destino: nasce uma cifra importada do usuário */
+  if(!titulo){ toast("Falta o título da música.", true); return; }
+  var rec={ id:newCifraImportId(), t:titulo, a:artista||"—", tom:tom, m:cimpEl("cimpMomento").value||"", c:texto };
+  cifraImports.push(rec);
+  cifraSaveUserData();
+  cimpClose();
+  cifraJump=true;
+  openImportSong(rec);
+  toast("Cifra importada ✓");
+}
+/* ---------- sair da importação (o ← Voltar da camada) ---------- */
+function cimpFormDirty(){
+  if(!cimp) return false;
+  return !!(cimpEl("cimpTitulo").value.trim()||cimpEl("cimpArtista").value.trim()||cimpEl("cimpTom").value.trim()||cimpEl("cimpTexto").value.trim());
+}
+function cimpTryExit(){
+  if(!cimp) return;
+  if(!cimpFormDirty()){ cimpClose(); return; }
+  var texto=cimpEl("cimpTexto").value.trim();
+  var canSave= cimp.target? !!texto : !!(cimpEl("cimpTitulo").value.trim() && texto);
+  sheet.innerHTML='<h3>'+(canSave? "Salvar a cifra importada?" : "Sair sem salvar?")+'</h3>'
+    +'<p class="ced-exitp">'+(canSave
+      ? "Você preencheu a importação e ainda não salvou."
+      : "Falta o título ou o texto da cifra pra poder salvar — mas você já preencheu parte dos campos.")+'</p>'
+    +'<div class="macts col">'
+    +(canSave? '<button class="btn gold" type="button" id="cimpExSave" style="font-weight:600;">💾 Salvar e abrir a cifra</button>' : '')
+    +'<button class="btn" type="button" id="cimpExStay">Continuar aqui</button>'
+    +'<button class="btn red" type="button" id="cimpExDiscard">🗑 Descartar e sair</button></div>';
+  overlay.classList.add("show");
+  if(canSave) document.getElementById("cimpExSave").addEventListener("click", function(){ closeSheet(); cimpSaveImport(); });
+  document.getElementById("cimpExStay").addEventListener("click", closeSheet);
+  document.getElementById("cimpExDiscard").addEventListener("click", function(){ closeSheet(); cimpClose(); });
+}
+document.getElementById("cimpBack").addEventListener("click", cimpTryExit);
+document.getElementById("cimpSave").addEventListener("click", cimpSaveImport);
+document.getElementById("cimpFile").addEventListener("change", function(){
+  var f=this.files && this.files[0];
+  cimpHandleFile(f);
+  this.value="";   /* limpa para escolher o MESMO arquivo de novo funcionar */
+});
+
+/* ============================================================
+   COMPARTILHAR CIFRA (Passo 3) — porto do item 7 do Pocket
+   Cifras avulso: a cifra EFETIVA da música aberta (base, versão
+   do usuário ou importada) sai por ARQUIVO (o formato
+   "PocketCifras/1" que a importação já lê) ou por LINK (documento
+   público na coleção cifraShares; quem abre cai na tela de cifra
+   recebida e pode adotar a cifra como versão sua). O nome de quem
+   envia é perguntado uma única vez e fica só neste aparelho
+   (campo meuNome do registro CIFRA_USER_KEY — ver o Passo 2).
+   ============================================================ */
+var cifraRecv=null;   /* estado da tela de cifra recebida: {status:"loading"|"error"|"ok", data, error} */
+var cifraFbPromise=null;
+/* os dados que saem daqui são os da cifra EFETIVA: o BaseId só vai
+   preenchido quando há registro da base e a cifra NÃO é importada
+   — é ele que o recebimento resolve via CIFRA_BY_K */
+function cshData(){
+  if(!currentSong) return null;
+  var eff=cifraEffective(currentSong);
+  if(!eff.rec || !eff.rec.c || !String(eff.rec.c).trim()) return null;
+  var rec=eff.rec;
+  return {
+    titulo:rec.t||currentSong.title||"",
+    artista:rec.a||currentSong.artist||"",
+    tom:rec.tom||"",
+    momento:rec.m||currentSong.momento||"",
+    cifra:rec.c,
+    baseId:(eff.base && !eff.imp)? (eff.base.k||"") : ""
+  };
+}
+function cshSetStatus(msg){
+  var el=document.getElementById("cshStatus");
+  if(el) el.textContent=msg;
+}
+/* antes de compartilhar (arquivo ou link): garante o nome de quem
+   envia — se ainda não foi guardado, lê o campo da folha; nome
+   digitado é salvo no aparelho e o compartilhamento segue */
+function cshEnsureName(){
+  if(cifraMeuNome && cifraMeuNome.trim()) return true;
+  var inp=document.getElementById("cshNome");
+  var v=inp? (inp.value||"").trim() : "";
+  if(v){ cifraMeuNome=v; cifraSaveUserData(); return true; }
+  cshSetStatus("Escreva seu nome ali em cima, pra pessoa saber quem enviou. 🙂");
+  if(inp) try{ inp.focus(); }catch(e){}
+  return false;
+}
+function openCifraShareSheet(){
+  var d=cshData();
+  if(!d){ toast("Esta música ainda não tem cifra para compartilhar.", true); return; }
+  var eff=cifraEffective(currentSong);
+  var h='<h3>Compartilhar “'+esc(d.titulo)+'”</h3>'
+    +'<p class="ced-exitp">Envia a cifra do jeito que ela está aqui'+(eff.mine?' — com as suas edições':'')+', pra outra pessoa usar no Pocket Letras dela.</p>';
+  if(!cifraMeuNome){
+    h+='<label class="aulbl" for="cshNome">Seu nome (pra pessoa saber quem enviou)</label>'
+      +'<input type="text" id="cshNome" placeholder="Ex.: Magal" autocomplete="name">';
+  }
+  h+='<div class="macts col">'
+    +'<button class="btn gold" type="button" id="cshLink" style="font-weight:600;">🔗 Enviar por link (mais fácil pra quem recebe)</button>'
+    +'<button class="btn" type="button" id="cshFile">📄 Enviar como arquivo (WhatsApp)</button>'
+    +'<button class="btn" type="button" id="cshCancel">Cancelar</button></div>'
+    +'<div class="cimp-status" id="cshStatus" style="margin-top:12px;">Pelo link, quem recebe abre a cifra e toca em “Usar como minha versão”. Pelo arquivo, é só anexar no WhatsApp.</div>';
+  sheet.innerHTML=h;
+  overlay.classList.add("show");
+  document.getElementById("cshCancel").addEventListener("click", closeSheet);
+  document.getElementById("cshFile").addEventListener("click", function(){ cshShareFile(d); });
+  document.getElementById("cshLink").addEventListener("click", function(){ cshShareLink(d); });
+}
+/* ---------- compartilhar por ARQUIVO ---------- */
+function cshFileName(titulo){
+  var base="cifra";
+  try{
+    base=String(titulo||"cifra").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"cifra";
+  }catch(e){}
+  return base+".cifra.txt";
+}
+function cshDownloadFile(blob, fname){
+  try{
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=fname;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ a.remove(); URL.revokeObjectURL(url); }catch(e){} }, 400);
+  }catch(e){}
+  cshSetStatus("Arquivo baixado: "+fname+" — agora é só anexar ele no WhatsApp. 📎");
+}
+function cshShareFile(d){
+  if(!cshEnsureName()) return;
+  var text="PocketCifras/1\nTitulo: "+d.titulo+"\nArtista: "+d.artista+"\nTom: "+d.tom+"\nMomento: "+d.momento+"\nBaseId: "+d.baseId+"\nDe: "+cifraMeuNome+"\n---\n"+d.cifra;
+  var fname=cshFileName(d.titulo);
+  var blob=new Blob([text], {type:"text/plain;charset=utf-8"});
+  var file=null;
+  try{ file=new File([blob], fname, {type:"text/plain"}); }catch(e){}
+  var canFiles=false;
+  if(file && navigator.canShare){
+    try{ canFiles=!!navigator.canShare({files:[file]}); }catch(e){}
+  }
+  if(canFiles){
+    try{
+      var p=navigator.share({files:[file], title:"Cifra: "+d.titulo});
+      if(p && p.then) p.then(function(){ closeSheet(); }).catch(function(e){
+        if(e && e.name==="AbortError") return;   /* a pessoa desistiu de compartilhar */
+        cshDownloadFile(blob, fname);
+      });
+      else closeSheet();
+    }catch(e){ cshDownloadFile(blob, fname); }
+    return;
+  }
+  cshDownloadFile(blob, fname);
+}
+/* ---------- compartilhar por LINK ---------- */
+/* carrega o Firebase sob demanda SÓ para as cifras compartilhadas:
+   se o SDK já está no ar (o login usa o mesmo), reaproveita; senão
+   baixa os scripts compat e inicializa com a config que o app já
+   tem — sem tocar no fluxo de login */
+function loadFirebaseCifra(){
+  if(window.firebase && window.firebase.firestore){
+    try{
+      if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      return Promise.resolve(firebase.firestore());
+    }catch(e){ return Promise.reject(e); }
+  }
+  if(cifraFbPromise) return cifraFbPromise;
+  var base="https://www.gstatic.com/firebasejs/10.12.2/";
+  cifraFbPromise=loadFbScript(base+"firebase-app-compat.js").then(function(ok1){
+    if(!ok1) throw new Error("sdk");
+    return loadFbScript(base+"firebase-firestore-compat.js");
+  }).then(function(ok2){
+    if(!ok2 || !window.firebase || !window.firebase.firestore) throw new Error("sdk");
+    if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    return firebase.firestore();
+  });
+  return cifraFbPromise;
+}
+function cshCopyLink(link){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(function(){
+      cshSetStatus("✔ Link copiado! Cole no WhatsApp: "+link);
+    }).catch(function(){ cshSetStatus(link); });
+  } else cshSetStatus(link);
+}
+function cshShareLink(d){
+  if(!cshEnsureName()) return;
+  if((d.cifra||"").length>29999){
+    cshSetStatus("Esta cifra é grande demais pro link. Use a opção do arquivo. 🙂");
+    return;
+  }
+  cshSetStatus("⏳ Gerando o link...");
+  loadFirebaseCifra().then(function(db){
+    return db.collection("cifraShares").add({
+      titulo:d.titulo, artista:d.artista, tom:d.tom, momento:d.momento,
+      cifra:d.cifra, baseId:d.baseId, de:cifraMeuNome, createdAt:Date.now()
+    });
+  }).then(function(ref){
+    var link="https://danielcamposbh.github.io/letras-pocket/#cifra="+ref.id;
+    if(navigator.share){
+      try{
+        var p=navigator.share({ title:"Cifra: "+d.titulo, text:cifraMeuNome+" te enviou a cifra de “"+d.titulo+"” pelo Pocket Letras:", url:link });
+        if(p && p.then) p.then(function(){ closeSheet(); }).catch(function(e){
+          if(e && e.name!=="AbortError") cshCopyLink(link);
+        });
+        else closeSheet();
+      }catch(e){ cshCopyLink(link); }
+    } else cshCopyLink(link);
+  }).catch(function(){
+    cshSetStatus("Não consegui gerar o link agora (precisa de internet). Use a opção do arquivo. 🙂");
+  });
+}
+/* ---------- recebimento por link (#cifra=<id>) ---------- */
+function clearCifraHash(){
+  try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+}
+function cifraRecvBack(){
+  clearCifraHash();
+  cifraRecv=null;
+  goHome();
+}
+function openCifraRecebida(id){
+  cifraRecv={ status:"loading", data:null, error:"" };
+  go({name:"cifraRecebida"});
+  loadFirebaseCifra().then(function(db){
+    return db.collection("cifraShares").doc(id).get();
+  }).then(function(snap){
+    if(!snap || !snap.exists) cifraRecv={ status:"error", data:null, error:"notfound" };
+    else cifraRecv={ status:"ok", data:snap.data()||{}, error:"" };
+    if(view.name==="cifraRecebida") render();
+  }).catch(function(){
+    cifraRecv={ status:"error", data:null, error:"net" };
+    if(view.name==="cifraRecebida") render();
+  });
+}
+function renderCifraRecebida(){
+  var rv=cifraRecv;
+  if(!rv){ view={name:"buscar"}; render(); return; }
+  var back='<div style="margin-bottom:14px;"><button class="btn" type="button" id="crBack" style="padding:6px 14px;">← Voltar</button></div>';
+  if(rv.status==="loading"){
+    main.innerHTML=back+'<h1 class="pagetitle">Cifra recebida</h1>'
+      +'<div class="status">⏳ Abrindo a cifra que te enviaram...</div>';
+  } else if(rv.status==="error"){
+    main.innerHTML=back+'<h1 class="pagetitle">Cifra recebida</h1>'
+      +'<div class="status">'+(rv.error==="notfound"
+        ? "Este link não tem mais a cifra (pode ter sido apagado). Peça pra pessoa enviar de novo."
+        : "Não consegui abrir a cifra agora — confira a internet e tente de novo.")+'</div>';
+  } else {
+    var d=rv.data||{};
+    var rec={ m:d.momento||"", t:d.titulo||"", a:d.artista||"", k:"", tom:d.tom||"", alt:false, conf:false, ae:"", c:d.cifra||"" };
+    main.innerHTML=back
+      +'<span class="knownseal" style="margin:0 0 12px;">📥 Cifra enviada por '+esc(d.de||"um amigo")+'</span>'
+      +'<div class="songhead"><div class="st">'+esc(d.titulo||"")+'</div>'
+      +'<div class="sa"><span class="artist">'+esc(d.artista||"")+'</span>'
+      +(d.momento?'<span> · <span style="color:'+momentColor(d.momento)+';font-weight:600;">'+esc(d.momento)+'</span></span>':'')
+      +'</div></div>'
+      +'<div class="cf-panel" id="cifraPanel" style="font-size:'+fontSteps[cifraFontIdx].px+'px;cursor:default;">'+cfRenderCifra(rec, {shift:0, capo:0, simp:false})+'</div>'
+      +'<p class="pagesub" style="margin-top:14px;">Se a música já está na sua lista, esta vira a sua versão dela. Se não está, ela entra nas suas cifras importadas.</p>'
+      +'<div class="songactions"><button class="btn gold" type="button" id="crUse" style="font-weight:600;">✔ Usar como minha versão</button>'
+      +'<button class="btn" type="button" id="crNo">Agora não</button></div>';
+    var bUse=document.getElementById("crUse");
+    if(bUse) bUse.addEventListener("click", cifraRecvUse);
+    var bNo=document.getElementById("crNo");
+    if(bNo) bNo.addEventListener("click", cifraRecvBack);
+  }
+  var bBack=document.getElementById("crBack");
+  if(bBack) bBack.addEventListener("click", cifraRecvBack);
+}
+/* "Usar como minha versão": casa com a base pelo BaseId → vira a
+   versão do usuário daquela música (a regra do editor/importação:
+   texto igual ao da base apaga a versão; diferente, grava). Não
+   casa → nasce uma cifra importada, com o momento só se ele for um
+   dos momentos canônicos da MISSA */
+function cifraRecvUse(){
+  var rv=cifraRecv;
+  if(!rv || rv.status!=="ok" || !rv.data) return;
+  var d=rv.data;
+  var base=(d.baseId && CIFRA_BY_K[d.baseId])? CIFRA_BY_K[d.baseId] : null;
+  cifraRecv=null;
+  clearCifraHash();
+  if(base){
+    var key=cifraEditKey({title:base.t, artist:base.a, momento:base.m});
+    if(base.c && cedNormTxt(d.cifra||"")===cedNormTxt(base.c)) delete cifraEdits[key];
+    else cifraEdits[key]=d.cifra||"";
+    cifraSaveUserData();
+    cifraJump=true;
+    openSong(base.t, base.a, null, base.m);
+    toast("Cifra salva como a sua versão ✓");
+  } else {
+    var canon=false;
+    MISSA.forEach(function(m){ if(m.momento===(d.momento||"")) canon=true; });
+    var rec={ id:newCifraImportId(), t:d.titulo||"Sem título", a:d.artista||"—", tom:d.tom||"", m:canon? (d.momento||"") : "", c:d.cifra||"" };
+    cifraImports.push(rec);
+    cifraSaveUserData();
+    cifraJump=true;
+    openImportSong(rec);
+    toast("Cifra salva nas suas cifras importadas ✓");
+  }
+}
+
 function renderMusica(){
   var s=currentSong; if(!s){ view={name:"buscar"}; render(); return; }
+  /* o item "Compartilhar cifra" do menu ⋮ só existe quando a música
+     tem uma cifra de verdade (base, versão do usuário ou importada) */
+  var menuEff=cifraEffective(s);
+  var menuHasCifra=!!(menuEff.rec && menuEff.rec.c && String(menuEff.rec.c).trim());
   document.body.classList.toggle("legend", legendOn);
   document.documentElement.classList.toggle("legend", legendOn);
   var fav=isFav(s.key);
@@ -6469,6 +7222,8 @@ function renderMusica(){
     +'<div class="plmenuwrap after-pill"><button class="icobtn" type="button" id="mMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
     +'<div class="plmenu hidden" id="mMenu" role="menu">'
     +'<button type="button" id="mEditCifra">✏️ Editar cifra</button>'
+    +(menuHasCifra?'<button type="button" id="mShareCifra">📤 Compartilhar cifra</button>':'')
+    +(s.importId?'<button type="button" id="mDelImp">🗑 Apagar cifra</button>':'')
     +'<button type="button" id="mAddMissa">Adicionar em Missa</button>'
     +'<button type="button" id="mPdf">Compartilhar em PDF</button>'
     +'<button type="button" id="mFs">Tela cheia</button>'
@@ -6548,6 +7303,14 @@ function renderMusica(){
   document.getElementById("mEditCifra").addEventListener("click", function(){
     cedOpen(s);
   });
+  var elShareCifra=document.getElementById("mShareCifra");
+  if(elShareCifra) elShareCifra.addEventListener("click", function(){ openCifraShareSheet(); });
+  var elDelImp=document.getElementById("mDelImp");
+  if(elDelImp) elDelImp.addEventListener("click", function(){
+    openConfirm("Apagar esta cifra importada? Ela some deste aparelho e da sua conta.", function(){
+      deleteImportedCifra(s.importId);
+    }, "Apagar");
+  });
   document.getElementById("mAddMissa").addEventListener("click", function(){
     openMissaMomentPicker(s.title, s.artist);
   });
@@ -6599,7 +7362,7 @@ function renderMusica(){
     if(elCapo) elCapo.addEventListener("change", function(){ cst.capo=+elCapo.value||0; cifraPersistSettings(ckey); renderMusica(); });
     if(elSimp) elSimp.addEventListener("click", function(){ cst.simp=!cst.simp; cifraPersistSettings(ckey); renderMusica(); });
     if(elFont) elFont.addEventListener("click", function(){ fpOpenPanel("cifra"); });
-    if(elAdd) elAdd.addEventListener("click", function(){ cedOpen(s); });
+    if(elAdd) elAdd.addEventListener("click", function(){ cimpOpenFor(s); });
     var cpanel=document.getElementById("cifraPanel");
     if(cpanel){
       /* com o painel já no DOM, recalcula a quebra com a largura
@@ -7362,7 +8125,11 @@ function writeCloud(){
          documento do próprio usuário, nenhuma regra nova; a base
          embutida e a MISSA COMPLETA nunca entram aqui */
       cifraEdits: JSON.parse(JSON.stringify(cifraEdits||{})),
-      cifraSettings: JSON.parse(JSON.stringify(cifraSettings||{}))
+      cifraSettings: JSON.parse(JSON.stringify(cifraSettings||{})),
+      /* PASSO 3: as cifras importadas pelo usuário (músicas fora da
+         base) viajam no campo ao lado, no mesmo documento — nenhuma
+         regra nova no Firestore */
+      cifraImports: JSON.parse(JSON.stringify(cifraImports||[]))
     };
     fbDb.collection("users").doc(fbUser.uid).set(payload).catch(function(){ /* sem rede: tenta de novo na próxima alteração */ });
   }catch(e){}
@@ -7390,7 +8157,7 @@ function enterCloud(user){
   deviceSnapshot=JSON.stringify({ favorites:db.favorites||[], playlists:db.playlists||[], hiddenMissa:db.hiddenMissa||[], missaAdded:db.missaAdded||[], frequents:db.frequents||[], myShares:db.myShares||[] });
   /* o mesmo retrato para as cifras pessoais DESTE aparelho: ao sair
      da conta, elas voltam exatamente como estavam (ver exitCloud) */
-  cifraDeviceSnapshot=JSON.stringify({ edits:cifraEdits||{}, settings:cifraSettings||{} });
+  cifraDeviceSnapshot=JSON.stringify({ edits:cifraEdits||{}, settings:cifraSettings||{}, imports:cifraImports||[], meuNome:cifraMeuNome||"" });
   var missaPl=currentMissaPlaylist();
   var localFav=db.favorites||[];
   var localPls=(db.playlists||[]).filter(function(p){ return !isMissaList(p); });
@@ -7422,7 +8189,7 @@ function enterCloud(user){
        fica e sobe para a conta no writeCloud (cifraMergePending). A
        adoção é só na memória — o registro do aparelho continua com o
        retrato dele (cifraDeviceSnapshot), como o db faz */
-    if(data && ((data.cifraEdits && typeof data.cifraEdits==="object") || (data.cifraSettings && typeof data.cifraSettings==="object"))){
+    if(data && ((data.cifraEdits && typeof data.cifraEdits==="object") || (data.cifraSettings && typeof data.cifraSettings==="object") || Array.isArray(data.cifraImports))){
       var cEd=data.cifraEdits||{}, cSe=data.cifraSettings||{};
       var locE=Object.keys(cifraEdits).some(function(k){ return !(k in cEd); });
       var locS=Object.keys(cifraSettings).some(function(k){ return !(k in cSe); });
@@ -7430,6 +8197,18 @@ function enterCloud(user){
       cifraSettings=Object.assign({}, cifraSettings, cSe);
       cifraSt={};
       if(locE || locS) cifraMergePending=true;
+      /* as importadas fundem pelo mesmo padrão, unidas pelo id: o
+         registro da conta manda no mesmo id; o que só existe NESTE
+         aparelho fica e sobe para a conta (fusão pendente) */
+      if(Array.isArray(data.cifraImports)){
+        var cImp=data.cifraImports.filter(function(r){ return r && r.id; });
+        var cIds={}; cImp.forEach(function(r){ cIds[r.id]=true; });
+        var locImp=cifraImports.some(function(r){ return r && !(r.id in cIds); });
+        var mergedImp=cImp.slice();
+        cifraImports.forEach(function(r){ if(r && !(r.id in cIds)) mergedImp.push(r); });
+        cifraImports=mergedImp;
+        if(locImp) cifraMergePending=true;
+      }
     }
     var hasCloud=!!(data && (((data.favorites||[]).length) || ((data.playlists||[]).length) || ((data.missaAdds||[]).length)));
     cloudActive=true; cloudReady=true;
@@ -7490,8 +8269,8 @@ function exitCloud(){
     if(cifraDeviceSnapshot){
       try{
         var cdv=JSON.parse(cifraDeviceSnapshot);
-        cifraEdits=cdv.edits||{}; cifraSettings=cdv.settings||{}; cifraSt={};
-        store.set(CIFRA_USER_KEY, JSON.stringify({edits:cifraEdits, settings:cifraSettings}));
+        cifraEdits=cdv.edits||{}; cifraSettings=cdv.settings||{}; cifraImports=Array.isArray(cdv.imports)? cdv.imports : []; cifraSt={};
+        store.set(CIFRA_USER_KEY, JSON.stringify({edits:cifraEdits, settings:cifraSettings, imports:cifraImports, meuNome:cifraMeuNome}));
       }catch(e){}
       cifraDeviceSnapshot=null;
     }
@@ -8797,6 +9576,14 @@ try{
     var invM=/&invite=([^&]+)/.exec(location.hash||"");
     openSharedLink(decodeURIComponent(shM[1]), invM? decodeURIComponent(invM[1]) : null);
   }
+}catch(e){}
+/* abertura por link de cifra (#cifra=<id>): a tela de cifra recebida
+   abre por cima da inicial, sem pedir conta. Fica DEPOIS do #share=
+   (que tem prioridade) e tudo dentro de try/catch: qualquer falha
+   aqui NÃO pode quebrar a abertura normal do app */
+try{
+  var cfLinkM=/#cifra=([\w-]{10,})/.exec(location.hash||"");
+  if(cfLinkM && !/#share=/.test(location.hash||"")) openCifraRecebida(cfLinkM[1]);
 }catch(e){}
 </script>
 </body>
