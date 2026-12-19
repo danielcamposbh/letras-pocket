@@ -2100,7 +2100,7 @@ var songTab="letra", songTabKey=null, cifraJump=false;
    A base embutida (CIFRAS_DATA) NUNCA muda: editar é sempre uma camada
    pessoal por cima dela. cifraEdits[chave] = o texto da cifra do
    usuário para aquela música; cifraSettings[chave] = {shift, capo,
-   simp, tab} que ele deixou nela. A CHAVE é a mesma identidade com que a
+   simp} que ele deixou nela. A CHAVE é a mesma identidade com que a
    base casa a cifra: o registro da base (momento + "§" + chave do
    registro) quando a música tem registro; senão, a key da faixa
    (título|artista) — estável entre aparelhos.
@@ -2220,22 +2220,21 @@ function cifraSaveUserData(){
   }catch(e){}
   try{ cloudOnSave(); }catch(e){}
 }
-/* ajustes da cifra por música (tom transposto, capotraste, simples
-   e o TAB — mostrar ou não tablatura/ritmo): nascem dos ajustes
-   salvos do usuário para aquela música e voltam para eles a cada
-   mudança — aparelho + conta, como no Pocket Cifras */
+/* ajustes da cifra por música (tom transposto, capotraste, simples):
+   nascem dos ajustes salvos do usuário para aquela música e voltam
+   para eles a cada mudança — aparelho + conta, como no Pocket Cifras */
 var cifraSt={};
 function cifraStateFor(key){
   if(!cifraSt[key]){
     var sv=cifraSettings[key];
-    cifraSt[key]= sv? { shift:(+sv.shift||0), capo:(+sv.capo||0), simp:!!sv.simp, tab:!!sv.tab } : {shift:0,capo:0,simp:false,tab:false};
+    cifraSt[key]= sv? { shift:(+sv.shift||0), capo:(+sv.capo||0), simp:!!sv.simp } : {shift:0,capo:0,simp:false};
   }
   return cifraSt[key];
 }
 function cifraPersistSettings(key){
   var st=cifraSt[key]; if(!st) return;
-  if(!st.shift && !st.capo && !st.simp && !st.tab) delete cifraSettings[key];
-  else cifraSettings[key]={shift:st.shift, capo:st.capo, simp:!!st.simp, tab:!!st.tab};
+  if(!st.shift && !st.capo && !st.simp) delete cifraSettings[key];
+  else cifraSettings[key]={shift:st.shift, capo:st.capo, simp:!!st.simp};
   cifraSaveUserData();
 }
 /* ---------- motor de acordes (o mesmo do Pocket Cifras) ---------- */
@@ -2612,111 +2611,6 @@ function cfSplitLyricOnly(lyricText, max){
 function cfChordHTML(text){
   return esc(text).replace(/[A-G][#b]?[^\s]*/g, function(w){ return '<b class="cf-ch">'+w+'</b>'; });
 }
-/* ---------- tablatura e ritmo: escondidos por padrão ----------
-   A cifra BAIXA completa (com as pautas de tablatura e as linhas
-   de ritmo/batida), mas quem canta não precisa delas na frente:
-   com o ajuste "tab" desligado (o padrão de toda música), a
-   renderização filtra esses trechos — SEM tocar no texto gravado
-   (base, versão do usuário e importadas passam pelo mesmo filtro;
-   o editor continua vendo o texto integral). Ligar o TAB nos
-   controles mostra tudo, no lugar, como veio.
-   A detecção é CONSERVADORA — na dúvida, NÃO esconde:
-   - pauta: linha que começa com a corda e a barra (E| B| G| D| A|
-     e|), em corridas de 2+ linhas (uma linha solitária só some se
-     estiver colada no cabeçalho/rótulo do bloco);
-   - ao redor da pauta escondida, some só o aparato do bloco: o
-     cabeçalho [Tab ...]/[Arpejos ...] que o comanda, os rótulos
-     "Parte N de M" e as linhas de acordes-ANOTAÇÃO e notas entre
-     parênteses que estejam ENTRE a pauta e esse aparato — uma
-     linha de acordes encostada em letra NUNCA some, e cabeçalhos
-     que carregam acordes ([Intro] G..., [Final] ...) nunca somem;
-   - ritmo: a linha rotulada "Ritmo"/"Batida" e as linhas de setas
-     ou de batidas (D D U UD) que a acompanham; uma linha só de
-     setas ↓↑ também some sozinha (nunca é letra nem acorde). */
-function cfIsStaffLine(line){ return /^\s*[A-Ga-g]\|/.test(line); }
-function cfIsParteLbl(line){ return /^\s*parte\s+\d+\s+de\s+\d+\s*$/i.test(line); }
-function cfIsTabHdr(line){ return /^\s*\[[^\]]*\]\s*$/.test(line) && /(tab|arpejo)/i.test(line); }
-function cfIsNoteLine(line){ return /^\s*\([^()]*\)\s*$/.test(line); }
-function cfIsRhythmLbl(line){ return /^\s*(ritmo|batida)\b/i.test(line); }
-function cfIsArrowLine(line){
-  if(/[↓↑]/.test(line)) return true;
-  return /^\s*[DUdu]{1,4}(\s+[DUdu]{1,4})+\s*$/.test(line);
-}
-function cfStripTabRhythm(text){
-  var lines=String(text||"").split("\n"), n=lines.length;
-  var hide=[]; for(var z=0;z<n;z++) hide.push(false);
-  function prevNB(i){ var p=i-1; while(p>=0 && !lines[p].trim()) p--; return p; }
-  function nextNB(i){ var p=i+1; while(p<n && !lines[p].trim()) p++; return p; }
-  /* 1) as corridas de pauta */
-  var i=0;
-  while(i<n){
-    if(cfIsStaffLine(lines[i])){
-      var j=i; while(j<n && cfIsStaffLine(lines[j])) j++;
-      var ok=(j-i)>=2;
-      if(!ok){
-        var pv=prevNB(i);
-        if(pv>=0 && (cfIsTabHdr(lines[pv]) || cfIsParteLbl(lines[pv]))) ok=true;
-      }
-      if(ok) for(var k=i;k<j;k++) hide[k]=true;
-      i=j;
-    } else i++;
-  }
-  /* 2) o aparato colado na pauta escondida (até estabilizar) */
-  function anchorUp(idx){ return idx>=0 && (hide[idx] || cfIsParteLbl(lines[idx]) || cfIsTabHdr(lines[idx])); }
-  var changed=true, guard=0;
-  while(changed && guard++<12){
-    changed=false;
-    for(var a=0;a<n;a++){
-      if(hide[a] || !lines[a].trim()) continue;
-      var l=lines[a], p2=prevNB(a), n2=nextNB(a);
-      if(cfIsParteLbl(l)){
-        if((p2>=0 && (hide[p2] || cfIsTabHdr(lines[p2]))) || (n2>=0 && hide[n2])){ hide[a]=true; changed=true; }
-        continue;
-      }
-      if(cfIsTabHdr(l)){
-        /* o cabeçalho some se a cadeia de aparato abaixo dele
-           (rótulos, anotações, notas) alcança uma pauta escondida */
-        var q=a, reach=false;
-        while(true){
-          q=nextNB(q);
-          if(q<0) break;
-          if(hide[q]){ reach=true; break; }
-          if(cfIsParteLbl(lines[q]) || cfIsChordLine(lines[q]) || cfIsNoteLine(lines[q])) continue;
-          break;
-        }
-        if(reach){ hide[a]=true; changed=true; }
-        continue;
-      }
-      if(cfIsChordLine(l)){
-        /* acorde-anotação: só some ENTRE o aparato acima e a pauta
-           escondida logo abaixo — encostou em letra, fica */
-        if(anchorUp(p2) && n2>=0 && hide[n2]){ hide[a]=true; changed=true; }
-        continue;
-      }
-      if(cfIsNoteLine(l)){
-        if(anchorUp(p2) && n2>=0 && (hide[n2] || cfIsParteLbl(lines[n2]) || cfIsChordLine(lines[n2]))){ hide[a]=true; changed=true; }
-        continue;
-      }
-    }
-  }
-  /* 3) ritmo/batida: o rótulo e as setas que o acompanham; e
-     qualquer linha só de setas ↓↑, onde estiver */
-  for(var b=0;b<n;b++){
-    if(hide[b]) continue;
-    if(cfIsRhythmLbl(lines[b])){
-      hide[b]=true;
-      var c=b+1, cnt=0;
-      while(c<n && cnt<4 && lines[c].trim() && cfIsArrowLine(lines[c]) && !cfIsStaffLine(lines[c])){ hide[c]=true; c++; cnt++; }
-      continue;
-    }
-    if(/[↓↑]/.test(lines[b]) && !cfIsStaffLine(lines[b])) hide[b]=true;
-  }
-  var any=false; for(var h=0;h<n;h++) if(hide[h]){ any=true; break; }
-  if(!any) return String(text||"");
-  var out=[];
-  for(var d=0;d<n;d++) if(!hide[d]) out.push(lines[d]);
-  return out.join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\n+|\n+$/g,"");
-}
 function cfRenderCifra(r, st, maxCharsOpt){
   var semi=st.shift-(st.capo||0);
   var flats=cfFlatsFor(r.tom, st.shift);
@@ -2730,9 +2624,7 @@ function cfRenderCifra(r, st, maxCharsOpt){
   }catch(e){}
   var max=(typeof maxCharsOpt==="number" && maxCharsOpt>0)?maxCharsOpt:cfMaxCharsFor(fontPx);
   cfMaxCharsUsed=max;
-  /* TAB desligado (o padrão): a pauta de tablatura e o ritmo saem
-     da frente — filtro só de exibição, o texto gravado não muda */
-  var lines=cfProcessChordText(st.tab? r.c : cfStripTabRhythm(r.c), fn);
+  var lines=cfProcessChordText(r.c, fn);
   var out=[];
   for(var li=0; li<lines.length; li++){
     var l=lines[li];
@@ -3414,6 +3306,7 @@ function dayTextSeedLists(){
   var lists=[];
   try{ if(typeof GAUDETE_SONGS!=="undefined"&&GAUDETE_SONGS) lists.push(GAUDETE_SONGS); }catch(e){}
   try{ if(typeof ADVENTO4_SONGS!=="undefined"&&ADVENTO4_SONGS) lists.push(ADVENTO4_SONGS); }catch(e){}
+  try{ if(typeof NATAL_SONGS!=="undefined"&&NATAL_SONGS) lists.push(NATAL_SONGS); }catch(e){}
   return lists;
 }
 /* texto do salmo na semente do domingo: casa pela referência (exata ou
@@ -5338,7 +5231,7 @@ function renderPlaylist(id){
       : '<button class="icobtn boxed" type="button" id="plAdd" aria-label="Adicionar a esta playlist">'+SVG_PLAYLIST_ADD+'</button>'
         +'<div class="plmenuwrap at-right"><button class="icobtn" type="button" id="plMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
         +'<div class="plmenu hidden" id="plMenu" role="menu">'
-        +(isSundayPlaylist(pl)?'<button type="button" id="plReadings">Leituras do domingo</button>':'')
+        +(isSundayPlaylist(pl)?'<button type="button" id="plReadings">'+esc(pl.readingsLabel||"Leituras do domingo")+'</button>':'')
         +(totalSongs>0?'<button type="button" id="plViewToggle">'+(plViewMode(pl)==="moments"?"Ver na minha ordem":"Ver por momentos")+'</button>':'')
         +(canReorder?'<button type="button" id="plReorderMenu">Editar ordem</button>':'')
         +'<button type="button" id="plFix">'+(pl.fixed?"Desafixar":"Fixar")+'</button>'
@@ -5770,7 +5663,7 @@ document.addEventListener("click", function(e){
 function renderLeituras(id){
   var pl=findPlaylist(id);
   if(!pl || !isSundayPlaylist(pl)){ view={name:"playlists"}; render(); return; }
-  var h='<div class="songhead"><div class="st">Leituras do domingo</div>'
+  var h='<div class="songhead"><div class="st">'+esc(pl.readingsLabel||"Leituras do domingo")+'</div>'
     +'<div class="sa">'+esc(pl.name)+' · '+esc(fmtSundayDate(pl.sundayDate))+'</div></div>';
   pl.readings.forEach(function(r){
     h+='<h2 class="sec">'+esc(r.label)+'</h2>'
@@ -5779,7 +5672,7 @@ function renderLeituras(id){
   });
   if(pl.readingsUrl){
     h+='<p class="pagesub" style="margin-top:24px;">Textos da Liturgia Diária (Edições CNBB). '
-      +'<a href="'+esc(pl.readingsUrl)+'" target="_blank" rel="noopener">Ver a liturgia completa deste domingo ›</a></p>';
+      +'<a href="'+esc(pl.readingsUrl)+'" target="_blank" rel="noopener">Ver a liturgia completa '+(pl.readingsLabel?"desta festa":"deste domingo")+' ›</a></p>';
   }
   main.innerHTML=h;
 }
@@ -6327,8 +6220,7 @@ function cifraViewHTML(s){
   h+='<div class="cf-controls">'
     +'<div class="cf-ctl"><span class="cf-lbl">Tom</span><button class="cf-tbtn" type="button" id="cfDown" aria-label="Abaixar meio tom">−</button><span class="cf-kval">'+esc(shapes||"—")+'</span><button class="cf-tbtn" type="button" id="cfUp" aria-label="Subir meio tom">+</button></div>'
     +'<div class="cf-ctl"><span class="cf-lbl">Capotraste</span><select id="cfCapo" aria-label="Capotraste">'+capoOpts+'</select></div>'
-    +'<div class="cf-ctl"><button class="cf-tog'+(st.simp?" on":"")+'" type="button" id="cfSimp" aria-label="Cifra simplificada" aria-pressed="'+(st.simp?"true":"false")+'">SIMPLES</button></div>'
-    +'<div class="cf-ctl"><button class="cf-tog'+(st.tab?" on":"")+'" type="button" id="cfTabl" aria-label="Tablatura e ritmo" aria-pressed="'+(st.tab?"true":"false")+'">TAB</button></div>'
+    +'<div class="cf-ctl"><span class="cf-lbl">Simples</span><button class="cf-tog'+(st.simp?" on":"")+'" type="button" id="cfSimp">'+(st.simp?"ligado":"desligado")+'</button></div>'
     +'<div class="cf-ctl"><span class="cf-lbl">Fonte</span><button class="cf-tbtn wide" type="button" id="cfFont" aria-label="Tamanho da fonte da cifra">'+fontSteps[cifraFontIdx].n+'</button></div>'
     +'</div>';
   if(st.capo>0) h+='<div class="cf-capoinfo">Soando em <b>'+esc(sound||"—")+'</b> · formas de <b>'+esc(shapes||"—")+'</b> · capotraste na casa '+st.capo+'</div>';
@@ -6714,32 +6606,7 @@ function cedDelete(){
    destino é o mesmo: fecha tudo e volta para a aba Cifras */
 function deleteImportedCifra(id){
   cifraImports=cifraImports.filter(function(r){ return r.id!==id; });
-  /* a importada some também de onde ela foi guardada pelo usuário —
-     favorito, playlists próprias e a camada myExtras das recebidas:
-     sem essa limpeza, esses itens viram ÓRFÃOS abrindo a página
-     "Esta música ainda não tem cifra" (achado da verificação ao
-     vivo de 18/12/2026; conserto autorizado pelo Daniel). A remoção
-     do db vai pelo save() de sempre (aparelho + conta). A MISSA
-     COMPLETA nunca é tocada (importada nunca entra nela) e as
-     contribuições colaborativas (contribs) são documentos à parte,
-     fora desta limpeza. */
-  var impKey="imp§"+id, dbChanged=false;
-  function isImpRef(s){ return !!s && (s.importId===id || s.key===impKey); }
-  var nf=db.favorites.filter(function(f){ return !isImpRef(f); });
-  if(nf.length!==db.favorites.length){ db.favorites=nf; dbChanged=true; }
-  (db.playlists||[]).forEach(function(pl){
-    if(!pl || isMissaList(pl)) return;
-    if(Array.isArray(pl.myExtras) && pl.myExtras.length){
-      var ne=pl.myExtras.filter(function(s){ return !isImpRef(s); });
-      if(ne.length!==pl.myExtras.length){ pl.myExtras=ne; dbChanged=true; }
-    }
-    if(!isSharedSaved(pl) && Array.isArray(pl.songs)){
-      var ns=pl.songs.filter(function(s){ return !isImpRef(s); });
-      if(ns.length!==pl.songs.length){ pl.songs=ns; dbChanged=true; }
-    }
-  });
   cifraSaveUserData();
-  if(dbChanged) save();
   currentSong=null;
   view={name:"cifras"};
   render();
@@ -7561,16 +7428,13 @@ function renderMusica(){
     var cst=cifraStateFor(ckey);
     var elDown=document.getElementById("cfDown"), elUp=document.getElementById("cfUp"),
         elCapo=document.getElementById("cfCapo"), elSimp=document.getElementById("cfSimp"),
-        elTabl=document.getElementById("cfTabl"),
         elFont=document.getElementById("cfFont"), elAdd=document.getElementById("cfAddBtn");
-    /* cada ajuste (tom, capotraste, simples, tabl) fica salvo para
-       ESTA música, deste usuário — aparelho + conta
-       (cifraPersistSettings) */
+    /* cada ajuste (tom, capotraste, simples) fica salvo para ESTA
+       música, deste usuário — aparelho + conta (cifraPersistSettings) */
     if(elDown) elDown.addEventListener("click", function(){ cst.shift-=1; cifraPersistSettings(ckey); renderMusica(); });
     if(elUp) elUp.addEventListener("click", function(){ cst.shift+=1; cifraPersistSettings(ckey); renderMusica(); });
     if(elCapo) elCapo.addEventListener("change", function(){ cst.capo=+elCapo.value||0; cifraPersistSettings(ckey); renderMusica(); });
     if(elSimp) elSimp.addEventListener("click", function(){ cst.simp=!cst.simp; cifraPersistSettings(ckey); renderMusica(); });
-    if(elTabl) elTabl.addEventListener("click", function(){ cst.tab=!cst.tab; cifraPersistSettings(ckey); renderMusica(); });
     if(elFont) elFont.addEventListener("click", function(){ fpOpenPanel("cifra"); });
     if(elAdd) elAdd.addEventListener("click", function(){ cimpOpenFor(s); });
     var cpanel=document.getElementById("cifraPanel");
@@ -8451,6 +8315,7 @@ function enterCloud(user){
     try{ sweepExpiredSuggestions(); }catch(e){}
     try{ restoreGaudeteAfterLogin(); }catch(e){}
     try{ restoreAdvento4AfterLogin(); }catch(e){}
+    try{ restoreNatalAfterLogin(); }catch(e){}
     updateAccountUI();
     render();
     /* com a conta carregada: garante que os documentos públicos das
@@ -9496,6 +9361,67 @@ function seedAdvento4(){
      das leituras deste domingo */
   pl.sundayDate=ADVENTO4_DATE; pl.readings=ADVENTO4_READINGS; pl.readingsUrl=ADVENTO4_READINGS_URL; pl.readingsTitle=ADVENTO4_READINGS_TITLE; save();
 }
+/* ---------- PLAYLIST DE FESTA SEMEADA: NATAL DO SENHOR (25/12) ----------
+   Sugestão de festa (25/12/2026, solenidade do Natal do Senhor, Missa
+   do Dia) semeada UMA única vez por aparelho, no mesmo padrão das
+   playlists de domingo (seedGaudete/seedAdvento4): marca própria no
+   armazenamento protegido (chave pocketletras_natal2026_v1; se o
+   usuário apagar a playlist, ela NÃO volta), nome no padrão
+   "Festa DD/MM — ...", a data da celebração guardada (sundayDate —
+   vale a regra de expiração das sugestões: celebração + 14 dias,
+   salvo se o usuário a mantiver) e as LEITURAS DA MISSA DO DIA
+   guardadas (título, URL e itens — é o que liga o botão "Leituras da
+   festa", rótulo próprio desta playlist guardado em readingsLabel).
+   NO NATAL HÁ GLÓRIA: é solenidade, Tempo do Natal — diferente dos
+   domingos do Advento. O Salmo (Sl 97(98)) e a Aclamação são itens
+   próprios de TEXTO EMBUTIDO (artista "Liturgia do dia", ids próprios
+   987654325 e 987654326): abrem direto do texto salvo, com o selo do
+   app, e NUNCA são buscados no LRCLIB — a resolução do texto pela
+   semente passa por dayTextSeedLists, que cobre também NATAL_SONGS.
+   A Aclamação entra SEM referência bíblica no título: a fonte
+   litúrgica do dia não traz referência para o versículo da Missa do
+   Dia. As músicas da MISSA COMPLETA entram com a letra salva que a
+   lista da Missa apresenta para cada uma (texto embutido do app ou
+   registro LRCLIB da Missa, como nas outras semeaduras). O Canto
+   Final é uma SUGESTÃO fora da lista da Missa: "Noite Feliz", canção
+   tradicional de Natal, com o prefixo "Sugestão" no título do item e
+   a letra completa do registro LRCLIB 6241018 (Ivan Lins). A MISSA
+   COMPLETA e as playlists de 13/12 e de 20/12 NÃO são tocadas por
+   esta semeadura. */
+var NATAL_NAME="Festa 25/12 — Natal do Senhor";
+var NATAL_SEED_KEY="pocketletras_natal2026_v1";
+var NATAL_DATE="2026-12-25";
+var NATAL_READINGS_TITLE="Natal do Senhor";
+var NATAL_READINGS_LABEL="Leituras da festa";
+var NATAL_READINGS_URL="https://www.escoladeliturgia.com.br/liturgia/25-12-2026/";
+var NATAL_READINGS=[
+ {label:"Primeira Leitura", ref:"Is 52,7-10", intro:"Leitura do Livro do Profeta Isaías",
+  text:"7 Como são belos, andando sobre os montes, os pés de quem anuncia e prega a paz, de quem anuncia o bem e prega a salvação, e diz a Sião: “Reina teu Deus!”\n\n8 Ouve-se a voz de teus vigias, eles levantam a voz, estão exultantes de alegria, sabem que verão com os próprios olhos o Senhor voltar a Sião.\n\n9 Alegrai-vos e exultai ao mesmo tempo, ó ruínas de Jerusalém, o Senhor consolou seu povo e resgatou Jerusalém.\n\n10 O Senhor desnudou seu santo braço aos olhos de todas as nações; todos os confins da terra hão de ver a salvação que vem do nosso Deus.\n\nPalavra do Senhor."},
+ {label:"Salmo Responsorial", ref:"Sl 97(98),1.2-3ab.3cd-4.5-6 (R. 3cd)", intro:"Refrão: Os confins do universo contemplaram a salvação do nosso Deus.",
+  text:"R. Os confins do universo contemplaram a salvação do nosso Deus.\n\n1 Cantai ao Senhor Deus um canto novo, *\nporque ele fez prodígios!\nSua mão e o seu braço forte e santo *\nalcançaram-lhe a vitória. R.\n\n2 O Senhor fez conhecer a salvação, *\ne às nações, sua justiça;\n3a recordou o seu amor sempre fiel *\n3b pela casa de Israel. R.\n\n3c Os confins do universo contemplaram *\n3d a salvação do nosso Deus.\n4 Aclamai o Senhor Deus, ó terra inteira, *\nalegrai-vos e exultai! R.\n\n5 Cantai salmos ao Senhor ao som da harpa *\ne da cítara suave!\n6 Aclamai, com os clarins e as trombetas, *\nao Senhor, o nosso Rei! R."},
+ {label:"Segunda Leitura", ref:"Hb 1,1-6", intro:"Leitura da Carta aos Hebreus",
+  text:"Irmãos: 1 Muitas vezes e de muitos modos falou Deus outrora aos nossos pais, pelos profetas; 2 nestes dias, que são os últimos, ele nos falou por meio do Filho, a quem ele constituiu herdeiro de todas as coisas e pelo qual também ele criou o universo.\n\n3 Este é o esplendor da glória do Pai, a expressão do seu ser. Ele sustenta o universo com o poder de sua palavra. Tendo feito a purificação dos pecados, ele sentou-se à direita da majestade divina, nas alturas.\n\n4 Ele foi colocado tanto acima dos anjos quanto o nome que ele herdou supera o nome deles.\n\n5 De fato, a qual dos anjos Deus disse alguma vez: “Tu és o meu Filho, eu hoje te gerei?” Ou ainda: “Eu serei para ele um Pai e ele será para mim um filho?”\n\n6 Mas, quando faz entrar o Primogênito no mundo, Deus diz: “Todos os anjos devem adorá-lo!”\n\nPalavra do Senhor."},
+ {label:"Evangelho", ref:"Jo 1,1-18", intro:"Proclamação do Evangelho de Jesus Cristo segundo João",
+  text:"1 No princípio era a Palavra, e a Palavra estava com Deus; e a Palavra era Deus. 2 No princípio estava ela com Deus. 3 Tudo foi feito por ela, e sem ela nada se fez de tudo que foi feito.\n\n4 Nela estava a vida, e a vida era a luz dos homens. 5 E a luz brilha nas trevas, e as trevas não conseguiram dominá-la.\n\n6 Surgiu um homem enviado por Deus; seu nome era João. 7 Ele veio como testemunha, para dar testemunho da luz, para que todos chegassem à fé por meio dele. 8 Ele não era a luz, mas veio para dar testemunho da luz: 9 daquele que era a luz de verdade, que, vindo ao mundo, ilumina todo ser humano.\n\n10 A Palavra estava no mundo — e o mundo foi feito por meio dela — mas o mundo não quis conhecê-la. 11 Veio para o que era seu, e os seus não a acolheram.\n\n12 Mas, a todos que a receberam, deu-lhes capacidade de se tornarem filhos de Deus, isto é, aos que acreditam em seu nome, 13 pois estes não nasceram do sangue nem da vontade da carne nem da vontade do varão, mas de Deus mesmo.\n\n14 E a Palavra se fez carne e habitou entre nós. E nós contemplamos a sua glória, glória que recebe do Pai como filho unigênito, cheio de graça e de verdade.\n\n15 Dele, João dá testemunho, clamando: “Este é aquele de quem eu disse: O que vem depois de mim passou à minha frente, porque ele existia antes de mim”. 16 De sua plenitude todos nós recebemos graça por graça. 17 Pois por meio de Moisés foi dada a Lei, mas a graça e a verdade nos chegaram através de Jesus Cristo.\n\n18 A Deus, ninguém jamais viu. Mas o Unigênito de Deus, que está na intimidade do Pai, ele no-lo deu a conhecer.\n\nPalavra da Salvação."}
+];
+var NATAL_SONGS=[{"title": "Deixa a Luz do Céu Entrar", "artist": "Padre Marcelo Rossi", "lyric": "Tu anseias, eu bem sei, por salvação\nTens desejo de banir a escuridão\nAbre, pois, de par em par teu coração\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nCristo, a luz do céu em ti quer habitar\nPara as trevas do pecado dissipar\nTeu caminho e coração iluminar\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nQue alegria andar ao brilho desta luz\nVida eterna e paz no coração produz\nOh, aceita agora o salvador Jesus\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar", "lrclibId": 12978931, "momento": "Canto de Entrada"}, {"title": "Kyrie Eleison", "artist": "Edmilson Aparecido", "lyric": "Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão\nÓ bom pastor\nKyrie eleison\nKyrie eleison\nKyrie eleison\n\nComo o ladrão perdoado\nEncontro o paraíso ao Teu lado\nLembra-Te de mim\nPecador por Tua cruz\nChriste eleison\nChriste eleison\nChriste eleison\n\nComo a pecadora caída\nDerramo aos Teus pés minha vida\nVê as lagrimas do meu coração\nE salva-me\nKyrie eleison\nKyrie eleison\nKyrie eleison", "lrclibId": 990000052, "momento": "Ato Penitencial"}, {"title": "Glória a Deus nas Alturas", "artist": "Eliana Ribeiro", "lyric": "Glória a Deus nas alturas\nE paz na terra aos homens por Ele amados\nSenhor Deus, Rei dos céus\nDeus Pai todo poderoso\n\nNós vos louvamos\nNós vos bendizemos\nNós vos adoramos\nNós vos glorificamos\n\nNós vos damos graças por vossa imensa glória\nSenhor Jesus Cristo, Filho Unigênito\nSenhor Deus, Cordeiro de Deus, Filho de Deus Pai\n\nVós que tirais o pecado do mundo\nTende piedade de nós\nVós que tirais o pecado do mundo\nAcolhei a nossa súplica\nVós que estais à direita do Pai\nTende piedade de nós\n\nSó vós sois Santo\nSó vós o Senhor\nSó vós o Altíssimo, Jesus Cristo\nCom o Espírito Santo\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!", "lrclibId": 12261450, "momento": "Glória"}, {"title": "Salmo — Sl 97(98),1.2-3ab.3cd-4.5-6", "artist": "Liturgia do dia", "lyric": "Os confins do universo contemplaram a salvação do nosso Deus.\n\nCantai ao Senhor Deus um canto novo, * porque ele fez prodígios! Sua mão e o seu braço forte e santo * alcançaram-lhe a vitória.\n\nOs confins do universo contemplaram a salvação do nosso Deus.\n\nO Senhor fez conhecer a salvação, * e às nações, sua justiça; recordou o seu amor sempre fiel * pela casa de Israel.\n\nOs confins do universo contemplaram a salvação do nosso Deus.\n\nOs confins do universo contemplaram * a salvação do nosso Deus. Aclamai o Senhor Deus, ó terra inteira, * alegrai-vos e exultai!\n\nOs confins do universo contemplaram a salvação do nosso Deus.\n\nCantai salmos ao Senhor ao som da harpa * e da cítara suave! Aclamai, com os clarins e as trombetas, * ao Senhor, o nosso Rei!\n\nOs confins do universo contemplaram a salvação do nosso Deus.", "lrclibId": 987654325, "momento": "Salmo"}, {"title": "Aclamação", "artist": "Liturgia do dia", "lyric": "Aleluia, Aleluia, Aleluia.\n\nDespontou o santo dia para nós: Ó nações, vinde adorar o Senhor Deus, porque hoje grande luz brilhou na terra!\n\nAleluia, Aleluia, Aleluia.", "lrclibId": 987654326, "momento": "Aclamação"}, {"title": "Bendito Sejas, Ó Rei da Glória", "artist": "Padre José Cândido", "lyric": "Bendito sejas, ó Rei da glória,\nRessuscitado, Senhor da Igreja!\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nVidas se encontram no altar de Deus,\ngente se doa, dom que se imola.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nMaior motivo de oferenda,\npois o Senhor ressuscitou\npara que todos tivessem vida!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nIrmãos da terra, irmãos do céu,\njuntos cantemos glória ao Senhor.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!", "lrclibId": 990000005, "momento": "Ofertório"}, {"title": "Santo, Senhor Deus do Universo", "artist": "Músicas Católicas", "lyric": "Santo, Santo, Santo\nSenhor, Deus do universo\n\nO céu e a terra proclamam\nA Vossa glória\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana\n\nBendito aquele que vem\nEm nome do Senhor\n\nBendito aquele que vem\nEm nome do Senhor\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana", "lrclibId": 990000007, "momento": "Santo"}, {"title": "Cordeiro de Deus", "artist": "Comunidade Católica Shalom", "lyric": "Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz", "lrclibId": 990000027, "momento": "Cordeiro de Deus"}, {"title": "Eu Sou o Pão da Vida", "artist": "Músicas Católicas", "lyric": "Eu sou o Pão da vida, o que vem a mim não terá fome.\nO que crê em mim não terá sede,\nninguém vem a mim se meu Pai não o atrair!\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nEu sou o Pão da vida, que se prova e não se sente fome.\nO que sempre beber do meu sangue,\nviverá em mim e terá a vida eterna.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nO pão que eu darei é meu corpo, vida para o mundo.\nO que sempre comer de minha carne,\nviverá em mim como eu vivo no Pai.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nSim, meu Senhor, eu creio que vieste ao mundo a remi-lo,\nque tu és o Filho de Deus\ne que estás aqui, alimentando nossas vidas.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.", "lrclibId": 990000008, "momento": "Comunhão"}, {"title": "Como És Lindo", "artist": "Vida Reluz", "lyric": "Que bom, senhor, ir ao teu encontro\nPoder chegar e adentrar a tua casa\nSentar-me contigo e partilhar da mesma mesa\n\nTe olhar, te tocar\nE te dizer: meu Deus, como és lindo\nTe olhar, te tocar\nE te dizer: meu Deus, como és lindo\n\nOh, meu senhor, sei que não sou nada\nSem merecer fizeste em mim tua morada\nMais ao receber-te perfeita comunhão se cria\n\nSou em ti, és em mim\nMinha alma diz: meu Deus, como és lindo\nSou em ti, és em mim\nMinha alma diz: meu Deus, como és lindo\n\nLauê-rarauara\nUê-rarauê\nUêre, uêre, ê-ê-ê (como és lindo)\n\nLauê-rarauara\nUê-rerauê\nUêra, uêra (como és lindo)\n\nLaraua\nLaraua-a (uh)\nUh-uh-uh-uh-uh (como és lindo)\n\n(Como és lindo)\n\n(Como és lindo)", "lrclibId": 14650420, "momento": "Comunhão"}, {"title": "Sugestão — Noite Feliz", "artist": "Ivan Lins", "lyric": "Noite feliz\nNoite feliz\nOh, Senhor\nDeus do amor\nPobrezinho, nasceu em Belém\nEis na lapa\nJesus, nosso bem\nDorme em paz\nOh, Jesus\n\nNoite feliz\nNoite feliz\nOh, Jesus\nDeus da luz\nQuão afável é teu coração\nQue quisestes nascer\nNosso irmão\nE a nós todos salvar\nE a nós todos salvar\n\nNoite feliz\nNoite feliz\nEis que no ar vem cantar\nAos pastores\nOs anjos nos céus\nAnunciando a chegada de Deus\nDe Jesus Salvador\nDe Jesus Salvador", "lrclibId": 6241018, "momento": "Canto Final"}];
+function natalSeedDone(){ try{ return !!store.get(NATAL_SEED_KEY); }catch(e){ return false; } }
+function seedNatal(){
+  if(natalSeedDone()) return;
+  try{ store.set(NATAL_SEED_KEY,"1"); }catch(e){}
+  for(var i=0;i<db.playlists.length;i++) if(norm(db.playlists[i].name)===norm(NATAL_NAME)) return;
+  var songs=NATAL_SONGS.map(function(s){ return mkSong(s.title, s.artist, s.lyric, s.lrclibId, s.momento); });
+  var pl=createPlaylist(NATAL_NAME, songs);
+  /* como nas de domingo: a playlist nasce com a etiqueta de cada
+     música (o momento que ela tem NESTA celebração) e abre no modo
+     "Por momentos" */
+  songs.forEach(function(sg,i){ sg.plMomento=NATAL_SONGS[i].momento||""; });
+  pl.viewMode="moments";
+  /* playlist de festa: nasce com a data da celebração, as leituras da
+     Missa do Dia, o título das leituras e o rótulo do botão
+     ("Leituras da festa") */
+  pl.sundayDate=NATAL_DATE; pl.readings=NATAL_READINGS; pl.readingsUrl=NATAL_READINGS_URL; pl.readingsTitle=NATAL_READINGS_TITLE; pl.readingsLabel=NATAL_READINGS_LABEL; save();
+}
 /* renomeação do momento (pedido do Daniel, 13/12): "Salmo
    Responsorial" passa a ser só "Salmo" em todo o app — o nome
    completo ficou grande demais nas listas. As cópias já salvas neste
@@ -9704,6 +9630,7 @@ function migrateGaudete(){
 try{ seedGaudete(); }catch(e){}
 try{ migrateGaudete(); }catch(e){}
 try{ seedAdvento4(); }catch(e){}
+try{ seedNatal(); }catch(e){}
 /* reparo das LEITURAS de 20/12 nas cópias já semeadas (correção da
    auditoria geral, 18/12/2026): a semente original gravou os quatro
    textos vazios — quem já tinha a playlist neste aparelho recebe os
@@ -9723,6 +9650,26 @@ function migrateAdvento4Readings(){
   if(changed) save();
 }
 try{ migrateAdvento4Readings(); }catch(e){}
+/* reparo das LEITURAS do Natal nas cópias já semeadas: o mesmo papel
+   de migrateAdvento4Readings — quem já tiver a playlist da festa
+   neste aparelho (ou, pelo restoreNatalAfterLogin, na conta) com as
+   leituras vazias recebe os textos completos da semente atual, a URL
+   da mesma fonte, o título das leituras e o rótulo do botão. Só
+   preenche o que estiver vazio; nenhum outro campo é tocado. */
+function migrateNatalReadings(){
+  var changed=false;
+  db.playlists.forEach(function(p){
+    if(!p || isMissaList(p)) return;
+    if(norm(p.name)!==norm(NATAL_NAME) && p.sundayDate!==NATAL_DATE) return;
+    var vazias=!p.readings || !p.readings.length || p.readings.some(function(r){ return !r || !r.text; });
+    if(vazias){ p.readings=NATAL_READINGS; changed=true; }
+    if(p.readingsUrl!==NATAL_READINGS_URL){ p.readingsUrl=NATAL_READINGS_URL; changed=true; }
+    if(!p.readingsTitle){ p.readingsTitle=NATAL_READINGS_TITLE; changed=true; }
+    if(!p.readingsLabel){ p.readingsLabel=NATAL_READINGS_LABEL; changed=true; }
+  });
+  if(changed) save();
+}
+try{ migrateNatalReadings(); }catch(e){}
 /* abertura do app: playlists de sugestão vencidas (celebração + 14
    dias) e não guardadas pelo usuário somem da lista, sem aviso */
 try{ sweepExpiredSuggestions(); }catch(e){}
@@ -9770,6 +9717,29 @@ function restoreAdvento4AfterLogin(){
     if(norm(p.name)===norm(ADVENTO4_NAME)) found=p;
   });
   if(found){ db.playlists.unshift(found); save(); try{ migrateAdvento4Readings(); }catch(e){} }
+}
+
+/* login DEPOIS da semeadura neste aparelho (Natal 25/12): o mesmo
+   papel dos restores de domingo — se a troca para os dados da conta
+   tirar da lista a playlist da festa recém-criada neste aparelho, ela
+   volta a partir do retrato do aparelho e sobe junto no save. Se já
+   estiver na conta, nada muda; apagada pelo usuário, a marca da
+   semeadura (pocketletras_natal2026_v1) impede que ela ressuscite. */
+function restoreNatalAfterLogin(){
+  /* a cópia presente (deste aparelho ou vinda da conta) passa pelo
+     mesmo reparo das leituras aplicado na abertura */
+  try{ migrateNatalReadings(); }catch(e){}
+  if(!natalSeedDone() || !deviceSnapshot) return;
+  for(var i=0;i<db.playlists.length;i++){
+    if(norm(db.playlists[i].name)===norm(NATAL_NAME)) return;
+  }
+  var dev=JSON.parse(deviceSnapshot);
+  var found=null;
+  (dev.playlists||[]).forEach(function(p){
+    if(found || !p || isMissaList(p)) return;
+    if(norm(p.name)===norm(NATAL_NAME)) found=p;
+  });
+  if(found){ db.playlists.unshift(found); save(); try{ migrateNatalReadings(); }catch(e){} }
 }
 
 
