@@ -414,6 +414,10 @@
   .ld-card.ld-open .ld-incipit{ display:none; }
   .ld-full p{ font-size:20px; font-weight:600; line-height:1.65; color:var(--text); margin:0 0 10px; }
   .ld-full p:last-child{ margin-bottom:0; }
+  /* refrão do Salmo escrito por extenso dentro do texto (início e
+     depois de cada estrofe): negrito mais forte que o das estrofes,
+     para o olho achar a resposta de imediato */
+  .ld-full p.ld-salmo-ref{ font-weight:800; }
   /* número do versículo dentro do texto bíblico: elevado (sobrescrito),
      em dourado e com destaque, sem brigar com a leitura */
   .ld-vn{ font-size:16px; font-weight:800; color:#c9920e; }
@@ -5799,7 +5803,52 @@ function ldFullHtml(texto){
   }
   return ps.join("");
 }
-function ldCard(label, item, hint){
+/* refrão do Salmo limpo para escrever por extenso: sem o prefixo
+   "R." que a API às vezes traz no próprio campo do refrão */
+function ldSalmoRefText(refrao){
+  return String(refrao||"").replace(/\s+/g," ").trim().replace(/^R[.:]\s*/i,"").trim();
+}
+/* forma de comparação de uma estrofe com o refrão: ignora o travessão
+   inicial da estrofe, um "R." na frente, caixa e a pontuação final */
+function ldSalmoNorm(s){
+  return norm(s).replace(/^[–—-]\s*/,"").replace(/^r[.:]\s*/,"").replace(/[\s.!?…]+$/,"").trim();
+}
+/* texto completo do SALMO na Leitura do dia (só ele; as outras
+   leituras seguem no ldFullHtml comum): o refrão entra escrito por
+   extenso, em negrito, no início e depois de CADA estrofe — como no
+   item Salmo das playlists. O marcador "R." solto no fim das
+   estrofes some, substituído pelo refrão escrito. Se o texto do dia
+   já trouxer o refrão escrito como estrofe própria entre as
+   estrofes, ele é aproveitado no lugar, sem duplicar. Sem refrão na
+   resposta da API, o texto sai como veio. */
+function ldSalmoFullHtml(item){
+  var ref=ldSalmoRefText(item && item.refrao);
+  if(!ref) return ldFullHtml(item && item.texto);
+  var refN=ldSalmoNorm(ref);
+  var refHtml='<p class="ld-salmo-ref">'+esc(ref)+'</p>';
+  var parts=String((item && item.texto)||"").replace(/\\n/g,"\n").split(/\n+/), out=[];
+  var lastWasRef=false;
+  function pushRef(){ out.push(refHtml); lastWasRef=true; }
+  pushRef(); /* refrão no início */
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i].replace(/\s+/g," ").trim();
+    if(!p) continue;
+    /* o "R." solto no fim da estrofe some: o refrão escrito entra no lugar */
+    var core=p.replace(/\s*R\.\s*$/,"").trim();
+    if(!core) continue; /* linha que era só o marcador */
+    if(ldSalmoNorm(core)===refN){
+      /* o refrão já veio escrito como estrofe própria: fica ele,
+         sem repetir o refrão ao redor */
+      if(!lastWasRef) pushRef();
+      continue;
+    }
+    out.push('<p>'+ldVerseHtml(core)+'</p>');
+    lastWasRef=false;
+    pushRef(); /* refrão depois de cada estrofe */
+  }
+  return out.join("");
+}
+function ldCard(label, item, hint, isSalmo){
   if(!item) return "";
   var more="👆 Toque para ler "+hint;
   var h='<div class="ld-card" data-ld-toggle="1" data-ld-more="'+more+'"><div class="ld-label">'+label+'</div>';
@@ -5807,7 +5856,7 @@ function ldCard(label, item, hint){
   h+='<div class="ld-ref">'+esc(item.referencia||"")+'</div>';
   if(item.refrao) h+='<div class="ld-refrao"><b>Refrão:</b> '+esc(item.refrao)+'</div>';
   h+='<p class="ld-incipit">'+ldVerseHtml(ldIncipit(item.texto))+'</p>';
-  h+='<div class="ld-full">'+ldFullHtml(item.texto)+'</div>';
+  h+='<div class="ld-full">'+(isSalmo?ldSalmoFullHtml(item):ldFullHtml(item.texto))+'</div>';
   h+='<p class="ld-hint">'+more+'</p></div>';
   return h;
 }
@@ -5821,7 +5870,7 @@ function ldRender(key, now, data){
   var h="";
   if(celeb) h+='<p class="ld-celeb">'+esc(celeb)+'</p>';
   h+=ldCard("PRIMEIRA LEITURA", ldFirst(L.primeiraLeitura), "a leitura inteira");
-  h+=ldCard("SALMO RESPONSORIAL", ldFirst(L.salmo), "o salmo inteiro");
+  h+=ldCard("SALMO RESPONSORIAL", ldFirst(L.salmo), "o salmo inteiro", true);
   if(L.segundaLeitura && L.segundaLeitura.length) h+=ldCard("SEGUNDA LEITURA", ldFirst(L.segundaLeitura), "a leitura inteira");
   h+=ldCard("EVANGELHO", ldFirst(L.evangelho), "o evangelho inteiro");
   h+='<div id="ldSaint"></div>';
