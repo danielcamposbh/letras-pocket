@@ -402,8 +402,8 @@
   body.legend .ld-label{ color:#eec96f; }
   .ld-title{ font-size:14px; color:var(--muted); margin:0 0 2px; }
   .ld-ref{ font-size:18.5px; font-weight:700; color:var(--text); margin:0 0 5px; }
-  .ld-refrao{ font-size:20px; color:var(--text); margin:0 0 5px; }
-  .ld-incipit{ font-size:20px; line-height:1.6; color:var(--text); margin:0; }
+  .ld-refrao{ font-size:20px; font-weight:600; color:var(--text); margin:0 0 5px; }
+  .ld-incipit{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
   /* cartão de leitura que abre ao toque: fechado mostra o incipit;
      aberto, esconde o incipit e mostra o texto completo */
   .ld-card[data-ld-toggle]{ cursor:pointer; }
@@ -412,11 +412,11 @@
   .ld-full{ display:none; }
   .ld-card.ld-open .ld-full{ display:block; }
   .ld-card.ld-open .ld-incipit{ display:none; }
-  .ld-full p{ font-size:20px; line-height:1.65; color:var(--text); margin:0 0 10px; }
+  .ld-full p{ font-size:20px; font-weight:600; line-height:1.65; color:var(--text); margin:0 0 10px; }
   .ld-full p:last-child{ margin-bottom:0; }
-  /* número do versículo dentro do texto bíblico: menor, elevado
-     (sobrescrito) e em dourado discreto, para não brigar com a leitura */
-  .ld-vn{ font-size:14px; color:#b08a2e; }
+  /* número do versículo dentro do texto bíblico: elevado (sobrescrito),
+     em dourado e com destaque, sem brigar com a leitura */
+  .ld-vn{ font-size:16px; font-weight:800; color:#c9920e; }
   body.legend .ld-vn{ color:#eec96f; }
   .ld-saint-card{
     background:var(--card2); border:1.5px solid var(--gold2); border-radius:14px;
@@ -424,7 +424,7 @@
   }
   .ld-saint-name{ font-size:19px; font-weight:700; color:var(--text); margin:0 0 3px; }
   .ld-saint-qual{ font-size:13.5px; color:var(--muted); margin:0 0 7px; }
-  .ld-saint-hist{ font-size:20px; line-height:1.6; color:var(--text); margin:0; }
+  .ld-saint-hist{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
 
   /* ---------- página Sobre ---------- */
   .about-body{ max-width:560px; }
