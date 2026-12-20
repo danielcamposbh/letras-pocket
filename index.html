@@ -402,8 +402,8 @@
   body.legend .ld-label{ color:#eec96f; }
   .ld-title{ font-size:14px; color:var(--muted); margin:0 0 2px; }
   .ld-ref{ font-size:18.5px; font-weight:700; color:var(--text); margin:0 0 5px; }
-  .ld-refrao{ font-size:17px; color:var(--text); margin:0 0 5px; }
-  .ld-incipit{ font-size:17px; line-height:1.6; color:var(--text); margin:0; }
+  .ld-refrao{ font-size:20px; color:var(--text); margin:0 0 5px; }
+  .ld-incipit{ font-size:20px; line-height:1.6; color:var(--text); margin:0; }
   /* cartão de leitura que abre ao toque: fechado mostra o incipit;
      aberto, esconde o incipit e mostra o texto completo */
   .ld-card[data-ld-toggle]{ cursor:pointer; }
@@ -412,15 +412,19 @@
   .ld-full{ display:none; }
   .ld-card.ld-open .ld-full{ display:block; }
   .ld-card.ld-open .ld-incipit{ display:none; }
-  .ld-full p{ font-size:17px; line-height:1.65; color:var(--text); margin:0 0 10px; }
+  .ld-full p{ font-size:20px; line-height:1.65; color:var(--text); margin:0 0 10px; }
   .ld-full p:last-child{ margin-bottom:0; }
+  /* número do versículo dentro do texto bíblico: menor, elevado
+     (sobrescrito) e em dourado discreto, para não brigar com a leitura */
+  .ld-vn{ font-size:14px; color:#b08a2e; }
+  body.legend .ld-vn{ color:#eec96f; }
   .ld-saint-card{
     background:var(--card2); border:1.5px solid var(--gold2); border-radius:14px;
     padding:15px 16px 13px; margin:0 0 12px;
   }
   .ld-saint-name{ font-size:19px; font-weight:700; color:var(--text); margin:0 0 3px; }
   .ld-saint-qual{ font-size:13.5px; color:var(--muted); margin:0 0 7px; }
-  .ld-saint-hist{ font-size:17px; line-height:1.6; color:var(--text); margin:0; }
+  .ld-saint-hist{ font-size:20px; line-height:1.6; color:var(--text); margin:0; }
 
   /* ---------- página Sobre ---------- */
   .about-body{ max-width:560px; }
@@ -5772,13 +5776,26 @@ function renderLeituraDia(){
     document.getElementById("ldRetry").addEventListener("click", function(){ renderLeituraDia(); });
   });
 }
+/* números dos versículos: na API eles vêm colados à palavra seguinte
+   (ex.: "2ele disse", "28O anjo entrou"); aqui são destacados num
+   <sup> menor e dourado discreto, sem sair do texto */
+function ldVerseHtml(texto){
+  var t=String(texto||"");
+  var re=/(^|[\s“"'(])(\d{1,3})(?=[A-Za-zÀ-ÖØ-öø-ÿ])/g;
+  var out="", last=0, m;
+  while((m=re.exec(t))!==null){
+    out+=esc(t.slice(last,m.index))+esc(m[1])+'<sup class="ld-vn">'+m[2]+'</sup>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(t.slice(last));
+}
 /* texto completo da leitura em parágrafos: a API separa os trechos
    por quebras de linha (no Salmo, uma estrofe por linha) */
 function ldFullHtml(texto){
   var parts=String(texto||"").replace(/\\n/g,"\n").split(/\n+/), ps=[];
   for(var i=0;i<parts.length;i++){
     var p=parts[i].replace(/\s+/g," ").trim();
-    if(p) ps.push('<p>'+esc(p)+'</p>');
+    if(p) ps.push('<p>'+ldVerseHtml(p)+'</p>');
   }
   return ps.join("");
 }
@@ -5789,7 +5806,7 @@ function ldCard(label, item, hint){
   if(item.titulo) h+='<div class="ld-title">'+esc(item.titulo)+'</div>';
   h+='<div class="ld-ref">'+esc(item.referencia||"")+'</div>';
   if(item.refrao) h+='<div class="ld-refrao"><b>Refrão:</b> '+esc(item.refrao)+'</div>';
-  h+='<p class="ld-incipit">'+esc(ldIncipit(item.texto))+'</p>';
+  h+='<p class="ld-incipit">'+ldVerseHtml(ldIncipit(item.texto))+'</p>';
   h+='<div class="ld-full">'+ldFullHtml(item.texto)+'</div>';
   h+='<p class="ld-hint">'+more+'</p></div>';
   return h;
