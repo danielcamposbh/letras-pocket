@@ -2977,20 +2977,29 @@ function toast(msg, red){
 /* ---------- navegação ---------- */
 /* navegação SOMENTE pelo botão "← Voltar" (e pelas abas): sem gesto
    de arrastar da borda — no Safari ele conflita com a volta nativa
-   do próprio navegador */
+   do próprio navegador.
+   Cada entrada da pilha guarda a tela E a rolagem em que ela estava:
+   ao sair de uma lista longa (ex.: a lista da Missa) para conferir
+   uma música, o Voltar repõe a lista exatamente de onde o usuário
+   parou, em vez de voltar ao início. */
 function go(v, push){
   hideSuggest();
-  if(push!==false) navStack.push(view);
+  if(push!==false) navStack.push({v:view, y:window.scrollY||0});
   view=v; render();
   window.scrollTo(0,0);
 }
 function back(){
   hideSuggest();
   exitFS();
-  var prev=navStack.pop();
-  view=prev||{name:"buscar"};
+  var e=navStack.pop();
+  view=e? e.v : {name:"buscar"};
   render();
-  window.scrollTo(0,0);
+  var y=e? (e.y||0) : 0;
+  window.scrollTo(0,y);
+  /* a rolagem é reaplicada no próximo quadro: se o desenho da lista
+     assentar depois da primeira pintura (fontes/imagens), a posição
+     salva não se perde */
+  if(y>0) requestAnimationFrame(function(){ window.scrollTo(0,y); });
 }
 document.getElementById("backBtn").addEventListener("click", back);
 
