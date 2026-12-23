@@ -3325,6 +3325,7 @@ function dayTextSeedLists(){
   try{ if(typeof GAUDETE_SONGS!=="undefined"&&GAUDETE_SONGS) lists.push(GAUDETE_SONGS); }catch(e){}
   try{ if(typeof ADVENTO4_SONGS!=="undefined"&&ADVENTO4_SONGS) lists.push(ADVENTO4_SONGS); }catch(e){}
   try{ if(typeof NATAL_SONGS!=="undefined"&&NATAL_SONGS) lists.push(NATAL_SONGS); }catch(e){}
+  try{ if(typeof SAGRADAFAMILIA_SONGS!=="undefined"&&SAGRADAFAMILIA_SONGS) lists.push(SAGRADAFAMILIA_SONGS); }catch(e){}
   return lists;
 }
 /* texto do salmo na semente do domingo: casa pela referência (exata ou
@@ -8392,6 +8393,7 @@ function enterCloud(user){
     try{ restoreGaudeteAfterLogin(); }catch(e){}
     try{ restoreAdvento4AfterLogin(); }catch(e){}
     try{ restoreNatalAfterLogin(); }catch(e){}
+    try{ restoreSagradaFamiliaAfterLogin(); }catch(e){}
     updateAccountUI();
     render();
     /* com a conta carregada: garante que os documentos públicos das
@@ -9498,6 +9500,59 @@ function seedNatal(){
      ("Leituras da festa") */
   pl.sundayDate=NATAL_DATE; pl.readings=NATAL_READINGS; pl.readingsUrl=NATAL_READINGS_URL; pl.readingsTitle=NATAL_READINGS_TITLE; pl.readingsLabel=NATAL_READINGS_LABEL; save();
 }
+/* ---------- PLAYLIST DE DOMINGO SEMEADA: SAGRADA FAMÍLIA (27/12) ----------
+   Sugestão de domingo (27/12/2026, festa da Sagrada Família de
+   Jesus, Maria e José, Ano B — dentro da Oitava do Natal) semeada
+   UMA única vez por aparelho, no mesmo padrão das playlists de
+   domingo/festa (seedGaudete/seedAdvento4/seedNatal): marca própria
+   no armazenamento protegido (chave pocketletras_sagradafamilia2026_v1;
+   se o usuário apagar a playlist, ela NÃO volta), playlist COMUM
+   (não fixa), nome no padrão "Missa DD/MM — ...", a data do domingo
+   guardada (sundayDate — vale a regra de expiração das sugestões:
+   domingo + 14 dias, salvo se o usuário a mantiver) e as LEITURAS do
+   domingo guardadas (título, URL e itens — é o que liga o botão
+   "Leituras do domingo"). É festa do Tempo do Natal: TEM Glória e
+   Aleluia normalmente. O Salmo (Sl 127(128)) e a Aclamação
+   (Cl 3,15a.16a) são itens próprios de TEXTO EMBUTIDO (artista
+   "Liturgia do dia", ids próprios 987654327 e 987654328): abrem
+   direto do texto salvo, com o selo do app, e NUNCA são buscados no
+   LRCLIB — a resolução do texto pela semente passa por
+   dayTextSeedLists, que cobre também SAGRADAFAMILIA_SONGS. As demais
+   músicas são copiadas da MISSA COMPLETA com a letra salva que a
+   lista da Missa apresenta para cada uma (texto embutido do app ou
+   registro LRCLIB da Missa, como nas outras semeaduras): "Sonda-me"
+   entra com a letra do registro LRCLIB 18367155 (Padre Marcelo
+   Rossi) e "Oração pela Família" com a do registro LRCLIB 11738145
+   (Padre Zezinho, scj). A MISSA COMPLETA, a playlist de 13/12, a de
+   20/12 e a festa de 25/12 NÃO são tocadas por esta semeadura. */
+var SAGRADAFAMILIA_NAME="Missa 27/12 — Sagrada Família de Jesus, Maria e José (Ano B)";
+var SAGRADAFAMILIA_SEED_KEY="pocketletras_sagradafamilia2026_v1";
+var SAGRADAFAMILIA_DATE="2026-12-27";
+var SAGRADAFAMILIA_READINGS_TITLE="Sagrada Família de Jesus, Maria e José (Ano B)";
+var SAGRADAFAMILIA_READINGS_URL="https://www.escoladeliturgia.com.br/liturgia/27-12-2026/";
+var SAGRADAFAMILIA_READINGS=[
+ {"label":"Primeira Leitura", "ref":"Eclo 3,3-7.14-17a (gr. 2-6.12-14)", "intro":"Leitura do Livro do Eclesiástico", "text":"3 Deus honra o pai nos filhos e confirma, sobre eles, a autoridade da mãe.\n\n4 Quem honra o seu pai, alcança o perdão dos pecados; evita cometê-los e será ouvido na oração cotidiana.\n\n5 Quem respeita a sua mãe é como alguém que ajunta tesouros.\n\n6 Quem honra o seu pai, terá alegria com seus próprios filhos; e, no dia em que orar, será atendido.\n\n7 Quem respeita o seu pai, terá vida longa, e quem obedece ao pai é o consolo da sua mãe.\n\n14 Meu filho, ampara o teu pai na velhice e não lhe causes desgosto enquanto ele vive. 15 Mesmo que ele esteja perdendo a lucidez, procura ser compreensivo para com ele; não o humilhes, em nenhum dos dias de sua vida: a caridade feita a teu pai não será esquecida, 16 mas servirá para reparar os teus pecados 17a e, na justiça, será para tua edificação.\n\nPalavra do Senhor."},
+ {"label":"Salmo Responsorial", "ref":"Sl 127(128),1-2.3.4-5 (R. cf. 1)", "intro":"Refrão: Felizes os que temem o Senhor e trilham seus caminhos!", "text":"R. Felizes os que temem o Senhor e trilham seus caminhos!\n\n1 Feliz és tu se temes o Senhor *\ne trilhas seus caminhos!\n2 Do trabalho de tuas mãos hás de viver, *\nserás feliz, tudo irá bem! R.\n\n3 A tua esposa é uma videira bem fecunda *\nno coração da tua casa;\nos teus filhos são rebentos de oliveira *\nao redor de tua mesa. R.\n\n4 Será assim abençoado todo homem *\nque teme o Senhor.\n5 O Senhor te abençoe de Sião, *\ncada dia de tua vida. R."},
+ {"label":"Segunda Leitura", "ref":"Cl 3,12-21", "intro":"Leitura da Carta de São Paulo aos Colossenses", "text":"Irmãos: 12 Vós sois amados por Deus, sois os seus santos eleitos. Por isso, revesti-vos de sincera misericórdia, bondade, humildade, mansidão e paciência, 13 suportando-vos uns aos outros e perdoando-vos mutuamente, se um tiver queixa contra o outro. Como o Senhor vos perdoou, assim perdoai vós também.\n\n14 Mas, sobretudo, amai-vos uns aos outros, pois o amor é o vínculo da perfeição.\n\n15 Que a paz de Cristo reine em vossos corações, à qual fostes chamados como membros de um só corpo. E sede agradecidos.\n\n16 Que a palavra de Cristo, com toda a sua riqueza, habite em vós. Ensinai e admoestai-vos uns aos outros com toda a sabedoria. Do fundo dos vossos corações, cantai a Deus salmos, hinos e cânticos espirituais, em ação de graças.\n\n17 Tudo o que fizerdes, em palavras ou obras, seja feito em nome do Senhor Jesus Cristo. Por meio dele dai graças a Deus, o Pai.\n\n18 Esposas, sede solícitas para com vossos maridos, como convém, no Senhor.\n\n19 Maridos, amai vossas esposas e não sejais grosseiros com elas.\n\n20 Filhos, obedecei em tudo aos vossos pais, pois isso é bom e correto no Senhor.\n\n21 Pais, não intimideis os vossos filhos, para que eles não desanimem.\n\nPalavra do Senhor."},
+ {"label":"Evangelho", "ref":"Lc 2,22-40", "intro":"Proclamação do Evangelho de Jesus Cristo segundo Lucas", "text":"22 Quando se completaram os dias para a purificação da mãe e do filho, conforme a Lei de Moisés, Maria e José levaram Jesus a Jerusalém, a fim de apresentá-lo ao Senhor. 23 Conforme está escrito na Lei do Senhor: “Todo primogênito do sexo masculino deve ser consagrado ao Senhor”. 24 Foram também oferecer o sacrifício — um par de rolas ou dois pombinhos — como está ordenado na Lei do Senhor.\n\n25 Em Jerusalém, havia um homem chamado Simeão, o qual era justo e piedoso, e esperava a consolação do povo de Israel. O Espírito Santo estava com ele 26 e lhe havia anunciado que não morreria antes de ver o Messias que vem do Senhor.\n\n27 Movido pelo Espírito, Simeão veio ao Templo. Quando os pais trouxeram o menino Jesus para cumprir o que a Lei ordenava, 28 Simeão tomou o menino nos braços e bendisse a Deus: 29 “Agora, Senhor, conforme a tua promessa, podes deixar teu servo partir em paz; 30 porque meus olhos viram a tua salvação, 31 que preparaste diante de todos os povos: 32 luz para iluminar as nações e glória do teu povo Israel”.\n\n33 O pai e a mãe de Jesus estavam admirados com o que diziam a respeito dele.\n\n34 Simeão os abençoou e disse a Maria, a mãe de Jesus: “Este menino vai ser causa tanto de queda como de reerguimento para muitos em Israel. Ele será um sinal de contradição. 35 Assim serão revelados os pensamentos de muitos corações. Quanto a ti, uma espada te traspassará a alma”.\n\n36 Havia também uma profetisa, chamada Ana, filha de Fanuel, da tribo de Aser. Era de idade muito avançada; quando jovem, tinha sido casada e vivera sete anos com o marido. 37 Depois ficara viúva, e agora já estava com oitenta e quatro anos. Não saía do Templo, dia e noite servindo a Deus com jejuns e orações.\n\n38 Ana chegou nesse momento e pôs-se a louvar a Deus e a falar do menino a todos os que esperavam a libertação de Jerusalém.\n\n39 Depois de cumprirem tudo, conforme a Lei do Senhor, voltaram à Galileia, para Nazaré, sua cidade.\n\n40 O menino crescia e tornava-se forte, cheio de sabedoria; e a graça de Deus estava com ele.\n\nPalavra da Salvação."}
+];
+var SAGRADAFAMILIA_SONGS=[{"title":"Deixa a Luz do Céu Entrar","artist":"Padre Marcelo Rossi","lyric":"Tu anseias, eu bem sei, por salvação\nTens desejo de banir a escuridão\nAbre, pois, de par em par teu coração\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nCristo, a luz do céu em ti quer habitar\nPara as trevas do pecado dissipar\nTeu caminho e coração iluminar\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nQue alegria andar ao brilho desta luz\nVida eterna e paz no coração produz\nOh, aceita agora o salvador Jesus\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar","lrclibId":12978931,"momento":"Canto de Entrada"},{"title":"Senhor, Que Vieste Salvar","artist":"Padre José Cândido","lyric":"Senhor, que vieste salvar os corações arrependidos:\n\nPiedade, piedade, piedade de nós! (bis)\n\nÓ Cristo, que vieste chamar os pecadores humilhados:\n\nPiedade, piedade, piedade de nós! (bis)\n\nSenhor, que intercedeis por nós junto a Deus Pai, que nos perdoa:\n\nPiedade, piedade, piedade de nós! (bis)","lrclibId":990000024,"momento":"Ato Penitencial"},{"title":"Glória a Deus nas Alturas","artist":"Eliana Ribeiro","lyric":"Glória a Deus nas alturas\nE paz na terra aos homens por Ele amados\nSenhor Deus, Rei dos céus\nDeus Pai todo poderoso\n\nNós vos louvamos\nNós vos bendizemos\nNós vos adoramos\nNós vos glorificamos\n\nNós vos damos graças por vossa imensa glória\nSenhor Jesus Cristo, Filho Unigênito\nSenhor Deus, Cordeiro de Deus, Filho de Deus Pai\n\nVós que tirais o pecado do mundo\nTende piedade de nós\nVós que tirais o pecado do mundo\nAcolhei a nossa súplica\nVós que estais à direita do Pai\nTende piedade de nós\n\nSó vós sois Santo\nSó vós o Senhor\nSó vós o Altíssimo, Jesus Cristo\nCom o Espírito Santo\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!","lrclibId":12261450,"momento":"Glória"},{"title":"Salmo — Sl 127(128),1-2.3.4-5","artist":"Liturgia do dia","lyric":"Felizes os que temem o Senhor e trilham seus caminhos!\n\nFeliz és tu se temes o Senhor\ne trilhas seus caminhos!\nDo trabalho de tuas mãos hás de viver,\nserás feliz, tudo irá bem!\n\nFelizes os que temem o Senhor e trilham seus caminhos!\n\nA tua esposa é uma videira bem fecunda\nno coração da tua casa;\nos teus filhos são rebentos de oliveira\nao redor de tua mesa.\n\nFelizes os que temem o Senhor e trilham seus caminhos!\n\nSerá assim abençoado todo homem\nque teme o Senhor.\nO Senhor te abençoe de Sião,\ncada dia de tua vida.\n\nFelizes os que temem o Senhor e trilham seus caminhos!","lrclibId":987654327,"momento":"Salmo"},{"title":"Aclamação — Cl 3,15a.16a","artist":"Liturgia do dia","lyric":"Aleluia, Aleluia, Aleluia.\n\nQue a paz de Cristo reine em vossos corações\ne ricamente habite em vós sua palavra!\n\nAleluia, Aleluia, Aleluia.","lrclibId":987654328,"momento":"Aclamação"},{"title":"Bendito Sejas, Ó Rei da Glória","artist":"Padre José Cândido","lyric":"Bendito sejas, ó Rei da glória,\nRessuscitado, Senhor da Igreja!\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nVidas se encontram no altar de Deus,\ngente se doa, dom que se imola.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nMaior motivo de oferenda,\npois o Senhor ressuscitou\npara que todos tivessem vida!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nIrmãos da terra, irmãos do céu,\njuntos cantemos glória ao Senhor.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!","lrclibId":990000005,"momento":"Ofertório"},{"title":"Santo","artist":"Padre Cleidimar Moreira","lyric":"Santo, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nTu és Santo, tu és Santo, tu és Santo, Senhor!","lrclibId":990000001,"momento":"Santo"},{"title":"Cordeiro de Deus","artist":"Comunidade Católica Shalom","lyric":"Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz","lrclibId":990000027,"momento":"Cordeiro de Deus"},{"title":"Sacramento da Comunhão","artist":"Diácono Nelsinho Corrêa","lyric":"Senhor, quando Te vejo\nNo sacramento da comunhão\nSinto o céu se abrir e uma luz a me atingir\nEsfriando minha cabeça e esquentando meu coração\n\nSenhor, graças e louvores\nSejam dadas a todo momento\nQuero Te louvar na dor, na alegria e no sofrimento\nE se em meio à tribulação, eu me esquecer de Ti\nIlumina minhas trevas com Tua luz\n\nJesus, fonte de misericórdia que jorra do templo\nJesus, o Filho da Rainha\nJesus, rosto Divino do homem\nJesus, rosto humano de Deus\n\nChego muitas vezes em Tua casa, meu Senhor\nTriste, abatido, precisando de amor\nMas depois da comunhão Tua casa é meu coração\nEntão, sinto o Céu dentro de mim\n\nNão comungo porque mereço\nIsso eu sei, oh, meu Senhor\nComungo pois preciso de Ti\nQuando faltei à missa, fugia de mim e de Ti\nMas agora eu voltei, por favor, aceita-me","lrclibId":990000015,"momento":"Comunhão"},{"title":"Sonda-me","artist":"Padre Marcelo Rossi","lyric":"Senhor eu sei que tu me sondas\nSei também que me conheces\nSe me assento ou me levanto\n\nConheces meus pensamentos\n\nQuer deitado ou quer andando\nSabes todos os meus passos\nE antes que haja em mim palavras\nSei que em tudo me conheces\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nDeus, tu me cercaste em volta\nTuas mãos em mim repousam\nTal ciência, é grandiosa\nNão alcanço de tão alta\n\nSe eu subo até ao céu\nSei que ali também te encontro\nSe no abismo está minha alma\nSei que ali também me amas\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas","lrclibId":18367155,"momento":"Comunhão"},{"title":"Oração pela Família","artist":"Padre Zezinho","lyric":"Que nenhuma família comece em qualquer de repente\nQue nenhuma família termine por falta de amor\nQue o casal seja um para o outro de corpo e de mente\nE que nada no mundo separe um casal sonhador!\n\nQue nenhuma família se abrigue debaixo da ponte\nQue ninguém interfira no lar e na vida dos dois\nQue ninguém os obrigue a viver sem nenhum horizonte\nQue eles vivam do ontem, do hoje em função de um depois\n\nQue a família comece e termine sabendo onde vai\nE que o homem carregue nos ombros a graça de um pai\nQue a mulher seja um céu de ternura, aconchego e calor\nE que os filhos conheçam a força que brota do amor!\n\nAbençoa, Senhor, as famílias! Amém!\nAbençoa, Senhor, a minha também\n\nAbençoa, Senhor, as famílias! Amém!\nAbençoa, Senhor, a minha também\n\nQue marido e mulher tenham força de amar sem medida\nQue ninguém vá dormir sem pedir ou sem dar seu perdão\nQue as crianças aprendam no colo, o sentido da vida\nQue a família celebre a partilha do abraço e do pão!\n\nQue marido e mulher não se traiam, nem traiam seus filhos\nQue o ciúme não mate a certeza do amor entre os dois\nQue no seu firmamento a estrela que tem maior brilho\nSeja a firme esperança de um céu aqui mesmo e depois\n\nQue a família comece e termine sabendo onde vai\nE que o homem carregue nos ombros a graça de um pai\nQue a mulher seja um céu de ternura, aconchego e calor\nE que os filhos conheçam a força que brota do amor!\n\nAbençoa, Senhor, as famílias! Amém!\nAbençoa, Senhor, a minha também\n\nAbençoa, Senhor, as famílias! Amém!\nAbençoa, Senhor, a minha também\n\nAbençoa, Senhor, a minha também","lrclibId":11738145,"momento":"Canto Final"}];
+function sagradaFamiliaSeedDone(){ try{ return !!store.get(SAGRADAFAMILIA_SEED_KEY); }catch(e){ return false; } }
+function seedSagradaFamilia(){
+  if(sagradaFamiliaSeedDone()) return;
+  try{ store.set(SAGRADAFAMILIA_SEED_KEY,"1"); }catch(e){}
+  for(var i=0;i<db.playlists.length;i++) if(norm(db.playlists[i].name)===norm(SAGRADAFAMILIA_NAME)) return;
+  var songs=SAGRADAFAMILIA_SONGS.map(function(s){ return mkSong(s.title, s.artist, s.lyric, s.lrclibId, s.momento); });
+  var pl=createPlaylist(SAGRADAFAMILIA_NAME, songs);
+  /* como nas de domingo: a playlist nasce com a etiqueta de cada
+     música (o momento que ela tem NESTA celebração) e abre no modo
+     "Por momentos" */
+  songs.forEach(function(sg,i){ sg.plMomento=SAGRADAFAMILIA_SONGS[i].momento||""; });
+  pl.viewMode="moments";
+  /* playlist de domingo: nasce com a data, as leituras e o título
+     das leituras deste domingo */
+  pl.sundayDate=SAGRADAFAMILIA_DATE; pl.readings=SAGRADAFAMILIA_READINGS; pl.readingsUrl=SAGRADAFAMILIA_READINGS_URL; pl.readingsTitle=SAGRADAFAMILIA_READINGS_TITLE; save();
+}
 /* renomeação do momento (pedido do Daniel, 13/12): "Salmo
    Responsorial" passa a ser só "Salmo" em todo o app — o nome
    completo ficou grande demais nas listas. As cópias já salvas neste
@@ -9707,6 +9762,7 @@ try{ seedGaudete(); }catch(e){}
 try{ migrateGaudete(); }catch(e){}
 try{ seedAdvento4(); }catch(e){}
 try{ seedNatal(); }catch(e){}
+try{ seedSagradaFamilia(); }catch(e){}
 /* reparo das LEITURAS de 20/12 nas cópias já semeadas (correção da
    auditoria geral, 18/12/2026): a semente original gravou os quatro
    textos vazios — quem já tinha a playlist neste aparelho recebe os
@@ -9746,6 +9802,25 @@ function migrateNatalReadings(){
   if(changed) save();
 }
 try{ migrateNatalReadings(); }catch(e){}
+/* reparo das LEITURAS de 27/12 nas cópias já semeadas: o mesmo papel
+   de migrateNatalReadings — quem já tiver a playlist deste domingo
+   neste aparelho (ou, pelo restoreSagradaFamiliaAfterLogin, na conta)
+   com as leituras vazias recebe os textos completos da semente atual,
+   a URL da mesma fonte e o título das leituras. Só preenche o que
+   estiver vazio; nenhum outro campo é tocado. */
+function migrateSagradaFamiliaReadings(){
+  var changed=false;
+  db.playlists.forEach(function(p){
+    if(!p || isMissaList(p)) return;
+    if(norm(p.name)!==norm(SAGRADAFAMILIA_NAME) && p.sundayDate!==SAGRADAFAMILIA_DATE) return;
+    var vazias=!p.readings || !p.readings.length || p.readings.some(function(r){ return !r || !r.text; });
+    if(vazias){ p.readings=SAGRADAFAMILIA_READINGS; changed=true; }
+    if(p.readingsUrl!==SAGRADAFAMILIA_READINGS_URL){ p.readingsUrl=SAGRADAFAMILIA_READINGS_URL; changed=true; }
+    if(!p.readingsTitle){ p.readingsTitle=SAGRADAFAMILIA_READINGS_TITLE; changed=true; }
+  });
+  if(changed) save();
+}
+try{ migrateSagradaFamiliaReadings(); }catch(e){}
 /* abertura do app: playlists de sugestão vencidas (celebração + 14
    dias) e não guardadas pelo usuário somem da lista, sem aviso */
 try{ sweepExpiredSuggestions(); }catch(e){}
@@ -9817,6 +9892,30 @@ function restoreNatalAfterLogin(){
   });
   if(found){ db.playlists.unshift(found); save(); try{ migrateNatalReadings(); }catch(e){} }
 }
+/* login DEPOIS da semeadura neste aparelho (Sagrada Família 27/12):
+   o mesmo papel dos restores de domingo — se a troca para os dados
+   da conta tirar da lista a playlist recém-criada neste aparelho,
+   ela volta a partir do retrato do aparelho e sobe junto no save.
+   Se já estiver na conta, nada muda; apagada pelo usuário, a marca
+   da semeadura (pocketletras_sagradafamilia2026_v1) impede que ela
+   ressuscite. */
+function restoreSagradaFamiliaAfterLogin(){
+  /* a cópia presente (deste aparelho ou vinda da conta) passa pelo
+     mesmo reparo das leituras aplicado na abertura */
+  try{ migrateSagradaFamiliaReadings(); }catch(e){}
+  if(!sagradaFamiliaSeedDone() || !deviceSnapshot) return;
+  for(var i=0;i<db.playlists.length;i++){
+    if(norm(db.playlists[i].name)===norm(SAGRADAFAMILIA_NAME)) return;
+  }
+  var dev=JSON.parse(deviceSnapshot);
+  var found=null;
+  (dev.playlists||[]).forEach(function(p){
+    if(found || !p || isMissaList(p)) return;
+    if(norm(p.name)===norm(SAGRADAFAMILIA_NAME)) found=p;
+  });
+  if(found){ db.playlists.unshift(found); save(); try{ migrateSagradaFamiliaReadings(); }catch(e){} }
+}
+
 
 
 /* ---------- abertura protegida ----------
