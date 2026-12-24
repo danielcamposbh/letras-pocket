@@ -589,6 +589,23 @@
   .songactions.mrow{ flex-wrap:nowrap; gap:6px; align-items:center; }
   .songactions.mrow .btn{ white-space:nowrap; }
   .songactions.mrow .plmenuwrap{ flex:none; }
+  /* TRIO GÊMEO (pedido do Daniel, 24/12/2026): Favoritos (coração),
+     Playlist (listinha) e Play (rolagem) com EXATAMENTE o mesmo
+     tamanho e o mesmo aspecto nesta fileira — caixa fixa de 44×44px,
+     sem respiro interno (o ícone centra pelo flex), mesmos cantos
+     arredondados (12px), mesmo fundo de cartão e mesma borda, que as
+     três já herdam de .btn/.icobtn.boxed. Ícones no mesmo tamanho
+     (24px) para o peso visual ficar igual. Vale SÓ nesta fileira:
+     nos outros lugares onde a listinha e o coração aparecem, eles
+     seguem do tamanho de sempre */
+  .songactions.mrow .favbtn,
+  .songactions.mrow .icobtn.boxed{
+    width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:12px; flex:none;
+  }
+  .songactions.mrow .favbtn{ font-size:24px; }
+  .songactions.mrow .icobtn.boxed svg{ width:24px; height:24px; }
   /* pontinhos BEM COLADOS na pílula da luazinha (aproximados ainda
      mais a pedido do Daniel, 24/12/2026 — e de novo no mesmo dia,
      quando ele pediu a barra mais organizada): a margem negativa do
@@ -598,31 +615,39 @@
      menu continua abrindo alinhado à direita, sob os pontinhos */
   .songactions.mrow .plmenuwrap.after-pill{ margin-left:-10px; }
   .songactions.mrow #mMore{ min-width:2.25rem; padding-left:0; padding-right:0; }
-  /* as DUAS pílulas da fileira com tamanhos bem mais próximos
-     (pedido do Daniel, 24/12/2026, sobre o print da versão oficial):
-     a Letra|Cifra fica com 40px de altura e a da luazinha com 38px —
-     parelhas, sem ficarem idênticas. Vale SÓ nesta fileira: a pílula
-     da lua da tela inicial continua do tamanho de sempre. O
-     interruptor da luazinha cresce um tiquinho para acompanhar a
-     pílula nova, com o botãozinho correndo até encostar no outro
+  /* as DUAS pílulas da fileira — Letra|Cifra e a da luazinha (luz) —
+     com as LARGURAS PRESERVADAS e a ALTURA IGUAL (pedido do Daniel,
+     24/12/2026, sobre o print da versão oficial): as duas com 44px
+     de altura, a mesma do trio coração/listinha/play, então a
+     fileira inteira fica numa altura só. Nenhuma largura é fixada
+     aqui: cada pílula continua com a largura do próprio conteúdo.
+     Vale SÓ nesta fileira: a pílula da lua da tela inicial continua
+     do tamanho de sempre. O interruptor da luazinha acompanha a
+     altura nova, com o botãozinho correndo até encostar no outro
      lado (3px de respiro de cada ponta) */
-  .songactions.mrow .songtabs{ height:40px; align-items:center; }
-  .songactions.mrow .legendpill{ height:38px; min-height:38px; padding:5px 6px 5px 10px; }
-  .songactions.mrow .legendpill .lp-moon{ width:15px; height:15px; }
-  .songactions.mrow .legendpill .lp-sw{ width:34px; height:20px; }
-  .songactions.mrow .legendpill .lp-knob{ width:15px; height:15px; top:2.5px; left:3px; }
-  .songactions.mrow .legendpill.on .lp-knob{ left:16px; }
+  .songactions.mrow .songtabs{ height:44px; align-items:center; }
+  .songactions.mrow .legendpill{ height:44px; min-height:44px; padding:5px 6px 5px 10px; }
+  .songactions.mrow .legendpill .lp-moon{ width:16px; height:16px; }
+  .songactions.mrow .legendpill .lp-sw{ width:36px; height:22px; }
+  .songactions.mrow .legendpill .lp-knob{ width:16px; height:16px; top:3px; left:3px; }
+  .songactions.mrow .legendpill.on .lp-knob{ left:17px; }
   /* página da playlist (sem luazinha): o ⋮ vai para a EXTREMIDADE
      DIREITA da fileira de ações, empurrado pela margem automática */
   .songactions .plmenuwrap.at-right{ margin-left:auto; }
   @media (max-width:480px){
     .songactions.mrow{ gap:5px; }
-    .songactions.mrow .btn{ padding:9px 8px; font-size:13.5px; }
-    .songactions.mrow .favbtn{ padding:8px 9px; font-size:22px; }
-    /* a caixinha da listinha encolhe JUNTO com a do coração, para as
-       duas continuarem gêmeas também no celular */
-    .songactions.mrow .icobtn.boxed{ padding:8px 9px; }
+    /* no celular o TRIO GÊMEO encolhe JUNTO para 40×40px (coração,
+       listinha e play sempre idênticos) e as DUAS pílulas descem
+       para os mesmos 40px de altura — a fileira continua numa
+       altura só e cabe numa linha sem apertar ninguém */
+    .songactions.mrow .favbtn,
+    .songactions.mrow .icobtn.boxed{
+      width:40px; height:40px; min-width:40px; min-height:40px; padding:0;
+    }
+    .songactions.mrow .favbtn{ font-size:22px; }
     .songactions.mrow .icobtn.boxed svg{ width:22px; height:22px; }
+    .songactions.mrow .songtabs{ height:40px; }
+    .songactions.mrow .legendpill{ height:40px; min-height:40px; }
     /* a pílulazinha Letra|Cifra encolhe um tiquinho no celular, para
        a fileira inteira caber numa linha só sem apertar ninguém */
     .songactions.mrow .songtab{ padding:6px 7px; font-size:13px; }
