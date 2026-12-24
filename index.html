@@ -304,56 +304,62 @@
   .icobtn.boxed svg{ width:25px; height:25px; }
   /* ---------- rolagem automática (23/12/2026, ideia do Daniel a
      partir da referência Mais + Músicos; desenho aprovado por ele na
-     prévia): o PLAY é uma caixinha DOURADA (.icobtn.boxed com fundo
-     dourado) COLADA na pílula da luazinha, na fileira de ações da
-     música — ela herda o margin-left:auto que era da luazinha, e a
-     luazinha encosta nela (margin-left:0 quando vem logo depois).
+     prévia): o PLAY mora na fileira de ações da música, COLADO na
+     pílula da luazinha — ela herda o margin-left:auto que era da
+     luazinha, e a luazinha encosta nela (margin-left:0 quando vem
+     logo depois). Desde o ajuste de 24/12/2026, o play é GÊMEO do
+     coração e da listinha: a MESMA caixinha (.icobtn.boxed — mesmo
+     tamanho, mesmo formato, mesmo fundo de cartão e mesma borda),
+     só com o ▶ em dourado, como o ícone da listinha; rolando, ele
+     ganha o fundinho claro dos botões ativos da fileira.
      Tocando no play, a letra/cifra desce sozinha e a BARRINHA DE
-     VELOCIDADE abre logo abaixo da fileira (−, valor, + e o ↺ de
-     voltar ao início rolando); pausando (no botão ou arrastando a
-     letra) ou chegando ao fim da música, a barrinha se recolhe.
+     VELOCIDADE aparece: uma pílulazinha FLUTUANTE no canto inferior
+     direito da letra (gêmea da pílula Letra|Cifra: mesmo fundo,
+     mesma bordinha, cantos totalmente arredondados), só com −, o
+     valor e + — ela flutua sobre o texto, sem empurrar a leitura.
+     Pausando (no botão ou arrastando a letra) ou chegando ao fim da
+     música, a barrinha se recolhe.
      O toque curto na letra NÃO pausa: continua sendo só da tela
      cheia, como sempre foi. */
-  .songactions.mrow .scrollbtn{
-    margin-left:auto; background:var(--gold2); border-color:var(--gold2); color:#fff;
-    padding:9px 13px;
-  }
+  .songactions.mrow .scrollbtn{ margin-left:auto; }
   .songactions.mrow .scrollbtn + .legendpill{ margin-left:0; }
-  .songactions.mrow .scrollbtn svg{ width:22px; height:22px; }
-  .songactions.mrow .scrollbtn.playing{ animation:scrollPulse 1.6s ease-in-out infinite; }
-  @keyframes scrollPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.72; } }
+  .songactions.mrow .scrollbtn.playing{ background:#f7ead0; border-color:var(--gold); }
+  body.legend .songactions.mrow .scrollbtn.playing{ background:#2a2110; border-color:var(--gold2); }
   @media (prefers-reduced-motion: reduce){
-    .songactions.mrow .scrollbtn.playing{ animation:none; }
     .scrollstrip{ transition:none; }
   }
-  body.legend .songactions.mrow .scrollbtn{ background:var(--gold2); border-color:var(--gold2); color:#fff; }
+  /* a pílula flutuante da velocidade: fixa no canto inferior direito
+     da área da letra, logo acima da barra de abas (em tela cheia,
+     onde a barra some, ela desce e fica acima do botão flutuante
+     "Mostrar controles"). O right acompanha a coluna do conteúdo
+     (860px) em telas largas; no celular é o respiro padrão de 14px */
   .scrollstrip{
-    display:flex; align-items:center; gap:10px;
-    background:var(--card); border:1px solid var(--line); border-radius:12px;
-    padding:7px 10px; margin:2px 0 4px;
-    max-height:0; opacity:0; visibility:hidden; overflow:hidden;
-    padding-top:0; padding-bottom:0; border-width:0;
-    transition:max-height .25s ease, opacity .25s ease, padding .25s ease;
+    position:fixed; z-index:45;
+    right:max(14px, calc(50% - 416px));
+    bottom:calc(var(--tabh) + 12px);
+    display:flex; align-items:center; gap:2px;
+    background:var(--card); border:1.5px solid var(--line2); border-radius:999px;
+    padding:3px;
+    box-shadow:0 10px 26px rgba(30,20,5,.18);
+    opacity:0; visibility:hidden; transform:translateY(8px); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease, visibility .25s;
   }
   .scrollstrip.open{
-    max-height:64px; opacity:1; visibility:visible;
-    padding-top:7px; padding-bottom:7px; border-width:1px;
+    opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto;
   }
-  .scrollstrip .ss-lbl{ font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; }
-  .scrollstrip .ss-stepper{ display:flex; align-items:center; gap:6px; margin-left:auto; }
-  .scrollstrip .ss-val{ font-size:15px; font-weight:700; min-width:44px; text-align:center; }
+  body.fs .scrollstrip{ bottom:calc(84px + var(--safe-b)); }
+  .scrollstrip .ss-val{ font-size:15px; font-weight:700; min-width:46px; text-align:center; }
   .scrollstrip .ss-btn{
-    width:38px; height:38px; min-height:38px; border-radius:10px; flex:none;
-    border:1.5px solid var(--line); background:var(--bg); color:var(--text);
-    font-size:19px; font-weight:700; line-height:1; padding:0;
+    width:40px; height:40px; min-height:40px; border-radius:50%; flex:none;
+    border:none; background:transparent; color:var(--gold);
+    font-size:22px; font-weight:700; line-height:1; padding:0;
     display:inline-flex; align-items:center; justify-content:center;
     -webkit-tap-highlight-color:transparent;
   }
-  .scrollstrip .ss-btn:active{ opacity:.55; }
-  .scrollstrip .ss-restart{ color:var(--gold); font-size:21px; }
-  body.legend .scrollstrip{ background:#221a10; border-color:#3d3420; color:#f6efdd; }
-  body.legend .scrollstrip .ss-btn{ background:#221a10; border-color:#3d3420; color:#f6efdd; }
-  body.legend .scrollstrip .ss-restart{ color:#eec96f; }
+  .scrollstrip .ss-btn:active{ background:var(--card2); }
+  body.legend .scrollstrip{ background:#221b10; border-color:#3d3420; color:#f6efdd; }
+  body.legend .scrollstrip .ss-btn{ color:#eec96f; }
+  body.legend .scrollstrip .ss-btn:active{ background:#2a2110; }
 
   /* ---------- dica da primeira vez (ícone de adicionar à playlist) ----------
      Balãozinho escuro AO LADO da caixinha da listinha, na mesma linha
@@ -583,12 +589,14 @@
   .songactions.mrow{ flex-wrap:nowrap; gap:6px; }
   .songactions.mrow .btn{ white-space:nowrap; }
   .songactions.mrow .plmenuwrap{ flex:none; }
-  /* pontinhos QUASE ENCOSTADOS na pílula da luazinha: o gap da fileira
-     é 6px (5px no celular); a margem negativa do envoltório do ⋮ deixa
-     só ~3px visuais entre a pílula e os pontinhos. As áreas de toque
-     NÃO se sobrepõem: a pílula termina onde termina e o botão do ⋮
-     mantém seus ~44px inteiros a partir daí */
-  .songactions.mrow .plmenuwrap.after-pill{ margin-left:-3px; }
+  /* pontinhos BEM COLADOS na pílula da luazinha (aproximados ainda
+     mais a pedido do Daniel, 24/12/2026): o gap da fileira é 6px (5px
+     no celular) e a margem negativa do envoltório do ⋮ cancela esse
+     respiro — a caixinha do ⋮ encosta na pílula e os pontinhos, que
+     moram no centro da área de toque de ~44px do botão, ficam a
+     poucos pixels da lua. A pílula termina onde termina: a faixa de
+     sobreposição é só o respiro vazio da borda do botão do ⋮ */
+  .songactions.mrow .plmenuwrap.after-pill{ margin-left:-6px; }
   /* página da playlist (sem luazinha): o ⋮ vai para a EXTREMIDADE
      DIREITA da fileira de ações, empurrado pela margem automática */
   .songactions .plmenuwrap.at-right{ margin-left:auto; }
@@ -603,7 +611,7 @@
     /* a pílulazinha Letra|Cifra encolhe um tiquinho no celular, para
        a fileira inteira caber numa linha só sem apertar ninguém */
     .songactions.mrow .songtab{ padding:6px 7px; font-size:13px; }
-    .songactions.mrow .plmenuwrap.after-pill{ margin-left:-2px; }
+    .songactions.mrow .plmenuwrap.after-pill{ margin-left:-5px; }
   }
   /* favorito: só o coração, em destaque — preenchido e laranja quando
      favoritada; em contorno quando não está */
@@ -3222,11 +3230,12 @@ function exitFS(){ document.body.classList.remove("fs"); if(typeof cfRefitCifra=
 document.getElementById("fsRestore").addEventListener("click", function(e){ e.stopPropagation(); exitFS(); });
 
 /* ---------- rolagem automática da página da música ----------
-   Desenho aprovado pelo Daniel na prévia (23/12/2026): o play é a
-   caixinha dourada colada na luazinha; tocar nele liga a rolagem E
-   abre a barrinha de velocidade (− / + de 0,5× a 3×, e o ↺ que volta
-   ao início e continua rolando). Pausar — no botão ou ARRASTANDO a
-   letra/cifra — recolhe a barrinha; chegar ao fim da música para
+   Desenho aprovado pelo Daniel na prévia (23/12/2026, ajustado em
+   24/12/2026): o play é a caixinha GÊMEA da do coração e da listinha
+   colada na luazinha; tocar nele liga a rolagem E faz aparecer a
+   pílula flutuante de velocidade no canto inferior direito da letra
+   (− / valor / +, de 0,5× a 3×). Pausar — no botão ou ARRASTANDO a
+   letra/cifra — recolhe a pílula; chegar ao fim da música para
    sozinho e também recolhe. O TOQUE CURTO na letra continua sendo
    SÓ da tela cheia (os cliques dos painéis não foram tocados): quem
    pausa por gesto é o arrastar, detectado pelo movimento do dedo/
@@ -3289,10 +3298,6 @@ function scrollStop(reason){
   if(was && reason==="end") toast("Fim da música — a rolagem parou");
 }
 function scrollToggle(){ if(scrollState.playing) scrollStop("btn"); else scrollStart(); }
-function scrollRestart(){
-  window.scrollTo(0,0);
-  if(!scrollState.playing) scrollStart(); else { scrollState.last=0; scrollSyncUI(); }
-}
 function scrollStep(dir){
   var k=(songTab==="cifra")?"idxCifra":"idxLetra";
   var n=scrollState[k]+dir;
@@ -7501,12 +7506,13 @@ function renderMusica(){
     +'</div>'
     /* visíveis: à ESQUERDA, o coração de favorito (como sempre) e a
        listinha de adicionar à playlist NA CAIXINHA gêmea da dele; no
-       MEIO, a pílulazinha Letra|Cifra; à DIREITA, a caixinha DOURADA
-       do play da rolagem automática COLADA na pílula da luazinha
-       (pedido do Daniel, 23/12/2026) e, coladinhos nela, os três
-       pontinhos em pé do menu "Mais" fechando a fileira no canto —
-       o menu abre alinhado à direita, sob os pontinhos, sempre
-       inteiro dentro da tela.
+       MEIO, a pílulazinha Letra|Cifra; à DIREITA, a caixinha do play
+       da rolagem automática — GÊMEA da do coração e da listinha
+       desde 24/12/2026 — COLADA na pílula da luazinha (pedido do
+       Daniel, 23/12/2026) e, bem coladinhos nela, os três pontinhos
+       em pé do menu "Mais" fechando a fileira no canto — o menu abre
+       alinhado à direita, sob os pontinhos, sempre inteiro dentro
+       da tela.
        O restante mora no menu, como na página da playlist */
     +'<div class="songactions mrow">'
     +'<button class="btn favbtn'+(fav?" on":"")+'" type="button" id="mFav" aria-label="Favoritar" aria-pressed="'+(fav?"true":"false")+'">'+(fav?"❤️":"♡")+'</button>'
@@ -7527,11 +7533,12 @@ function renderMusica(){
        esquerda para dar lugar aos pontinhos no canto: EXATAMENTE o
        mesmo componente da tela inicial (classe .legendpill, mesma lua
        e mesmo interruptor), ligada à MESMA preferência global */
-    /* o PLAY da rolagem automática: caixinha dourada colada na
-       luazinha (ela empurra a dupla para a direita com o
-       margin-left:auto que era só da pílula). Tocar nele liga a
-       rolagem e ABRE a barrinha de velocidade logo abaixo da
-       fileira; tocar de novo pausa e recolhe a barrinha */
+    /* o PLAY da rolagem automática: caixinha GÊMEA da do coração e
+       da listinha, colada na luazinha (ela empurra a dupla para a
+       direita com o margin-left:auto que era só da pílula). Tocar
+       nele liga a rolagem e faz APARECER a pílula flutuante de
+       velocidade no canto inferior direito da letra; tocar de novo
+       pausa e a pílula se recolhe */
     +'<button class="icobtn boxed scrollbtn" type="button" id="mScroll" aria-label="Tocar rolagem automática" aria-expanded="false" aria-controls="scrollStrip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>'
     +'<button class="legendpill'+(legendOn?" on":"")+'" id="mLegendPill" type="button" role="switch" aria-checked="'+(legendOn?"true":"false")+'" aria-label="Modo legenda — tema escuro em todo o app"><svg class="lp-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10 0-4.4 2.9-8.2 6.9-9.5.5-.2 1 .4.8.9-.4 1-.6 2.1-.6 3.1 0 5 4 9 9 9 1 0 2.1-.2 3.1-.6.5-.2 1.1.3.9.8C20.3 19.1 16.5 22 12.1 22z"/></svg><span class="lp-sw" aria-hidden="true"><span class="lp-knob"></span></span></button>'
     +'<div class="plmenuwrap after-pill"><button class="icobtn" type="button" id="mMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
@@ -7544,17 +7551,19 @@ function renderMusica(){
     +'<button type="button" id="mFs">Tela cheia</button>'
     +'</div></div>'
     +'</div>'
-    /* a barrinha de velocidade da rolagem automática: nasce
-       RECOLHIDA e só abre quando o play é tocado (regra do Daniel,
-       23/12/2026) — −, o valor da velocidade, + e o ↺ que volta ao
-       início e continua rolando. Pausar ou chegar ao fim da música
-       recolhe a barrinha de novo */
+    /* a pílula flutuante de velocidade da rolagem automática
+       (desenho do Daniel, 24/12/2026): nasce ESCONDIDA e só aparece
+       quando o play é tocado, FLUTUANDO no canto inferior direito
+       da letra — mesmo fundo, mesma bordinha e arredondamento da
+       pílula Letra|Cifra — só com −, o valor da velocidade e +,
+       sem empurrar o texto. Pausar ou chegar ao fim da música
+       recolhe a pílula de novo. Ela é position:fixed (ver
+       .scrollstrip no CSS), então mora aqui no HTML mas aparece
+       colada na parte de baixo da tela */
     +'<div class="scrollstrip" id="scrollStrip" aria-hidden="true">'
-    +'<span class="ss-lbl">Rolagem</span>'
-    +'<div class="ss-stepper"><button type="button" class="ss-btn" id="spDown" aria-label="Diminuir velocidade">−</button>'
+    +'<button type="button" class="ss-btn" id="spDown" aria-label="Diminuir velocidade">−</button>'
     +'<span class="ss-val" id="spVal">1×</span>'
-    +'<button type="button" class="ss-btn" id="spUp" aria-label="Aumentar velocidade">+</button></div>'
-    +'<button type="button" class="ss-btn ss-restart" id="spRestart" aria-label="Voltar ao início e continuar rolando">↺</button>'
+    +'<button type="button" class="ss-btn" id="spUp" aria-label="Aumentar velocidade">+</button>'
     +'</div>'
     /* sem botões de tamanho: a linha do rótulo fica limpa — o tamanho
        muda só pela pinça (ou pelo duplo clique no computador), no
@@ -7647,16 +7656,15 @@ function renderMusica(){
      pílula da tela inicial, sem precisar redesenhar a página */
   var elMPill=document.getElementById("mLegendPill");
   if(elMPill) elMPill.addEventListener("click", function(){ setLegend(!legendOn); });
-  /* rolagem automática: o play dourado é o ÚNICO dono do tocar/
-     pausar; −/+ ajustam a velocidade da visão atual; o ↺ volta ao
-     início e continua rolando. A barrinha abre/fecha pelo estado
-     (scrollSyncUI), nunca por redesenho desta página */
+  /* rolagem automática: o play é o ÚNICO dono do tocar/pausar;
+     o −/+ da pílula flutuante ajusta a velocidade da visão atual.
+     A pílula aparece/desaparece pelo estado (scrollSyncUI), nunca
+     por redesenho desta página */
   var elMScroll=document.getElementById("mScroll");
   if(elMScroll) elMScroll.addEventListener("click", function(){ scrollToggle(); });
-  var elSpDown=document.getElementById("spDown"), elSpUp=document.getElementById("spUp"), elSpRe=document.getElementById("spRestart");
+  var elSpDown=document.getElementById("spDown"), elSpUp=document.getElementById("spUp");
   if(elSpDown) elSpDown.addEventListener("click", function(){ scrollStep(-1); });
   if(elSpUp) elSpUp.addEventListener("click", function(){ scrollStep(1); });
-  if(elSpRe) elSpRe.addEventListener("click", function(){ scrollRestart(); });
   scrollSyncUI();
   var panel=document.getElementById("lyricPanel");
   if(panel){
