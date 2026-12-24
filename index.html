@@ -3285,7 +3285,7 @@ document.getElementById("fsRestore").addEventListener("click", function(e){ e.st
    (renderMusica) ou saída dela encerra a rolagem. */
 var SCROLL_SPEEDS=[0.5,0.75,1,1.25,1.5,2,2.5,3];
 var SCROLL_BASE=34; /* px por segundo na velocidade 1× */
-var scrollState={ playing:false, raf:0, last:0, idxLetra:2, idxCifra:2 };
+var scrollState={ playing:false, raf:0, last:0, idxLetra:0, idxCifra:0 };
 var SVG_SCROLL_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 var SVG_SCROLL_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 function scrollCurIdx(){ return songTab==="cifra" ? scrollState.idxCifra : scrollState.idxLetra; }
@@ -7602,7 +7602,7 @@ function renderMusica(){
        colada na parte de baixo da tela */
     +'<div class="scrollstrip" id="scrollStrip" aria-hidden="true">'
     +'<button type="button" class="ss-btn" id="spDown" aria-label="Diminuir velocidade">−</button>'
-    +'<span class="ss-val" id="spVal">1×</span>'
+    +'<span class="ss-val" id="spVal">0,5×</span>'
     +'<button type="button" class="ss-btn" id="spUp" aria-label="Aumentar velocidade">+</button>'
     +'</div>'
     /* sem botões de tamanho: a linha do rótulo fica limpa — o tamanho
