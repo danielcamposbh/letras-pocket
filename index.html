@@ -302,6 +302,58 @@
     padding:9px 18px; min-width:0;
   }
   .icobtn.boxed svg{ width:25px; height:25px; }
+  /* ---------- rolagem automática (23/12/2026, ideia do Daniel a
+     partir da referência Mais + Músicos; desenho aprovado por ele na
+     prévia): o PLAY é uma caixinha DOURADA (.icobtn.boxed com fundo
+     dourado) COLADA na pílula da luazinha, na fileira de ações da
+     música — ela herda o margin-left:auto que era da luazinha, e a
+     luazinha encosta nela (margin-left:0 quando vem logo depois).
+     Tocando no play, a letra/cifra desce sozinha e a BARRINHA DE
+     VELOCIDADE abre logo abaixo da fileira (−, valor, + e o ↺ de
+     voltar ao início rolando); pausando (no botão ou arrastando a
+     letra) ou chegando ao fim da música, a barrinha se recolhe.
+     O toque curto na letra NÃO pausa: continua sendo só da tela
+     cheia, como sempre foi. */
+  .songactions.mrow .scrollbtn{
+    margin-left:auto; background:var(--gold2); border-color:var(--gold2); color:#fff;
+    padding:9px 13px;
+  }
+  .songactions.mrow .scrollbtn + .legendpill{ margin-left:0; }
+  .songactions.mrow .scrollbtn svg{ width:22px; height:22px; }
+  .songactions.mrow .scrollbtn.playing{ animation:scrollPulse 1.6s ease-in-out infinite; }
+  @keyframes scrollPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.72; } }
+  @media (prefers-reduced-motion: reduce){
+    .songactions.mrow .scrollbtn.playing{ animation:none; }
+    .scrollstrip{ transition:none; }
+  }
+  body.legend .songactions.mrow .scrollbtn{ background:var(--gold2); border-color:var(--gold2); color:#fff; }
+  .scrollstrip{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:7px 10px; margin:2px 0 4px;
+    max-height:0; opacity:0; visibility:hidden; overflow:hidden;
+    padding-top:0; padding-bottom:0; border-width:0;
+    transition:max-height .25s ease, opacity .25s ease, padding .25s ease;
+  }
+  .scrollstrip.open{
+    max-height:64px; opacity:1; visibility:visible;
+    padding-top:7px; padding-bottom:7px; border-width:1px;
+  }
+  .scrollstrip .ss-lbl{ font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; }
+  .scrollstrip .ss-stepper{ display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .scrollstrip .ss-val{ font-size:15px; font-weight:700; min-width:44px; text-align:center; }
+  .scrollstrip .ss-btn{
+    width:38px; height:38px; min-height:38px; border-radius:10px; flex:none;
+    border:1.5px solid var(--line); background:var(--bg); color:var(--text);
+    font-size:19px; font-weight:700; line-height:1; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .scrollstrip .ss-btn:active{ opacity:.55; }
+  .scrollstrip .ss-restart{ color:var(--gold); font-size:21px; }
+  body.legend .scrollstrip{ background:#221a10; border-color:#3d3420; color:#f6efdd; }
+  body.legend .scrollstrip .ss-btn{ background:#221a10; border-color:#3d3420; color:#f6efdd; }
+  body.legend .scrollstrip .ss-restart{ color:#eec96f; }
 
   /* ---------- dica da primeira vez (ícone de adicionar à playlist) ----------
      Balãozinho escuro AO LADO da caixinha da listinha, na mesma linha
@@ -3168,6 +3220,103 @@ function enterFS(){
 }
 function exitFS(){ document.body.classList.remove("fs"); if(typeof cfRefitCifra==="function") setTimeout(function(){ cfRefitCifra(); },60); }
 document.getElementById("fsRestore").addEventListener("click", function(e){ e.stopPropagation(); exitFS(); });
+
+/* ---------- rolagem automática da página da música ----------
+   Desenho aprovado pelo Daniel na prévia (23/12/2026): o play é a
+   caixinha dourada colada na luazinha; tocar nele liga a rolagem E
+   abre a barrinha de velocidade (− / + de 0,5× a 3×, e o ↺ que volta
+   ao início e continua rolando). Pausar — no botão ou ARRASTANDO a
+   letra/cifra — recolhe a barrinha; chegar ao fim da música para
+   sozinho e também recolhe. O TOQUE CURTO na letra continua sendo
+   SÓ da tela cheia (os cliques dos painéis não foram tocados): quem
+   pausa por gesto é o arrastar, detectado pelo movimento do dedo/
+   mouse além de 10px, nunca pelo toque parado. A velocidade é
+   lembrada por visão (Letra e Cifra têm ritmos diferentes), só na
+   memória da sessão. Qualquer redesenho da página da música
+   (renderMusica) ou saída dela encerra a rolagem. */
+var SCROLL_SPEEDS=[0.5,0.75,1,1.25,1.5,2,2.5,3];
+var SCROLL_BASE=34; /* px por segundo na velocidade 1× */
+var scrollState={ playing:false, raf:0, last:0, idxLetra:2, idxCifra:2 };
+var SVG_SCROLL_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+var SVG_SCROLL_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+function scrollCurIdx(){ return songTab==="cifra" ? scrollState.idxCifra : scrollState.idxLetra; }
+function scrollFmt(v){ return (""+v).replace(".", ",")+"×"; }
+function scrollSyncUI(){
+  var btn=document.getElementById("mScroll"), strip=document.getElementById("scrollStrip"), val=document.getElementById("spVal");
+  if(btn){
+    btn.innerHTML=scrollState.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY;
+    btn.classList.toggle("playing", scrollState.playing);
+    btn.setAttribute("aria-label", scrollState.playing?"Pausar rolagem automática":"Tocar rolagem automática");
+    btn.setAttribute("aria-expanded", scrollState.playing?"true":"false");
+  }
+  if(strip){
+    strip.classList.toggle("open", scrollState.playing);
+    strip.setAttribute("aria-hidden", scrollState.playing?"false":"true");
+  }
+  if(val) val.textContent=scrollFmt(SCROLL_SPEEDS[scrollCurIdx()]);
+}
+function scrollTick(ts){
+  if(!scrollState.playing) return;
+  /* saiu da página da música (o botão sumiu do DOM): encerra em silêncio */
+  if(!document.getElementById("mScroll")){ scrollState.playing=false; scrollState.last=0; return; }
+  if(scrollState.last){
+    var dt=(ts-scrollState.last)/1000;
+    if(dt>0.1) dt=0.1;
+    if(dt>0) window.scrollBy(0, SCROLL_SPEEDS[scrollCurIdx()]*SCROLL_BASE*dt);
+  }
+  scrollState.last=ts;
+  var doc=document.documentElement;
+  if(window.innerHeight+window.scrollY>=doc.scrollHeight-2){ scrollStop("end"); return; }
+  scrollState.raf=requestAnimationFrame(scrollTick);
+}
+function scrollStart(){
+  var doc=document.documentElement;
+  if(doc.scrollHeight-window.innerHeight<40){
+    toast("Esta letra já cabe inteira na tela 🙂");
+    return;
+  }
+  if(scrollState.playing) return;
+  scrollState.playing=true; scrollState.last=0;
+  scrollSyncUI();
+  scrollState.raf=requestAnimationFrame(scrollTick);
+}
+function scrollStop(reason){
+  if(scrollState.raf) cancelAnimationFrame(scrollState.raf);
+  scrollState.raf=0; scrollState.last=0;
+  var was=scrollState.playing;
+  scrollState.playing=false;
+  scrollSyncUI();
+  if(was && reason==="end") toast("Fim da música — a rolagem parou");
+}
+function scrollToggle(){ if(scrollState.playing) scrollStop("btn"); else scrollStart(); }
+function scrollRestart(){
+  window.scrollTo(0,0);
+  if(!scrollState.playing) scrollStart(); else { scrollState.last=0; scrollSyncUI(); }
+}
+function scrollStep(dir){
+  var k=(songTab==="cifra")?"idxCifra":"idxLetra";
+  var n=scrollState[k]+dir;
+  if(n<0) n=0;
+  if(n>SCROLL_SPEEDS.length-1) n=SCROLL_SPEEDS.length-1;
+  scrollState[k]=n;
+  scrollSyncUI();
+}
+/* arrastar a letra/cifra com o dedo (ou o mouse) pausa a rolagem:
+   é o usuário assumindo o controle na mão. Toque parado (o da tela
+   cheia) NÃO passa por aqui — só movimento além de 10px conta. */
+function scrollWatchDrag(el){
+  if(!el) return;
+  var sx=0, sy=0, tracking=false;
+  el.addEventListener("pointerdown", function(e){ tracking=true; sx=e.clientX; sy=e.clientY; });
+  el.addEventListener("pointermove", function(e){
+    if(!tracking || !scrollState.playing) return;
+    if(Math.abs(e.clientY-sy)>10 || Math.abs(e.clientX-sx)>10){ tracking=false; scrollStop("drag"); }
+  });
+  el.addEventListener("pointerup", function(){ tracking=false; });
+  el.addEventListener("pointercancel", function(){ tracking=false; });
+}
+/* a rodinha do mouse também é o usuário assumindo o controle */
+window.addEventListener("wheel", function(){ if(scrollState.playing) scrollStop("drag"); }, { passive:true });
 /* ---------- wake lock GLOBAL: tela sempre ligada em TODO o app ----------
    Comportamento padrão, sem interruptor nem configuração: enquanto o
    Pocket Letras estiver aberto e em primeiro plano, a tela NÃO apaga —
@@ -7331,6 +7480,9 @@ function cifraRecvUse(){
 }
 
 function renderMusica(){
+  /* qualquer redesenho desta página (trocar de música, de visão
+     Letra|Cifra, de tom…) encerra a rolagem automática em curso */
+  scrollStop("nav");
   var s=currentSong; if(!s){ view={name:"buscar"}; render(); return; }
   /* o item "Compartilhar cifra" do menu ⋮ só existe quando a música
      tem uma cifra de verdade (base, versão do usuário ou importada) */
@@ -7349,10 +7501,12 @@ function renderMusica(){
     +'</div>'
     /* visíveis: à ESQUERDA, o coração de favorito (como sempre) e a
        listinha de adicionar à playlist NA CAIXINHA gêmea da dele; no
-       MEIO, a pílulazinha Letra|Cifra; à DIREITA, a pílula da
-       luazinha e, coladinhos nela, os três pontinhos em pé do menu
-       "Mais" fechando a fileira no canto — o menu abre alinhado à
-       direita, sob os pontinhos, sempre inteiro dentro da tela.
+       MEIO, a pílulazinha Letra|Cifra; à DIREITA, a caixinha DOURADA
+       do play da rolagem automática COLADA na pílula da luazinha
+       (pedido do Daniel, 23/12/2026) e, coladinhos nela, os três
+       pontinhos em pé do menu "Mais" fechando a fileira no canto —
+       o menu abre alinhado à direita, sob os pontinhos, sempre
+       inteiro dentro da tela.
        O restante mora no menu, como na página da playlist */
     +'<div class="songactions mrow">'
     +'<button class="btn favbtn'+(fav?" on":"")+'" type="button" id="mFav" aria-label="Favoritar" aria-pressed="'+(fav?"true":"false")+'">'+(fav?"❤️":"♡")+'</button>'
@@ -7373,6 +7527,12 @@ function renderMusica(){
        esquerda para dar lugar aos pontinhos no canto: EXATAMENTE o
        mesmo componente da tela inicial (classe .legendpill, mesma lua
        e mesmo interruptor), ligada à MESMA preferência global */
+    /* o PLAY da rolagem automática: caixinha dourada colada na
+       luazinha (ela empurra a dupla para a direita com o
+       margin-left:auto que era só da pílula). Tocar nele liga a
+       rolagem e ABRE a barrinha de velocidade logo abaixo da
+       fileira; tocar de novo pausa e recolhe a barrinha */
+    +'<button class="icobtn boxed scrollbtn" type="button" id="mScroll" aria-label="Tocar rolagem automática" aria-expanded="false" aria-controls="scrollStrip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>'
     +'<button class="legendpill'+(legendOn?" on":"")+'" id="mLegendPill" type="button" role="switch" aria-checked="'+(legendOn?"true":"false")+'" aria-label="Modo legenda — tema escuro em todo o app"><svg class="lp-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.1 22c-5.5 0-10-4.5-10-10 0-4.4 2.9-8.2 6.9-9.5.5-.2 1 .4.8.9-.4 1-.6 2.1-.6 3.1 0 5 4 9 9 9 1 0 2.1-.2 3.1-.6.5-.2 1.1.3.9.8C20.3 19.1 16.5 22 12.1 22z"/></svg><span class="lp-sw" aria-hidden="true"><span class="lp-knob"></span></span></button>'
     +'<div class="plmenuwrap after-pill"><button class="icobtn" type="button" id="mMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
     +'<div class="plmenu hidden" id="mMenu" role="menu">'
@@ -7383,6 +7543,18 @@ function renderMusica(){
     +'<button type="button" id="mPdf">Compartilhar em PDF</button>'
     +'<button type="button" id="mFs">Tela cheia</button>'
     +'</div></div>'
+    +'</div>'
+    /* a barrinha de velocidade da rolagem automática: nasce
+       RECOLHIDA e só abre quando o play é tocado (regra do Daniel,
+       23/12/2026) — −, o valor da velocidade, + e o ↺ que volta ao
+       início e continua rolando. Pausar ou chegar ao fim da música
+       recolhe a barrinha de novo */
+    +'<div class="scrollstrip" id="scrollStrip" aria-hidden="true">'
+    +'<span class="ss-lbl">Rolagem</span>'
+    +'<div class="ss-stepper"><button type="button" class="ss-btn" id="spDown" aria-label="Diminuir velocidade">−</button>'
+    +'<span class="ss-val" id="spVal">1×</span>'
+    +'<button type="button" class="ss-btn" id="spUp" aria-label="Aumentar velocidade">+</button></div>'
+    +'<button type="button" class="ss-btn ss-restart" id="spRestart" aria-label="Voltar ao início e continuar rolando">↺</button>'
     +'</div>'
     /* sem botões de tamanho: a linha do rótulo fica limpa — o tamanho
        muda só pela pinça (ou pelo duplo clique no computador), no
@@ -7475,8 +7647,22 @@ function renderMusica(){
      pílula da tela inicial, sem precisar redesenhar a página */
   var elMPill=document.getElementById("mLegendPill");
   if(elMPill) elMPill.addEventListener("click", function(){ setLegend(!legendOn); });
+  /* rolagem automática: o play dourado é o ÚNICO dono do tocar/
+     pausar; −/+ ajustam a velocidade da visão atual; o ↺ volta ao
+     início e continua rolando. A barrinha abre/fecha pelo estado
+     (scrollSyncUI), nunca por redesenho desta página */
+  var elMScroll=document.getElementById("mScroll");
+  if(elMScroll) elMScroll.addEventListener("click", function(){ scrollToggle(); });
+  var elSpDown=document.getElementById("spDown"), elSpUp=document.getElementById("spUp"), elSpRe=document.getElementById("spRestart");
+  if(elSpDown) elSpDown.addEventListener("click", function(){ scrollStep(-1); });
+  if(elSpUp) elSpUp.addEventListener("click", function(){ scrollStep(1); });
+  if(elSpRe) elSpRe.addEventListener("click", function(){ scrollRestart(); });
+  scrollSyncUI();
   var panel=document.getElementById("lyricPanel");
   if(panel){
+    /* arrastar a letra pausa a rolagem automática; o toque parado
+       logo abaixo segue sendo SÓ da tela cheia, sem conflito */
+    scrollWatchDrag(panel);
     /* um toque simples na letra ALTERNAR a tela cheia: fora dela, o toque
        entra; já em tela cheia, um NOVO toque na área da letra sai e traz
        os controles de volta. O botão flutuante "Mostrar controles" e o
@@ -7516,6 +7702,8 @@ function renderMusica(){
     if(elAdd) elAdd.addEventListener("click", function(){ cimpOpenFor(s); });
     var cpanel=document.getElementById("cifraPanel");
     if(cpanel){
+      /* arrastar a cifra pausa a rolagem automática, como na letra */
+      scrollWatchDrag(cpanel);
       /* com o painel já no DOM, recalcula a quebra com a largura
          real dele (e corrige se ainda sobrar largura) */
       cfRefitCifra();
