@@ -2056,13 +2056,15 @@
   body.legend .sheet{ background:var(--glass-strong); border-color:var(--glass-border); }
   body.legend .sheet .topfix{ background:var(--glass-strong); }
 
-  /* ---------- voltar visível no seletor "Momento nesta playlist" ----------
+  /* ---------- voltar visível nas folhas compridas ----------
      A lista de momentos é comprida e o "Cancelar" do oficial mora no
      fim dela — fora da tela ao abrir (reclamação do Daniel, 24/12/2026:
-     "aqui falta o voltar"). Esta fileira fica FIXA no topo da folha
-     enquanto a lista rola por baixo: o "← Voltar" está sempre à vista,
-     no vidro da roupa nova, e fecha a folha pelo mesmo closeSheet de
-     sempre — escolher um momento continua salvando na hora, igual. */
+     "aqui falta o voltar"). O mesmo vale para a folha de Compartilhar
+     (25/12/2026): longa, com o "Fechar" só no fim — quem abre e decide
+     não enviar agora precisa sair sem rolar até o fim. Esta fileira
+     fica FIXA no topo da folha enquanto o conteúdo rola por baixo:
+     o "← Voltar" está sempre à vista, no vidro da roupa nova, e fecha
+     a folha pelo mesmo closeSheet de sempre. */
   .sheetbackrow{
     position:sticky; top:-20px; z-index:5;
     display:flex; align-items:center;
@@ -9735,26 +9737,34 @@ function openShareSheet(pl){
     }).catch(function(){});
   }
   function draw(){
+    /* "← Voltar" FIXO no topo da folha (mesma .sheetbackrow do seletor
+       de momento): a folha de compartilhar é comprida e o "Fechar" mora
+       no fim dela, fora da tela ao abrir — quem decide não enviar a
+       lista agora volta por aqui, sem rolar até o fim e sem enviar
+       nada. Fecha pelo mesmo closeSheet do "Fechar". */
+    var shBackRow='<div class="sheetbackrow"><button class="sheetback" type="button" id="shBack" aria-label="Voltar">← Voltar</button></div>';
     if(!fbReady || !fbDb){
-      sheet.innerHTML='<h3>Compartilhar</h3>'
+      sheet.innerHTML=shBackRow+'<h3>Compartilhar</h3>'
         +'<p class="auh" style="margin-top:0;">O compartilhamento por link precisa da conexão com o banco de dados do app, que não respondeu neste endereço. Abra o Pocket Letras pelo endereço oficial e tente de novo.</p>'
         +'<div class="macts"><button class="btn" type="button" id="shClose" style="flex:1;">Fechar</button></div>';
       overlay.classList.add("show");
+      document.getElementById("shBack").addEventListener("click", closeSheet);
       document.getElementById("shClose").addEventListener("click", closeSheet);
       return;
     }
     if(!fbUser){
-      sheet.innerHTML='<h3>Compartilhar “'+esc(pl.name)+'”</h3>'
+      sheet.innerHTML=shBackRow+'<h3>Compartilhar “'+esc(pl.name)+'”</h3>'
         +'<p class="auh" style="margin-top:0;">Para gerar o link de compartilhamento, entre na sua conta — é ela que assina o link e recebe as atualizações. Sem conta, você ainda pode mandar esta playlist em PDF pelo menu da playlist.</p>'
         +'<div class="macts"><button class="btn" type="button" id="shClose">Cancelar</button>'
         +'<button class="btn gold" type="button" id="shLogin" style="font-weight:600;">Entrar</button></div>';
       overlay.classList.add("show");
+      document.getElementById("shBack").addEventListener("click", closeSheet);
       document.getElementById("shClose").addEventListener("click", closeSheet);
       document.getElementById("shLogin").addEventListener("click", function(){ closeSheet(); openAuthModal(); });
       return;
     }
     var m=myActiveShare(pl.id);
-    var h='<h3>Compartilhar “'+esc(pl.name)+'”</h3>';
+    var h=shBackRow+'<h3>Compartilhar “'+esc(pl.name)+'”</h3>';
     if(state.err) h+='<div class="autherr">'+esc(state.err)+'</div>';
     if(m){
       var link=shareLinkFor(m.token);
@@ -9795,6 +9805,7 @@ function openShareSheet(pl){
     h+='<div class="macts"><button class="btn" type="button" id="shClose" style="flex:1;">Fechar</button></div>';
     sheet.innerHTML=h;
     overlay.classList.add("show");
+    document.getElementById("shBack").addEventListener("click", closeSheet);
     document.getElementById("shClose").addEventListener("click", closeSheet);
     var elGen=document.getElementById("shGen");
     if(elGen) elGen.addEventListener("click", function(){
