@@ -819,13 +819,8 @@
      segurança para telas ainda mais estreitas) */
   #mMenu, #plMenu{ left:auto; right:0; }
   /* ---------- cores por momento: cabeçalho de grupo e chips ---------- */
-  /* faixa do momento DISCRETA — opção B escolhida pelo Daniel (24/12):
-     "pílula suave": some a barra lateral grossa e a faixa vira uma
-     pílula totalmente arredondada, com a cor do momento bem diluída
-     no fundo (o fundo continua vindo do momentBg inline) e o nome do
-     momento na cor dele; contagem e "+" ficam onde estavam */
   .momgroup{
-    border-left:none; border-radius:999px; padding:9px 16px;
+    border-left:5px solid #555555; border-radius:0 10px 10px 0; padding:8px 12px;
   }
   /* "+" discreto por momento — só nas playlists especiais e só no modo
      "Por momentos": apenas o sinal, fino (peso normal, ~22px) e clarinho
@@ -885,6 +880,12 @@
   }
   .plreorderbtn:active{ opacity:.6; }
   body.legend .plreorderbtn{ color:#eec96f; }
+  /* "⇅" de ordenar DENTRO da fileira de ações da playlist, colado
+     nos três pontinhos (pedido do Daniel, 24/12/2026): a margem
+     automática empurra o par (⇅ + ⋮) para a extremidade direita da
+     fileira; o glifo herda o dourado e o tamanho de toque do .icobtn */
+  .plreorder-inline{ margin-left:auto; font-size:21px; line-height:1; }
+  body.legend .plreorder-inline{ color:#eec96f; }
   /* faixa do modo de edição, no topo da página da playlist */
   .reorderbar{
     display:flex; align-items:center; gap:10px; margin:14px 0 6px;
@@ -1023,15 +1024,19 @@
 
   /* ---------- toast ---------- */
   #toast{
-    position:fixed; left:50%; transform:translateX(-50%) translateY(20px);
+    position:fixed; left:50%; transform:translateX(-50%) translateY(6px);
     bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    background:#2a2114; color:#fff; border:1px solid #2a2114;
-    border-radius:12px; padding:12px 18px; font-size:14.5px; font-weight:600;
-    z-index:200; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
-    max-width:min(92vw,520px); text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.28);
+    background:rgba(42,33,20,.96); color:#fff; border:1px solid rgba(42,33,20,.96);
+    border-radius:14px; padding:9px 14px; font-size:13.5px; font-weight:500; line-height:1.4;
+    z-index:200; opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+    max-width:min(88vw,420px); text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.22);
   }
-  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.show{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); transition:opacity .45s ease, transform .45s ease, visibility 0s; }
   #toast.red{ background:#b3261e; border-color:#b3261e; color:#fff; }
+  @media (prefers-reduced-motion: reduce){
+    #toast, #toast.show{ transition:none; }
+  }
 
   /* ---------- barrinha do Desfazer (exclusão pelo gesto do Mail) ----------
      Flutua logo ACIMA da barra de abas: a base fica a --tabh + 24px
@@ -1725,6 +1730,548 @@
   body.legend .cf-seal.imp{ color:#f5c86e; background:#3a2c10; }
 
   .hidden{ display:none !important; }
+</style>
+
+<style id="roupa-nova">
+  /* ================================================================
+     ROUPA NOVA — camada visual MIGRADA do teste para o oficial
+     (25/12/2026, com backup datado do oficial anterior). Este arquivo
+     é o app oficial Pocket Letras, inteiro e sem cortes: mesmas
+     telas, mesmas funções, mesma lógica, mesmas fontes e cores de
+     texto. O que muda é SÓ o tecido, neste bloco: barras flutuantes
+     de vidro fosco, cantos bem arredondados, sombras suaves, o
+     Cartão de Grupo nas listas e o selo BETA ao lado da marca.
+     ================================================================ */
+  :root{
+    /* a barra inferior agora FLUTUA (10px acima do rodapé): a altura
+       reservada --tabh cresce para acompanhar — barra de seleção,
+       afinador, painel de fonte e pílula de rolagem do oficial leem
+       esta mesma variável e sobem junto, sem encostar na barra nova */
+    --tabh: calc(98px + var(--safe-b));
+    --glass: rgba(255,252,244,.68);
+    --glass-strong: rgba(255,252,244,.88);
+    --glass-border: rgba(146,110,32,.20);
+    --shadow-novo: 0 10px 30px rgba(94,66,10,.16), 0 2px 6px rgba(94,66,10,.08);
+    --shadow-novo-sm: 0 4px 14px rgba(94,66,10,.13);
+  }
+  body.legend{
+    --glass: rgba(24,24,32,.62);
+    --glass-strong: rgba(24,24,32,.88);
+    --glass-border: rgba(227,179,65,.28);
+    --shadow-novo: 0 10px 30px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4);
+    --shadow-novo-sm: 0 4px 14px rgba(0,0,0,.45);
+  }
+
+  /* brilho suave no alto da página, sobre o creme do oficial */
+  body{ background-image: radial-gradient(120% 60% at 50% -10%, #FFF6DC 0%, rgba(255,246,220,0) 60%); }
+  body.legend{ background-image: radial-gradient(120% 60% at 50% -10%, #23202E 0%, rgba(35,32,46,0) 60%); }
+
+  /* ---------- selo BETA ao lado da marca (migração, 25/12/2026):
+     a mesma pílula dourada que o teste usava com "TESTE" — variante A
+     da prévia do selo —, agora com a palavra BETA, avisando que o
+     visual novo está em fase de experiência no app oficial ---------- */
+  .topbar .brand::after, .tn-brand::after{
+    content:"BETA";
+    display:inline-block; vertical-align:middle;
+    font-size:10px; font-weight:900; letter-spacing:.08em;
+    background:var(--gold); color:#FFF8E6;
+    border-radius:999px; padding:3px 8px; margin-left:9px;
+  }
+
+  /* ---------- barra superior flutuante de vidro ---------- */
+  .topbar{
+    top:10px; margin:10px 10px 0;
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    backdrop-filter:blur(16px) saturate(1.5);
+    border:1px solid var(--glass-border);
+    border-radius:28px;
+    box-shadow:var(--shadow-novo-sm);
+  }
+  body.legend .topbar{ background:var(--glass); border-color:var(--glass-border); }
+  .topbar .backbtn{ border-radius:999px; }
+  .acctbtn{ box-shadow:var(--shadow-novo-sm); }
+
+  /* ---------- barra inferior flutuante de vidro ---------- */
+  .tabbar{
+    left:50%; right:auto; transform:translateX(-50%);
+    width:min(860px, calc(100% - 20px));
+    bottom:calc(var(--safe-b) + 10px);
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border:1px solid var(--glass-border);
+    border-radius:30px;
+    box-shadow:var(--shadow-novo);
+    padding:6px;
+  }
+  body.legend .tabbar{ background:var(--glass-strong); border-color:var(--glass-border); box-shadow:var(--shadow-novo); }
+  .tabbar button{ border-radius:22px; }
+  .tabbar button.on{ background:rgba(201,146,14,.13); }
+  body.legend .tabbar button.on{ background:rgba(238,201,111,.13); }
+
+  /* respiro do conteúdo acima da barra flutuante */
+  main{ padding-bottom:calc(var(--tabh) + 30px); }
+
+  /* ---------- afinador cobre a tela inteira até o rodapé ----------
+     No oficial, a camada do afinador termina em bottom:var(--tabh) e
+     a faixa abaixo dela some atrás da barra de abas, que lá é opaca,
+     de largura total e colada no rodapé. Na roupa nova a barra
+     FLUTUA (10px acima do rodapé, 10px de respiro de cada lado e o
+     topo ~20px abaixo do --tabh): a página que estava aberta por
+     baixo — a lista de Playlists — aparecia na faixa entre o fim do
+     afinador e a barra, nas laterais e embaixo dela, com o nome das
+     playlists vazando (reclamação do Daniel, 24/12/2026). Agora a
+     camada vai até o rodapé (bottom:0) e cobre tudo atrás da barra
+     flutuante; a barra (z-index 50) segue por cima da camada
+     (z-index 45), visível e tocável como sempre. O respiro inferior
+     do conteúdo cresce do mesmo tanto (--tabh a mais), então o
+     último bloco do afinador termina exatamente onde terminava —
+     nada muda de lugar nem fica atrás da barra. */
+  .tuner{ bottom:0; }
+  .tn-wrap{ padding-bottom:calc(var(--tabh) + 48px); }
+
+  /* ---------- afinador aberto: a tela de baixo NÃO pinta ----------
+     Reclamação do Daniel (24/12/2026): vindo da tela INICIAL para o
+     afinador, a assinatura "@ 2026 DMCampos" aparecia misturada ao
+     ajuste do Lá central. A assinatura é o último elemento da home e
+     mora na mesma faixa do rodapé onde pousa o Lá central; a home
+     continuava renderizada atrás da camada do afinador, então
+     qualquer faixa que a camada não pintasse no aparelho dele
+     (cópia antiga em cache, altura de viewport diferente) deixava
+     justamente a assinatura vazar, bem no meio do Lá central.
+     Correção pela raiz: com o afinador aberto, a tela de baixo
+     (main + barra superior) simplesmente não é pintada — não sobra
+     nada para vazar, qualquer que seja a cobertura da camada. A
+     barrinha de abas NÃO entra na regra: ela é a navegação, segue
+     visível e tocável sobre o afinador, como sempre. Ao fechar o
+     afinador, a regra deixa de casar e a tela de baixo volta igual. */
+  body:has(#tunerOverlay.open) main,
+  body:has(#tunerOverlay.open) .topbar{ visibility:hidden; }
+
+  /* ---------- afinador pelo atalho: a coluna volta a caber ----------
+     Sem a classe compacta (aberto pelo atalho da tela inicial), a
+     coluna do afinador soma mais que a caixa na roupa nova: a
+     reserva do rodapé cresceu (--tabh maior, respiro maior) e o
+     selo BETA ocupa uma linha a mais na marca. A coluna estourava
+     um pouco, o space-between desarmava e os blocos do fim — o Lá
+     central e as Instruções — desciam para a faixa da barrinha: o
+     Lá central encostado na barra e as Instruções atrás dela, como
+     na foto do Daniel. O aperto abaixo usa os MESMOS tamanhos que
+     o afinador já usa em telas baixas (medidor a 31svh, igrejinha
+     a 52px) e devolve a folga: a coluna cabe, o space-between
+     volta a trabalhar e os blocos do fim pousam onde a reserva do
+     rodapé manda, longe da barrinha. No modo navegador (tn-compact)
+     nada muda — lá os tamanhos já são os compactos. A guarda de
+     altura mínima deixa as regras de tela baixa do oficial (720px
+     e 620px) mandarem sozinhas onde elas já mandavam. */
+  @media (min-height: 721px){
+    .tuner:not(.tn-compact) .tn-gauge{ width:min(100%, 31svh); }
+    .tuner:not(.tn-compact) .tn-church img{ height:52px; }
+  }
+
+  /* ---------- barra de seleção flutuante (montar playlist) ---------- */
+  .selbar{
+    left:50%; right:auto; transform:translateX(-50%);
+    width:min(860px, calc(100% - 20px));
+    /* o oficial encaixa esta barra por JS (dockSelbar, estilo inline);
+       o !important garante o encaixe acima da barra flutuante nova */
+    bottom:calc(var(--tabh) + 2px) !important;
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border:1px solid var(--glass-border);
+    border-top:2px solid var(--gold);
+    border-radius:26px;
+    box-shadow:var(--shadow-novo);
+    padding:12px 14px;
+  }
+
+  /* ---------- avisos e painéis flutuantes ---------- */
+  /* tarja de aviso discreta (pedido do Daniel, 24/12/2026): bem menor
+     que a antiga — nada de pílula gigante de 999px, que numa mensagem
+     longa (a de entrada, com o e-mail) virava um oval enorme cobrindo
+     a tela. Agora é um cartãozinho compacto: cantos de 16px, letra
+     menor e leve, largura contida, fundo escuro levemente translúcido
+     e sombra suave. Entrar e sair é só esmaecer: ela surge e some em
+     fade lento (opacidade, com um deslize mínimo de 6px), sem pulo. */
+  #toast{
+    bottom:calc(var(--tabh) + 10px);
+    border-radius:16px;
+    max-width:min(84vw, 348px);
+    padding:8px 13px;
+    font-size:13px; font-weight:500; line-height:1.35; letter-spacing:.01em;
+    background:rgba(36,29,16,.92); border-color:rgba(36,29,16,.92);
+    -webkit-backdrop-filter:blur(10px) saturate(1.3);
+    backdrop-filter:blur(10px) saturate(1.3);
+    box-shadow:0 6px 18px rgba(30,20,5,.20);
+    transition:opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+  }
+  #toast.show{
+    transition:opacity .5s ease, transform .5s ease, visibility 0s;
+  }
+  body.legend #toast{
+    background:rgba(18,14,8,.92); border-color:rgba(238,201,111,.18);
+  }
+  @media (prefers-reduced-motion: reduce){
+    #toast, #toast.show{ transition:none; }
+  }
+  .scrollstrip{
+    /* quase colada na barra: a pedido do Daniel (24/12/2026), a
+       barrinha do +/− desce e fica bem pertinho do topo da barrinha
+       flutuante de vidro — só um fio de respiro entre as duas
+       (o --tabh já embute uma folga sobre a barra, por isso o
+       desconto: no fim ela para a poucos pixels acima dela) */
+    bottom:calc(var(--tabh) - 10px);
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    backdrop-filter:blur(16px) saturate(1.5);
+    border-color:var(--glass-border);
+    box-shadow:var(--shadow-novo-sm);
+  }
+  #fontPanel{
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border-color:var(--glass-border);
+    border-radius:26px;
+    box-shadow:var(--shadow-novo);
+  }
+  .suggest{
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border-color:var(--glass-border);
+    border-radius:20px;
+  }
+
+  /* ---------- listas viram cartões de vidro ---------- */
+  .row, .plcard{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(10px) saturate(1.4);
+    backdrop-filter:blur(10px) saturate(1.4);
+    border:1px solid var(--glass-border);
+    border-radius:20px;
+    padding:13px 14px;
+    margin:0 0 8px;
+    box-shadow:var(--shadow-novo-sm);
+  }
+  /* dentro de sugestões e folhas, a linha segue rente como no
+     oficial — o cartão é só nas listas principais */
+  .suggest .row, .sheet .row, .sheet .plcard{
+    background:transparent; border:none; border-bottom:1px solid var(--line);
+    border-radius:0; margin:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    padding:13px 2px;
+  }
+  /* linhas com deslizar-para-apagar: o invólucro vira a moldura do
+     cartão (cantos arredondados, respiro entre uma linha e outra e a
+     sombra do cartão) e o primeiro plano volta a ser OPACO — a tinta
+     de vidro sobre a cor sólida do cartão, porque o vidro sozinho é
+     translúcido e deixava o fundo vermelho do invólucro e a lixeira
+     vazarem em repouso. Com o cartão opaco por cima, o vermelho só
+     aparece durante o arrasto, exatamente como no oficial, e a linha
+     repousa como os demais cartões arredondados da lista. */
+  .swipe-wrap{
+    background:var(--bg);
+    border-bottom:none; border-radius:20px;
+    margin:0 0 8px; box-shadow:var(--shadow-novo-sm);
+  }
+  /* o vermelho sai do fundo do invólucro (que ganha a cor da página,
+     a mesma do primeiro plano no oficial) e fica só na faixa da
+     lixeira (.swipe-action, já vermelha no oficial): ela cresce
+     junto com o arrasto cobrindo exatamente a faixa revelada. Sem
+     vermelho atrás do cartão, some também a franja colorida que o
+     antialias dos cantos arredondados misturava em repouso */
+  /* a faixa fica 2px afastada das bordas da moldura (topo, direita
+     e fundo), com os cantos acompanhando o arredondamento: sem esse
+     filete da cor da página entre a faixa e a borda do cartão, o
+     antialias da borda arredondada misturava o vermelho colado
+     atrás e deixava uma franja colorida nos cantos em repouso.
+     No arrasto, a faixa revelada aparece como uma pílula vermelha
+     levemente interna à moldura */
+  .swipe-action{ top:2px; bottom:2px; right:2px; border-radius:0 18px 18px 0; }
+  .swipe-wrap .row, .swipe-wrap .plcard{
+    background:linear-gradient(var(--glass), var(--glass)), var(--card);
+    border:1px solid var(--glass-border);
+    border-radius:20px; margin:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    padding:13px 14px;
+  }
+
+  /* ---------- fileira de ações da música: pílula de vidro ---------- */
+  /* CORREÇÃO (25/12/2026, foto do Daniel): as caixinhas do coração e
+     da listinha — e a pílula Letra|Cifra — apareciam com um CONTORNO
+     DUPLO/deslocado, uma moldura fantasma maior atrás delas. A causa
+     é o backdrop-filter NESTA pílula: ela é conteúdo comum da página
+     (não flutua sobre nada — atrás dela só existe o fundo liso da
+     página), e no iPhone, ao dar zoom de pinça na letra, o Safari
+     pinta a camada do desfoque numa geometria errada e deixa a
+     moldura fantasma da pílula ao redor dos botões. Sem o desfoque,
+     a pílula usa o vidro FORTE (quase sólido) e fica visualmente
+     igual — o desfoque sobre um fundo liso não mudava nada — mas
+     cada botão volta a ter UM contorno só, limpo, em qualquer zoom.
+     As barras flutuantes de cima e de baixo MANTÊM o desfoque: lá
+     ele é o efeito de vidro de verdade, sobre o conteúdo que rola
+     por baixo delas. */
+  .mrow{
+    background:var(--glass-strong);
+    border:1px solid var(--glass-border);
+    border-radius:999px;
+    padding:6px 2px;
+    gap:4px;
+    margin:0 0 12px;
+    box-shadow:var(--shadow-novo-sm);
+  }
+  .mrow .icobtn.boxed{ border-radius:50%; }
+
+  /* ---------- botões e campos em pílula ---------- */
+  .btn{ border-radius:999px; }
+  .searchrow input{ border-radius:999px; }
+  .sheet input[type="text"], .sheet input[type="password"], .sheet textarea{ border-radius:16px; }
+
+  /* ---------- cartões maiores bem arredondados ---------- */
+  .home-about-card{
+    border-radius:28px; background:var(--glass);
+    -webkit-backdrop-filter:blur(10px) saturate(1.4);
+    backdrop-filter:blur(10px) saturate(1.4);
+    border-color:var(--glass-border);
+    box-shadow:var(--shadow-novo-sm);
+  }
+  .ld-card, .ld-saint-card{ border-radius:24px; box-shadow:var(--shadow-novo-sm); }
+  .cf-panel{ border-radius:24px; box-shadow:var(--shadow-novo-sm); }
+  .tn-card{ border-radius:32px; }
+
+  /* ---------- folhas (menus e formulários) flutuantes de vidro ---------- */
+  .overlay{ padding:10px 10px calc(10px + var(--safe-b)); }
+  .sheet{
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border:1px solid var(--glass-border);
+    border-radius:30px;
+    box-shadow:var(--shadow-novo);
+  }
+  .sheet .topfix{ background:var(--glass-strong); }
+  body.legend .sheet{ background:var(--glass-strong); border-color:var(--glass-border); }
+  body.legend .sheet .topfix{ background:var(--glass-strong); }
+
+  /* ---------- voltar visível no seletor "Momento nesta playlist" ----------
+     A lista de momentos é comprida e o "Cancelar" do oficial mora no
+     fim dela — fora da tela ao abrir (reclamação do Daniel, 24/12/2026:
+     "aqui falta o voltar"). Esta fileira fica FIXA no topo da folha
+     enquanto a lista rola por baixo: o "← Voltar" está sempre à vista,
+     no vidro da roupa nova, e fecha a folha pelo mesmo closeSheet de
+     sempre — escolher um momento continua salvando na hora, igual. */
+  .sheetbackrow{
+    position:sticky; top:-20px; z-index:5;
+    display:flex; align-items:center;
+    margin:-20px -18px 12px; padding:14px 18px 10px;
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+    border-radius:30px 30px 0 0;
+  }
+  .sheetback{
+    display:inline-flex; align-items:center; gap:7px; flex:none;
+    min-height:2.75rem; padding:8px 16px 8px 13px;
+    background:var(--card); color:var(--orange-d);
+    border:1.5px solid var(--gold2); border-radius:999px;
+    font-size:15px; font-weight:700; box-shadow:var(--shadow-novo-sm);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sheetback:active{ background:#f7ead0; }
+  body.legend .sheetback{ background:#2a2110; color:#eec96f; border-color:var(--gold2); }
+  body.legend .sheetback:active{ background:#3a2c12; }
+
+  /* ---------- faixa de momento: pílula suave (opção B, escolhida
+     pelo Daniel em 24/12/2026) ----------
+     O cabeçalho de grupo (.momgroup) perde a barra lateral grossa de
+     5px e o canto reto: vira uma pílula totalmente arredondada com o
+     fundo tingido que o oficial já calcula (momentBg — a cor do
+     momento bem diluída). O nome segue na cor do momento, a contagem
+     em cinza e o "+" no mesmo lugar — só aparece menos. A cor de
+     fundo e a cor do texto vêm de estilos inline do oficial, que
+     seguem valendo; aqui muda só a FORMA da faixa. */
+  .momgroup{
+    border-left:none;
+    border-radius:999px;
+    padding:9px 18px;
+  }
+
+  /* ---------- home travada (estado inicial, uma tela só) ----------
+     No oficial, o cartão Sobre abraça o conteúdo e a home inteira
+     cabe na tela sem rolagem. A roupa nova engorda as barras
+     (margem da barra de cima + reserva da barra flutuante), então
+     neste estado — e só nele — o conjunto aperta um pouco para o
+     cartão continuar cabendo inteiro, sem o link "Ler a descrição
+     completa" ficar atrás do círculo elevado da Missa. */
+  body.home-lock .topbar{ margin-top:6px; gap:7px; }
+  body.home-lock main{ padding-bottom:calc(var(--safe-b) + 118px); }
+  @media (max-height: 860px){
+    body.home-lock .hero img{ width:72px; height:72px; }
+    body.home-lock .hero h1{ font-size:23px; }
+    body.home-lock .home-about-card{ margin-top:4px; padding:12px 16px 8px; }
+    body.home-lock .home-about-card p{ line-height:1.45; margin-bottom:8px; }
+  }
+
+  /* ---------- tela cheia: as barrinhas RECOLHEM SUAVE ----------
+     Pedido do Daniel (24/12/2026): ao tocar na letra para ver em tela
+     cheia, em vez de as barras sumirem de uma vez (o display:none
+     seco do oficial), elas deslizam para fora desvanecendo — a de
+     cima sobe, a de baixo desce (e a de seleção, quando aberta,
+     desce junto) — e o texto desliza ao mesmo tempo, ocupando o
+     lugar da barra de cima sem pulo.
+     Segunda versão (24/12/2026, depois do vídeo do Daniel: "a letra
+     sobe e desce"): na primeira versão a classe .fs entrava no fim
+     do deslize e o display:none dela tirava a barra de cima do fluxo
+     de uma vez, enquanto a margem negativa do texto VOLTAVA
+     deslizando — o texto pulava pra cima e descia de novo, e na
+     saída as barras voltavam secas com o título atrás da barra.
+     Agora as barras NUNCA saem do fluxo nesta cópia: a .fs, em vez
+     de display:none, mantém as barras renderizadas e recolhidas
+     (deslocadas, transparentes, sem toque e sem foco), e .fs-away
+     (caminho) e .fs (estado final) têm EXATAMENTE os mesmos alvos —
+     a troca de classe no fim do deslize não move nada, e a saída é
+     uma fase só: tirar as classes e tudo desliza de volta junto. */
+  .topbar, .tabbar, .selbar{
+    transition:transform .38s cubic-bezier(.32,.72,.22,1), opacity .3s ease, visibility 0s linear 0s;
+  }
+  main{ transition:margin-top .38s cubic-bezier(.32,.72,.22,1); }
+  /* a pílula de rolagem troca de altura entre normal e tela cheia:
+     com o bottom na transição, ela também desliza em vez de pular */
+  .scrollstrip{ transition:opacity .25s ease, transform .25s ease, visibility .25s, bottom .38s cubic-bezier(.32,.72,.22,1); }
+  /* estado "barras recolhidas": o MESMO para o caminho (.fs-away) e
+     para o estado final (.fs) — inclusive a transição, com o
+     visibility virando só no fim do deslize, para a barra recolhida
+     sair do caminho do toque e do foco sem piscar durante o movimento */
+  body.fs-away .topbar, body.fs-away .tabbar, body.fs-away .selbar,
+  body.fs .topbar, body.fs .tabbar, body.fs .selbar{
+    pointer-events:none;
+    transition:transform .38s cubic-bezier(.32,.72,.22,1), opacity .3s ease, visibility 0s linear .38s;
+  }
+  body.fs-away .topbar, body.fs .topbar{ transform:translateY(calc(-100% - 30px)); opacity:0; visibility:hidden; }
+  body.fs-away .tabbar, body.fs .tabbar{ transform:translate(-50%, calc(100% + var(--safe-b) + 30px)); opacity:0; visibility:hidden; }
+  body.fs-away .selbar, body.fs .selbar{ transform:translate(-50%, calc(100% + var(--tabh) + 16px)); opacity:0; visibility:hidden; }
+  /* sem display:none em tela cheia nesta cópia: as barras continuam
+     no fluxo, recolhidas — é isso que elimina a troca de layout no
+     meio do movimento (o pula-sobe-desce da primeira versão) */
+  body.fs .topbar, body.fs .tabbar{ display:flex !important; }
+  body.fs .selbar.show{ display:block !important; }
+  /* o texto acompanha a barra de cima: --fs-topshift é a altura dela
+     (medida pelo enterFS no momento do toque), então o fim do
+     deslize coincide com o lugar que o conteúdo ocupa sem a barra;
+     o alvo é o mesmo em .fs-away e em .fs, sem salto na troca */
+  body.fs-away main, body.fs main{ margin-top:calc(-1 * var(--fs-topshift, 0px)); }
+  /* o botão "Mostrar controles" entra desvanecendo, sem pipocar */
+  body.fs #fsRestore{ animation:fsRestoreIn .35s ease .18s both; }
+  @keyframes fsRestoreIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce){
+    .topbar, .tabbar, .selbar, main, .scrollstrip{ transition:none !important; }
+    body.fs #fsRestore{ animation:none; }
+  }
+
+  /* ---------- listas padronizadas: CARTÃO DE GRUPO ----------
+     Aprovado pelo Daniel em 25/12/2026 ("pode fazer assim"), valendo
+     para TODAS as listas de músicas: playlist agrupada ("Por
+     momentos" e a MISSA COMPLETA), playlist corrida ("Na minha
+     ordem"), aba Missa, Cifras, Favoritos, busca e a playlist
+     compartilhada. A regra é uma só:
+     - cada momento vira UM cartão: no topo, a faixa do momento com o
+       fundo diluído e o nome na cor dele (as cores continuam vindo
+       dos estilos inline do oficial — aqui muda só a FORMA);
+     - dentro do cartão, as músicas são LINHAS LIMPAS: sem caixinha
+       própria, sem sombra, separadas por um fiozinho bem claro;
+     - lista sem momento mora num cartão neutro igual, com as
+       mesmas linhas;
+     - a lixeirinha da linha perde a caixinha: fica só o ícone.
+     Nas playlists o invólucro é o .grpcard que os renders ganharam;
+     na aba Missa e nas Cifras, o invólucro .moment que essas telas
+     já tinham vira o cartão. O fundo é o mesmo vidro composto dos
+     cartões atuais, então claro e Modo legenda acompanham sozinhos. */
+  .grpcard{
+    background:linear-gradient(var(--glass), var(--glass)), var(--card);
+    border:1px solid var(--glass-border);
+    border-radius:20px;
+    box-shadow:var(--shadow-novo-sm);
+    margin:0 0 14px;
+    overflow:hidden;
+  }
+  /* a faixa do momento é o TOPO do cartão: perde a pílula solta e o
+     respiro em volta (a regra .momgroup acima segue valendo para
+     qualquer faixa que apareça fora de um cartão) */
+  .grpcard .momgroup{
+    margin:0; border-left:none; border-radius:0;
+    padding:12px 16px;
+  }
+  /* linhas limpas dentro do cartão */
+  .grpcard > .row, .grpcard .swipe-wrap .row{
+    border:none; border-radius:0; margin:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    padding:12px 16px;
+  }
+  .grpcard > .row{
+    background:transparent;
+    border-bottom:1px solid var(--line);
+  }
+  .grpcard > .row:last-child{ border-bottom:none; }
+  /* o invólucro do deslizar fica rente dentro do cartão: sem moldura
+     própria — quem separa uma música da outra é o fiozinho dele */
+  .grpcard .swipe-wrap{
+    background:transparent; border-bottom:1px solid var(--line);
+    border-radius:0; margin:0; box-shadow:none;
+  }
+  .grpcard .swipe-wrap:last-child{ border-bottom:none; }
+  /* o primeiro plano do deslizar segue OPACO, no mesmo vidro
+     composto do cartão: é ele que esconde a faixa vermelha em
+     repouso, como nos cartões soltos de hoje */
+  .grpcard .swipe-wrap .row{
+    background:linear-gradient(var(--glass), var(--glass)), var(--card);
+  }
+  /* a faixa vermelha do deslizar encosta nas bordas da linha dentro
+     do cartão (sem o filete interno que ela usa no cartão solto) */
+  .grpcard .swipe-action{ top:0; bottom:0; right:0; border-radius:0; }
+  /* lixeirinha sem caixinha dentro do cartão: só o ícone vermelho,
+     com a área de toque preservada */
+  .grpcard .btn.iconbtn{
+    background:transparent; border:none; box-shadow:none;
+    padding:6px; min-width:2.5rem;
+  }
+
+  /* aba Missa e Cifras: o .moment vira o cartão de grupo e a
+     .momenthead, a faixa do topo — a barrinha lateral e os cantos
+     próprios da faixa saem (são estilos inline do oficial, vencidos
+     aqui com !important) e ficam o fundo diluído e o nome colorido */
+  .moment{
+    background:linear-gradient(var(--glass), var(--glass)), var(--card);
+    border:1px solid var(--glass-border);
+    border-radius:20px;
+    box-shadow:var(--shadow-novo-sm);
+    margin:0 0 14px;
+    overflow:hidden;
+  }
+  .momenthead{
+    margin:0;
+    border-left:none !important;
+    border-radius:0 !important;
+    padding:12px 16px !important;
+  }
+  /* linhas limpas na Missa (.mrow) e nas Cifras (.row): a regra da
+     pílula .mrow acima NÃO vale aqui dentro — ela é só da fileira
+     de ações da página da música */
+  .moment .row, .moment .mrow{
+    background:transparent; border:none; border-bottom:1px solid var(--line);
+    border-radius:0; margin:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .moment .row{ padding:12px 16px; }
+  .moment .mrow{ padding:9px 12px 9px 14px; }
+  .moment .row:last-child, .moment .mrow:last-child{ border-bottom:none; }
+  /* o fiozinho na cor que o Modo legenda já usa nas linhas */
+  body.legend .grpcard > .row, body.legend .grpcard .swipe-wrap,
+  body.legend .moment .row, body.legend .moment .mrow{
+    border-bottom-color:#3a2f1d;
+  }
 </style>
 </head>
 <body>
@@ -3075,8 +3622,19 @@ function dockSelbar(){
 
 function toast(msg, red){
   var t=document.getElementById("toast");
-  t.textContent=msg; t.className=red?"show red":"show";
-  clearTimeout(t._h); t._h=setTimeout(function(){ t.className=""; },2600);
+  clearTimeout(t._h); clearTimeout(t._in);
+  /* esmaecer para entrar e para sair: se já havia um aviso visível,
+     apaga a classe por um instante para a entrada recomeçar sempre
+     em fade, nunca num corte seco */
+  var wasShowing=t.className.indexOf("show")!==-1;
+  t.className=red?"red":"";
+  t.textContent=msg;
+  var showIt=function(){ t.className=red?"show red":"show"; };
+  if(wasShowing){ t._in=setTimeout(showIt, 60); } else { showIt(); }
+  /* mensagens longas (como a de entrada, com o e-mail) ficam um pouco
+     mais; o fade de saída (.5s no CSS) acontece ao remover a classe */
+  var dur=(msg && msg.length>70)? 3600 : 2600;
+  t._h=setTimeout(function(){ t.className=""; }, dur);
 }
 
 /* ---------- navegação ---------- */
@@ -3267,11 +3825,51 @@ function setTabs(){
 }
 
 /* ---------- tela ativa / fullscreen / wake lock ---------- */
-function enterFS(){
-  document.body.classList.add("fs");
-  setTimeout(function(){ window.scrollTo(0,0); if(typeof cfRefitCifra==="function") cfRefitCifra(); },60);
+/* Recolhimento SUAVE das barrinhas (nascido na cópia de teste, pedido
+   do Daniel em 24/12/2026; migrado ao oficial em 25/12/2026): entrar e sair da tela cheia passa pela
+   classe .fs-away da roupa nova — as barras deslizam para fora (e de
+   volta) em ~0,38s. Na roupa nova a classe .fs NÃO esconde as barras
+   com display:none: elas ficam renderizadas e recolhidas, com os
+   mesmos alvos de transform/opacity/margem da .fs-away, então a
+   troca de classe no fim da entrada não move nada (na primeira
+   versão movia: o texto pulava pra cima e descia de novo — o vídeo
+   do Daniel de 24/12). A saída é fase única: tirar as classes e as
+   transições deslizam tudo de volta junto. fsSetShift mede a altura
+   da barra de cima e guarda em --fs-topshift, para o texto deslizar
+   junto com ela e pousar sem pulo no lugar definitivo. */
+var fsAnimTimer=0;
+function fsSetShift(){
+  var tb=document.getElementById("topbar");
+  if(!tb) return;
+  var mt=parseFloat(window.getComputedStyle(tb).marginTop)||0;
+  document.documentElement.style.setProperty("--fs-topshift", (tb.offsetHeight+mt)+"px");
 }
-function exitFS(){ document.body.classList.remove("fs"); if(typeof cfRefitCifra==="function") setTimeout(function(){ cfRefitCifra(); },60); }
+function fsAnimWait(){
+  return (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? 0 : 390;
+}
+function enterFS(){
+  if(fsAnimTimer){ clearTimeout(fsAnimTimer); fsAnimTimer=0; }
+  fsSetShift();
+  document.body.classList.add("fs-away");
+  fsAnimTimer=setTimeout(function(){
+    fsAnimTimer=0;
+    document.body.classList.add("fs");
+    document.body.classList.remove("fs-away");
+    window.scrollTo(0,0); if(typeof cfRefitCifra==="function") cfRefitCifra();
+  }, fsAnimWait());
+}
+function exitFS(){
+  if(fsAnimTimer){ clearTimeout(fsAnimTimer); fsAnimTimer=0; }
+  /* saída em fase única: como as barras nunca saíram do fluxo (a
+     roupa nova troca o display:none da .fs por "recolhida no
+     lugar"), tirar as classes já devolve todos os alvos ao estado
+     normal e as transições deslizam barras e texto de volta juntos,
+     sem etapa escondida nem pulo — inclusive se a saída for no meio
+     do deslize de entrada (.fs-away ainda presente). */
+  document.body.classList.remove("fs");
+  document.body.classList.remove("fs-away");
+  if(typeof cfRefitCifra==="function") setTimeout(function(){ cfRefitCifra(); },60);
+}
 document.getElementById("fsRestore").addEventListener("click", function(e){ e.stopPropagation(); exitFS(); });
 
 /* ---------- rolagem automática da página da música ----------
@@ -4410,6 +5008,9 @@ function renderBuscar(){
     searchState._frags=frags;
     if(!searchState.results.length && !frags.length && !searchState.msg)
       h+='<div class="status">Nenhuma letra encontrada para essa busca.</div>';
+    /* resultados num cartão neutro só (.grpcard.plain), com as
+       músicas em linhas limpas — a mesma regra de todas as listas */
+    if(searchState.results.length) h+='<div class="grpcard plain">';
     searchState.results.forEach(function(r,i){
       var live=isLive(r), ck=searchState.checked[r.id]?" checked":"";
       h+='<div class="row"><label class="rowcheck"><input type="checkbox" data-chk="'+r.id+'"'+ck+' aria-label="Selecionar"></label>'
@@ -4418,8 +5019,9 @@ function renderBuscar(){
         +'<div class="a">'+esc(r.artistName||"")+'</div></button>'
         +'<span class="chev">›</span></div>';
     });
+    if(searchState.results.length) h+='</div>';
     if(frags.length){
-      h+='<h2 class="sec">Encontradas pelo trecho da letra</h2>';
+      h+='<h2 class="sec">Encontradas pelo trecho da letra</h2><div class="grpcard plain">';
       frags.forEach(function(f,i){
         h+='<div class="row"><button class="grow" type="button" data-frag="'+i+'" style="background:none;border:none;color:inherit;text-align:left;padding:2px 0;min-width:0;">'
           +'<div class="t">'+esc(f.title)+'</div>'
@@ -4427,6 +5029,7 @@ function renderBuscar(){
           +'<div class="frag">“'+esc(f.line)+'”</div></button>'
           +'<span class="chev">›</span></div>';
       });
+      h+='</div>';
     }
   }
   main.innerHTML=h;
@@ -4807,6 +5410,9 @@ function renderFavoritos(){
     h+='<div class="emptybox"><b>Nenhum favorito ainda</b>Toque no coração na página de uma música para guardá-la aqui, com a letra salva.</div>';
   } else {
     h+='<p class="pagesub">'+db.favorites.length+(db.favorites.length===1?" música salva":" músicas salvas")+'</p>';
+    /* cartão neutro único (.grpcard.plain): sem momento, as linhas
+       limpas moram num cartão só, como nas outras listas */
+    h+='<div class="grpcard plain">';
     db.favorites.forEach(function(f,i){
       /* deslizar para apagar (estilo Mail): a linha ganha o invólucro
          com a faixa vermelha; o toque de sempre segue abrindo a música */
@@ -4815,6 +5421,7 @@ function renderFavoritos(){
         +'<div class="row swipe-fg"><button class="grow" type="button" data-fav="'+i+'" style="background:none;border:none;color:inherit;text-align:left;padding:2px 0;min-width:0;"><span class="t" style="display:block;">'+esc(f.title)+'</span>'
         +'<span class="a" style="display:block;">'+esc(f.artist)+'</span></button><span class="chev">›</span></div></div>';
     });
+    h+='</div>';
   }
   main.innerHTML=h;
   main.querySelectorAll("[data-fav]").forEach(function(b){
@@ -5407,8 +6014,11 @@ function renderPlaylist(id){
      de tela — senão a aba Playlists podia ficar com o modo "detalhe"
      do topo ligado por engano */
   if(!pl){ view={name:"playlists"}; render(); return; }
-  var filter=(view.filter||"");
   var prot=isMissaList(pl);
+  /* busca interna SÓ na MISSA COMPLETA (a lista grande): nas demais
+     playlists o campo saiu da tela (pedido do Daniel, 24/12/2026) e
+     qualquer filtro antigo é ignorado, para a lista abrir completa */
+  var filter=prot ? (view.filter||"") : "";
   /* playlist SALVA de um compartilhamento: pl.songs é a referência viva
      do dono — ordem e conteúdo dele, sem edição por quem recebeu. Quem
      recebeu pode ADICIONAR músicas na camada própria dele (myExtras),
@@ -5447,7 +6057,12 @@ function renderPlaylist(id){
          domingo, o item das leituras do dia e o item que troca a
          vista ("Ver na minha ordem" / "Ver por momentos") */
       : '<button class="icobtn boxed" type="button" id="plAdd" aria-label="Adicionar a esta playlist">'+SVG_PLAYLIST_ADD+'</button>'
-        +'<div class="plmenuwrap at-right"><button class="icobtn" type="button" id="plMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
+        /* setinhas de ordenar (⇅) AO LADO dos três pontinhos, na mesma
+           fileira de ações (pedido do Daniel, 24/12/2026): o botão se
+           empurra (e ao ⋮ logo depois dele) para a direita; sem ele,
+           o ⋮ usa o .at-right de sempre */
+        +(canReorder?'<button class="icobtn plreorder-inline" type="button" id="plReorderBtn" aria-label="Editar a ordem das músicas desta playlist">⇅</button>':'')
+        +'<div class="plmenuwrap'+(canReorder?'':' at-right')+'"><button class="icobtn" type="button" id="plMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
         +'<div class="plmenu hidden" id="plMenu" role="menu">'
         +(isSundayPlaylist(pl)?'<button type="button" id="plReadings">'+esc(pl.readingsLabel||"Leituras do domingo")+'</button>':'')
         +(totalSongs>0?'<button type="button" id="plViewToggle">'+(plViewMode(pl)==="moments"?"Ver na minha ordem":"Ver por momentos")+'</button>':'')
@@ -5467,9 +6082,14 @@ function renderPlaylist(id){
      comportamento atual): lembrada por playlist em pl.viewMode, trocada
      pelo item do menu "⋯ Mais" e nunca altera a ordem manual salva */
   var tagMode=!prot && !shared && plViewMode(pl)==="moments";
-  if(totalSongs>1 && !reordering){
+  /* campo de busca da playlist: SÓ na MISSA COMPLETA (prot) — nas
+     playlists comuns ele saiu para ganhar espaço na tela */
+  if(prot && totalSongs>1 && !reordering){
     h+='<form class="searchrow" style="margin:10px 0 4px;"><input type="text" id="plFilter" placeholder="Buscar nesta playlist…" value="'+esc(filter)+'"></form>';
   }
+  /* barra de momentos: montada nos ramos agrupados abaixo e inserida
+     no DOM logo abaixo do nome da playlist (ver main.innerHTML) */
+  var chipsHtml="";
   if(reordering){
     /* MODO DE EDITAR A ORDEM: lista corrida SEMPRE (a vista "Por
        momentos" não aparece aqui e a ordem salva só muda no
@@ -5551,14 +6171,18 @@ function renderPlaylist(id){
         if(ia<0) ia=order.length; if(ib<0) ib=order.length;
         return ia-ib;
       });
-      h+='<div class="momchips">'
+      chipsHtml='<div class="momchips">'
         +gorder.map(function(mo,gi){ var c=momentColor(mo); return '<button class="momchip" type="button" data-jump="'+gi+'" style="border-color:'+c+';color:'+c+';">'+esc(mo)+'</button>'; }).join("")
         +'</div>';
       gorder.forEach(function(mo,gi){
         var mc=momentColor(mo);
-        h+='<h2 class="sec momgroup" id="plmom-'+gi+'" style="scroll-margin-top:70px;border-left-color:'+mc+';background:'+momentBg(mo)+';"><span style="color:'+mc+'">'+esc(mo)+'</span>'
+        /* cartão de grupo (teste, 25/12/2026): a faixa do momento e as
+           músicas dela moram num cartão só (.grpcard) — a faixa é o
+           topo do cartão e as músicas viram linhas limpas lá dentro */
+        h+='<div class="grpcard"><h2 class="sec momgroup" id="plmom-'+gi+'" style="scroll-margin-top:70px;border-left-color:'+mc+';background:'+momentBg(mo)+';"><span style="color:'+mc+'">'+esc(mo)+'</span>'
           +' <span style="color:var(--muted);font-size:13.5px;font-weight:600;">'+groups[mo].length+(groups[mo].length===1?" música":" músicas")+'</span></h2>';
         groups[mo].forEach(function(x){ h+=rowHtml(x,false); });
+        h+='</div>';
       });
     } else if(tagMode && shown.length){
       /* "Por momentos": agrupa pela ETIQUETA livre de cada música, na
@@ -5595,46 +6219,59 @@ function renderPlaylist(id){
       } else {
         dispGroups=tgorder.map(function(mo){ return {mo:mo, songs:tgroups[mo]}; });
       }
-      h+='<div class="momchips">'
+      chipsHtml='<div class="momchips">'
         +dispGroups.map(function(g,gi){ if(!g.songs.length) return ""; var c=momentColor(g.mo); return '<button class="momchip" type="button" data-jump="'+gi+'" style="border-color:'+c+';color:'+c+';">'+esc(g.mo)+'</button>'; }).join("")
         +'</div>';
-      /* faixinha do "⇅": logo acima da primeira barra de momento,
-         encostado na direita, na mesma coluna do "+" das barras */
-      if(canReorder) h+='<div class="plreorderstrip"><button class="plreorderbtn" type="button" id="plReorderBtn" aria-label="Editar a ordem das músicas desta playlist">⇅</button></div>';
       dispGroups.forEach(function(g,gi){
         var mo=g.mo, mc=momentColor(mo), vazio=!g.songs.length;
-        h+='<h2 class="sec momgroup'+(special?" withadd":"")+(vazio?" empty":"")+'" id="plmom-'+gi+'" style="scroll-margin-top:70px;border-left-color:'+mc+';background:'+momentBg(mo)+';'+(vazio?"opacity:.72;":"")+'"><span style="color:'+mc+'">'+esc(mo)+'</span>'
+        /* cartão de grupo (.grpcard), igual ao da MISSA COMPLETA:
+           faixa do momento no topo, músicas em linhas limpas dentro */
+        h+='<div class="grpcard"><h2 class="sec momgroup'+(special?" withadd":"")+(vazio?" empty":"")+'" id="plmom-'+gi+'" style="scroll-margin-top:70px;border-left-color:'+mc+';background:'+momentBg(mo)+';'+(vazio?"opacity:.72;":"")+'"><span style="color:'+mc+'">'+esc(mo)+'</span>'
           +(vazio
             ? ' <span class="momnone">nenhuma música ainda</span>'
             : ' <span style="color:var(--muted);font-size:13.5px;font-weight:600;">'+g.songs.length+(g.songs.length===1?" música":" músicas")+'</span>')
           +(special&&isCanonMoment(mo)?'<button class="momadd" type="button" data-momadd="'+esc(mo)+'" style="color:'+mc+';" aria-label="Adicionar música em '+esc(mo)+'">+</button>':'')
           +'</h2>';
         g.songs.forEach(function(x){ h+=rowHtml(x,false); });
+        h+='</div>';
       });
     } else {
       /* "Na minha ordem": a lista corrida de sempre, na ordem manual
          salva, sem grupos — nas playlists próprias a pílula mostra a
          etiqueta (o texto "· momento oficial" sai da linha delas);
          playlists recebidas seguem exibindo como hoje */
-      /* faixinha do "⇅": logo acima da primeira música, encostado
-         na direita, na mesma coluna do "+" das barras de momento */
-      if(canReorder && shown.length) h+='<div class="plreorderstrip"><button class="plreorderbtn" type="button" id="plReorderBtn" aria-label="Editar a ordem das músicas desta playlist">⇅</button></div>';
+      /* o "⇅" de ordenar não mora mais aqui: ele fica na fileira de
+         ações, ao lado dos três pontinhos (ver .plreorder-inline) */
+      /* sem momentos, as linhas moram num cartão neutro só
+         (.grpcard.plain) — a mesma regra das outras listas */
+      if(shown.length) h+='<div class="grpcard plain">';
       shown.forEach(function(x){ h+=rowHtml(x, noEdit); });
+      if(shown.length) h+='</div>';
     }
     /* contribuições públicas da playlist compartilhada: visíveis para
        todos que salvaram e para o dono, logo depois das músicas dele */
     if(shownContribs.length){
-      h+='<h2 class="sec">Contribuições</h2>';
+      h+='<h2 class="sec">Contribuições</h2><div class="grpcard plain">';
       shownContribs.forEach(function(x){ h+=contribRowHtml(x); });
+      h+='</div>';
     }
     /* as adições de quem recebeu vêm por último, numa seção própria:
        o dono não as vê e elas não entram na lista dele */
     if(shared && shownExtras.length){
-      h+='<h2 class="sec">Suas adições</h2>';
+      h+='<h2 class="sec">Suas adições</h2><div class="grpcard plain">';
       shownExtras.forEach(function(x){ h+=extraRowHtml(x); });
+      h+='</div>';
     }
   }
   main.innerHTML=h;
+  /* barra de momentos LOGO ABAIXO do nome da playlist (pedido do
+     Daniel, 24/12/2026): os chips foram montados nos ramos agrupados
+     e entram aqui, entre o cabeçalho (nome + contagem) e a fileira de
+     ações — o clique segue o mesmo, rolando até a barra do momento */
+  if(chipsHtml){
+    var plHead=main.querySelector(".songhead");
+    if(plHead) plHead.insertAdjacentHTML("afterend", chipsHtml);
+  }
   /* deslizar para remover, estilo Mail — OPÇÃO 1: em TODAS as linhas
      com gesto (músicas próprias, adições de quem salvou e
      contribuições públicas), o arrasto total ou o toque na faixa
@@ -5711,8 +6348,8 @@ function renderPlaylist(id){
      músicas não é tocada em nenhum dos sentidos */
   var elVT=document.getElementById("plViewToggle");
   if(elVT) elVT.addEventListener("click", function(){ pl.viewMode=(plViewMode(pl)==="moments")?"order":"moments"; save(); renderPlaylist(id); });
-  /* ENTRADAS do "Editar ordem": o "⇅" discreto da faixinha acima
-     da lista e o item do menu "⋯ Mais" abrem o mesmo modo */
+  /* ENTRADAS do "Editar ordem": o "⇅" da fileira de ações, ao lado
+     dos três pontinhos, e o item do menu "⋯ Mais" abrem o mesmo modo */
   var elRB=document.getElementById("plReorderBtn");
   if(elRB) elRB.addEventListener("click", function(){ enterReorderMode(pl); });
   var elRM=document.getElementById("plReorderMenu");
@@ -5848,7 +6485,8 @@ function renderPlaylist(id){
 function openTagPicker(pl, idx){
   var s=pl.songs[idx]; if(!s) return;
   var cur=tagOf(s);
-  sheet.innerHTML='<h3>Momento nesta playlist</h3>'
+  sheet.innerHTML='<div class="sheetbackrow"><button class="sheetback" type="button" id="tpBack" aria-label="Voltar">← Voltar</button></div>'
+    +'<h3>Momento nesta playlist</h3>'
     +'<p class="auh" style="margin:0 0 8px;">Escolha o momento de “'+esc(s.title)+'” — '+esc(s.artist)+' <b>nesta playlist</b>. A etiqueta é só desta playlist e não muda a sua ordem.</p>'
     + MOMENT_ORDER.map(function(mo){
         var on=cur===mo;
@@ -5857,6 +6495,7 @@ function openTagPicker(pl, idx){
     +'<button class="row" type="button" data-tagpick=""><span class="grow"><span class="t" style="display:block;color:var(--muted);">Sem momento</span></span>'+(cur===""?'<span style="color:var(--muted);font-weight:700;">✓</span>':'<span class="chev">›</span>')+'</button>'
     +'<div class="macts"><button class="btn" type="button" id="tpCancel" style="flex:1;">Cancelar</button></div>';
   overlay.classList.add("show");
+  document.getElementById("tpBack").addEventListener("click", closeSheet);
   document.getElementById("tpCancel").addEventListener("click", closeSheet);
   sheet.querySelectorAll("[data-tagpick]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -8081,14 +8720,15 @@ function renderMissa(){
   var total=missaSongsFlat().length+(db.missaAdded||[]).length;
   var selCount=Object.keys(missaSel).length;
   var h='<h1 class="pagetitle">Missa</h1><p class="pagesub missasub">103 músicas · 13 momentos</p>';
+  /* barra de momentos da lista da Missa (pedido do Daniel,
+     24/12/2026): tocar num momento rola a lista direto até ele —
+     os mesmos chips coloridos das playlists */
+  h+='<div class="momchips">'
+    +MISSA.map(function(m,mi){ var c=momentColor(m.momento); return '<button class="momchip" type="button" data-mjump="'+mi+'" style="border-color:'+c+';color:'+c+';">'+esc(m.momento)+'</button>'; }).join("")
+    +'</div>';
   MISSA.forEach(function(m,mi){
     var adds=missaAddsFor(mi), cnt=m.musicas.length+adds.length;
-    /* cabeçalho do momento na MESMA "pílula suave" (opção B) das
-       playlists: sem a barra lateral grossa, pílula totalmente
-       arredondada com a cor do momento diluída (momentBg) e o nome
-       na cor do momento; contagem, "+" e "Marcar todas" ficam onde
-       estavam */
-    h+='<div class="moment"><div class="momenthead" style="background:'+momentBg(m.momento)+';border-radius:999px;padding:9px 16px;"><h2 style="color:'+momentColor(m.momento)+'">'+esc(m.momento)+'</h2>'
+    h+='<div class="moment" id="missamom-'+mi+'" style="scroll-margin-top:76px;"><div class="momenthead" style="border-left:5px solid '+momentColor(m.momento)+';background:'+momentBg(m.momento)+';border-radius:0 10px 10px 0;padding:7px 10px;"><h2 style="color:'+momentColor(m.momento)+'">'+esc(m.momento)+'</h2>'
       +'<span class="mc">'+cnt+(cnt===1?" música":" músicas")+'</span>'
       +'<button class="btn small" type="button" data-addmi="'+mi+'" aria-label="Adicionar música em '+esc(m.momento)+'">+</button>'
       +'<button class="btn small" type="button" data-all="'+mi+'">Marcar todas</button></div>';
@@ -8149,6 +8789,13 @@ function renderMissa(){
   });
   main.querySelectorAll("[data-udel]").forEach(function(b){
     b.addEventListener("click", function(){ removeMissaAdd(+b.getAttribute("data-udel")); });
+  });
+  /* chips da barra de momentos: rolam a lista até o momento tocado */
+  main.querySelectorAll("[data-mjump]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var el=document.getElementById("missamom-"+b.getAttribute("data-mjump"));
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    });
   });
   updateMissaSelbar();
 }
@@ -9333,19 +9980,24 @@ function renderShared(){
   if(!d.songs.length && !svContribs.length){
     h+='<div class="emptybox"><b>Playlist vazia por enquanto</b>Quando '+esc(d.ownerName)+' adicionar músicas, elas aparecem aqui.</div>';
   } else {
+    /* músicas num cartão neutro só (.grpcard.plain), em linhas
+       limpas — a mesma regra das outras listas */
+    if(d.songs.length) h+='<div class="grpcard plain">';
     d.songs.forEach(function(s,i){
       h+='<button class="row" type="button" data-sv="'+i+'"><span class="grow"><span class="t" style="display:block;">'+esc(s.title)+'</span>'
         +'<span class="a" style="display:block;">'+esc(s.artist)+(s.momento?' · '+esc(s.momento):'')+'</span></span><span class="chev">›</span></button>';
     });
+    if(d.songs.length) h+='</div>';
     /* contribuições públicas: logo depois das músicas do dono, em
        ordem de chegada, cada uma com o nome de quem adicionou */
     if(svContribs.length){
-      h+='<h2 class="sec">Contribuições</h2>';
+      h+='<h2 class="sec">Contribuições</h2><div class="grpcard plain">';
       svContribs.forEach(function(c,i){
         var mineC=!!(fbUser && c.byUid===fbUser.uid);
         h+='<button class="row" type="button" data-svc="'+i+'"><span class="grow"><span class="t" style="display:block;">'+esc(c.title)+'<span class="addseal">Adicionada por '+esc(mineC?"você":(c.byName||"alguém"))+'</span></span>'
           +'<span class="a" style="display:block;">'+esc(c.artist)+(c.momento?' · '+esc(c.momento):'')+'</span></span><span class="chev">›</span></button>';
       });
+      h+='</div>';
     }
   }
   main.innerHTML=h;
