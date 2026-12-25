@@ -4436,6 +4436,15 @@ function refrainSet(stanzas){
   if(currentSong && norm(currentSong.title)==="santo" && norm(currentSong.artist||"").indexOf("cleidimar")>=0){
     set={}; set[norm("Santo, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.")]=true;
   }
+  /* 'Estou Aqui' dos Anjos de Resgate: a estrofe ("Estou aqui pra ser
+     amado...") também se repete na letra e entrava em negrito como se
+     fosse refrão; só o refrão ("Te amar por quem não te ama...") vai em
+     negrito, e as estrofes ficam em peso normal (como nas outras) */
+  if(currentSong && norm(currentSong.title)==="estou aqui" && (!currentSong.artist || norm(currentSong.artist).indexOf("anjos de resgate")>=0)){
+    set={};
+    set[norm("Te amar por quem não te ama\nTe adorar por quem não te adora\nEsperar por quem não espera em Ti\nE pelos que não crêem, eu estou aqui")]=true;
+    set[norm("Te amar por quem não te ama\nTe adorar por quem não te adora\nEsperar por quem não espera em Ti\nPelos que não crêem, eu estou aqui")]=true;
+  }
   return set;
 }
 
@@ -6951,9 +6960,9 @@ function renderPanelPreview(){
   } else if(!pvCtx.lyric){
     h+='<div class="status err">Letra não encontrada no LRCLIB para esta música.</div>';
   } else {
-    var st=stanzasOf(pvCtx.lyric), counts={}, refs={}, seen={};
-    st.forEach(function(p){ var k=norm(p); counts[k]=(counts[k]||0)+1; });
-    st.forEach(function(p){ if(counts[norm(p)]>1) refs[norm(p)]=true; });
+    var st=stanzasOf(pvCtx.lyric), seen={};
+    var savedSongPv=currentSong; currentSong={title:r.trackName, artist:r.artistName||""};
+    var refs=refrainSet(st); currentSong=savedSongPv;
     st.forEach(function(p){
       var k=norm(p), isRef=!!refs[k], repeat=isRef&&seen[k];
       h+='<div class="stanza'+(isRef?" refrao":"")+'">'
