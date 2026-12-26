@@ -2379,6 +2379,39 @@
     border-radius:999px; padding:8px 22px; margin-bottom:14px;
     box-shadow:0 6px 22px rgba(210,154,31,.35); text-transform:uppercase;
   }
+  /* TELA DE CONEXÃO DO PALCO (pareamento): tem que caber INTEIRA na
+     TV, sem rolar — na foto do Daniel (25/12/2026, Samsung + TV Bro)
+     a frase "ou conecte digitando o código" ficava na borda inferior
+     e o CÓDIGO de 6 caracteres caía FORA da área visível: a soma das
+     alturas em vh da .palco-center comum estourava a altura útil (e
+     o navegador da TV ainda come um pedaço com a própria barra).
+     Esta variante fixa a altura em 100dvh, esconde o estouro e
+     dimensiona cada peça em vmin/vh com folga — selo, kicker,
+     título, instruções, QR, frase e código grande somam ~85% da
+     altura. O padding de baixo reserva o canto dos botões fixos
+     A−/A+/Sair do Palco. A tela da LETRA (rolagem) NÃO usa esta
+     classe e não muda. */
+  .palco-pair{ height:100vh; height:100dvh; min-height:0; overflow:hidden;
+    padding:2vh 3vw calc(2vh + 56px); gap:1vh; }
+  .palco-pair .palco-testseal{ font-size:clamp(13px, 2.3vh, 22px);
+    padding:.9vh 2.4vh; margin-bottom:.3vh; }
+  .palco-pair .palco-kicker{ font-size:clamp(12px, 2vh, 19px); }
+  .palco-pair .palco-h{ font-size:clamp(24px, 4.8vh, 50px); margin:.3vh 0 0; }
+  .palco-pair p{ margin:.3vh 0; }
+  .palco-pair .palco-sub{ font-size:clamp(14px, 2.3vh, 22px) !important; line-height:1.38; }
+  .palco-pair .palco-qr{ padding:1.4vmin; margin:.8vh auto .2vh; border-radius:1.8vmin; }
+  .palco-pair .palco-qr img, .palco-pair .palco-qr canvas{
+    width:33vmin !important; height:33vmin !important; max-width:33vmin; max-height:33vmin; }
+  .palco-pair .palco-codebig{ font-size:clamp(34px, 8.2vh, 74px); line-height:1.08; }
+  @media (max-height:480px){
+    .palco-pair .palco-qr img, .palco-pair .palco-qr canvas{
+      width:25vmin !important; height:25vmin !important; max-width:25vmin; max-height:25vmin; }
+    .palco-pair .palco-h{ font-size:clamp(20px, 4.6vh, 34px); }
+    .palco-pair .palco-codebig{ font-size:clamp(28px, 7.6vh, 46px); }
+  }
+  /* botões do palco um pouco mais para dentro da tela: a TV corta
+     as bordas (overscan) e o "Sair do Palco" encostava na borda */
+  body.palco-on .palco-tools{ right:22px; bottom:calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 </style>
 </head>
 <body>
@@ -11230,7 +11263,7 @@ function renderPalco(){
   } else if(pv.status==="neterr"){
     h='<div class="palco-center"><div class="palco-big">📺</div><p>Não consegui conectar agora.<br>Confira a internet deste aparelho e recarregue a página.</p></div>';
   } else if(pv.status==="pairing"){
-    h='<div class="palco-center">'
+    h='<div class="palco-center palco-pair">'
       +'<div class="palco-testseal">Modo Palco — versão de teste</div>'
       +'<div class="palco-kicker">Pocket Palco</div>'
       +'<h1 class="palco-h">A letra vai aparecer aqui</h1>'
@@ -11301,7 +11334,11 @@ function palcoDrawQr(){
     if(!box) return;
     if(!ok || !window.QRCode){ box.style.display="none"; return; }
     box.innerHTML="";
-    try{ new window.QRCode(box, { text:link, width:232, height:232, correctLevel:window.QRCode.CorrectLevel.M }); }
+    /* QR dimensionado pela tela (33vmin, o mesmo teto do CSS da tela
+       de conexão): nasce nítido em qualquer TV e nunca empurra o
+       código de pareamento para fora da área visível */
+    var qrPx=Math.round(Math.max(150, Math.min(360, Math.min(window.innerWidth||360, window.innerHeight||360)*0.33)));
+    try{ new window.QRCode(box, { text:link, width:qrPx, height:qrPx, correctLevel:window.QRCode.CorrectLevel.M }); }
     catch(e){ box.style.display="none"; }
   });
 }
