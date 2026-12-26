@@ -4276,6 +4276,7 @@ function dayTextSeedLists(){
   try{ if(typeof ADVENTO4_SONGS!=="undefined"&&ADVENTO4_SONGS) lists.push(ADVENTO4_SONGS); }catch(e){}
   try{ if(typeof NATAL_SONGS!=="undefined"&&NATAL_SONGS) lists.push(NATAL_SONGS); }catch(e){}
   try{ if(typeof SAGRADAFAMILIA_SONGS!=="undefined"&&SAGRADAFAMILIA_SONGS) lists.push(SAGRADAFAMILIA_SONGS); }catch(e){}
+  try{ if(typeof MAEDEDEUS_SONGS!=="undefined"&&MAEDEDEUS_SONGS) lists.push(MAEDEDEUS_SONGS); }catch(e){}
   return lists;
 }
 /* texto do salmo na semente do domingo: casa pela referência (exata ou
@@ -9854,6 +9855,7 @@ function enterCloud(user){
     try{ restoreAdvento4AfterLogin(); }catch(e){}
     try{ restoreNatalAfterLogin(); }catch(e){}
     try{ restoreSagradaFamiliaAfterLogin(); }catch(e){}
+    try{ restoreMaeDeDeusAfterLogin(); }catch(e){}
     /* playlists salvas para uso offline que a conta não tem (ex.:
        apagadas da conta) continuam na lista como cópias deste
        aparelho, ao lado das da conta */
@@ -11752,6 +11754,64 @@ function seedSagradaFamilia(){
      das leituras deste domingo */
   pl.sundayDate=SAGRADAFAMILIA_DATE; pl.readings=SAGRADAFAMILIA_READINGS; pl.readingsUrl=SAGRADAFAMILIA_READINGS_URL; pl.readingsTitle=SAGRADAFAMILIA_READINGS_TITLE; save();
 }
+/* ---------- PLAYLIST DE FESTA SEMEADA: SANTA MARIA, MÃE DE DEUS (01/01) ----------
+   Sugestão de festa (01/01/2027, solenidade de Santa Maria, Mãe de
+   Deus, Tempo do Natal, Ano B, cor branco) semeada UMA única vez por
+   aparelho, no mesmo padrão das playlists de domingo/festa
+   (seedGaudete/seedAdvento4/seedNatal/seedSagradaFamilia): marca
+   própria no armazenamento protegido (chave pocketletras_maededeus2027_v1;
+   se o usuário apagar a playlist, ela NÃO volta), playlist COMUM
+   (não fixa), nome no padrão "Festa DD/MM — ...", a data da celebração
+   guardada (sundayDate — vale a regra de expiração das sugestões:
+   celebração + 14 dias, salvo se o usuário a mantiver) e as LEITURAS
+   DA FESTA guardadas (título, URL e itens — é o que liga o botão
+   "Leituras da festa", rótulo próprio desta playlist guardado em
+   readingsLabel). É solenidade: TEM Glória e Aleluia normalmente.
+   O Salmo (Sl 66(67)) e a Aclamação (Hb 1,1-2) são itens próprios de
+   TEXTO EMBUTIDO (artista "Liturgia do dia", ids próprios 987654329
+   e 987654330 — os próximos livres da faixa: 987654321 a 987654328 já
+   pertencem às festas/domingos anteriores): abrem direto do texto
+   salvo, com o selo do app, e NUNCA são buscados no LRCLIB — a
+   resolução do texto pela semente passa por dayTextSeedLists, que
+   cobre também MAEDEDEUS_SONGS. As demais músicas são copiadas da
+   MISSA COMPLETA com a letra salva e o lrclibId que elas têm na
+   lista da Missa, como nas outras semeaduras, e NENHUMA leva o selo
+   "Sugestão". A MISSA COMPLETA e as playlists existentes (em especial
+   a de 25/12 e a de 27/12) NÃO são tocadas por esta semeadura. */
+var MAEDEDEUS_NAME="Festa 01/01 — Santa Maria, Mãe de Deus";
+var MAEDEDEUS_SEED_KEY="pocketletras_maededeus2027_v1";
+var MAEDEDEUS_DATE="2027-01-01";
+var MAEDEDEUS_READINGS_TITLE="Santa Maria, Mãe de Deus";
+var MAEDEDEUS_READINGS_LABEL="Leituras da festa";
+var MAEDEDEUS_READINGS_URL="https://acervocatolico.com/liturgia/2027-01-01";
+var MAEDEDEUS_READINGS=[
+ {"label":"Primeira Leitura", "ref":"Nm 6,22-27", "intro":"Leitura do Livro dos Números",
+  "text":"O Senhor falou a Moisés, dizendo: 'Fala a Aarão e a seus filhos: Ao abençoar os filhos de Israel, dizei-lhes: O Senhor te abençoe e te guarde! O Senhor faça brilhar sobre ti a sua face, e se compadeça de ti! O Senhor volte para ti o seu rosto e te dê a paz! Assim invocarão o meu nome sobre os filhos de Israel, e eu os abençoarei'. Palavra do Senhor."},
+ {"label":"Salmo Responsorial", "ref":"Sl 66(67),2-3.5.6.8 (R. 2a)", "intro":"Refrão: Que Deus nos dê a sua graça e sua bênção.",
+  "text":"R. Que Deus nos dê a sua graça e sua bênção.\n\nQue Deus nos dê a sua graça e sua bênção, e sua face resplandeça sobre nós! Que na terra se conheça o seu caminho e a sua salvação por entre os povos. R.\n\nExulte de alegria a terra inteira, pois julgais o universo com justiça; os povos governais com retidão, e guiais, em toda a terra, as nações. R.\n\nQue as nações vos glorifiquem, ó Senhor, que todas as nações vos glorifiquem! Que o Senhor e nosso Deus nos abençoe, e o respeitem os confins de toda a terra! R."},
+ {"label":"Segunda Leitura", "ref":"Gl 4,4-7", "intro":"Leitura da Carta de São Paulo aos Gálatas",
+  "text":"Irmãos: Quando se completou o tempo previsto, Deus enviou o seu Filho, nascido de uma mulher, nascido sujeito à Lei, a fim de resgatar os que eram sujeitos à Lei e para que todos recebêssemos a filiação adotiva. E porque sois filhos, Deus enviou aos nossos corações o Espírito do seu Filho, que clama: Abá — ó Pai! Assim já não és mais escravo, mas filho; e se és filho, és também herdeiro: tudo isso, por graça de Deus. Palavra do Senhor."},
+ {"label":"Evangelho", "ref":"Lc 2,16-21", "intro":"Proclamação do Evangelho de Jesus Cristo segundo Lucas",
+  "text":"Naquele tempo, os pastores foram às pressas a Belém e encontraram Maria e José, e o recém-nascido, deitado na manjedoura. Tendo-o visto, contaram o que lhes fora dito sobre o menino. E todos os que ouviram os pastores ficaram maravilhados com aquilo que contavam. Quanto a Maria, guardava todos estes fatos e meditava sobre eles em seu coração. Os pastores voltaram, glorificando e louvando a Deus por tudo que tinham visto e ouvido, conforme lhes tinha sido dito. Quando se completaram os oito dias para a circuncisão do menino, deram-lhe o nome de Jesus, como fora chamado pelo anjo antes de ser concebido. Palavra da Salvação."}
+];
+var MAEDEDEUS_SONGS=[{"title":"Deixa a Luz do Céu Entrar","artist":"Padre Marcelo Rossi","lyric":"Tu anseias, eu bem sei, por salvação\nTens desejo de banir a escuridão\nAbre, pois, de par em par teu coração\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nCristo, a luz do céu em ti quer habitar\nPara as trevas do pecado dissipar\nTeu caminho e coração iluminar\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nQue alegria andar ao brilho desta luz\nVida eterna e paz no coração produz\nOh, aceita agora o salvador Jesus\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar","lrclibId":12978931,"momento":"Canto de Entrada"},{"title":"Kyrie Eleison","artist":"Edmilson Aparecido","lyric":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão\nÓ bom pastor\nKyrie eleison\nKyrie eleison\nKyrie eleison\n\nComo o ladrão perdoado\nEncontro o paraíso ao Teu lado\nLembra-Te de mim\nPecador por Tua cruz\nChriste eleison\nChriste eleison\nChriste eleison\n\nComo a pecadora caída\nDerramo aos Teus pés minha vida\nVê as lagrimas do meu coração\nE salva-me\nKyrie eleison\nKyrie eleison\nKyrie eleison","lrclibId":990000052,"momento":"Ato Penitencial"},{"title":"Glória a Deus nas Alturas","artist":"Eliana Ribeiro","lyric":"Glória a Deus nas alturas\nE paz na terra aos homens por Ele amados\nSenhor Deus, Rei dos céus\nDeus Pai todo poderoso\n\nNós vos louvamos\nNós vos bendizemos\nNós vos adoramos\nNós vos glorificamos\n\nNós vos damos graças por vossa imensa glória\nSenhor Jesus Cristo, Filho Unigênito\nSenhor Deus, Cordeiro de Deus, Filho de Deus Pai\n\nVós que tirais o pecado do mundo\nTende piedade de nós\nVós que tirais o pecado do mundo\nAcolhei a nossa súplica\nVós que estais à direita do Pai\nTende piedade de nós\n\nSó vós sois Santo\nSó vós o Senhor\nSó vós o Altíssimo, Jesus Cristo\nCom o Espírito Santo\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!\nNa glória de Deus Pai. Amém!","lrclibId":12261450,"momento":"Glória"},{"title":"Salmo — Sl 66(67),2-3.5.6.8","artist":"Liturgia do dia","lyric":"Que Deus nos dê a sua graça e sua bênção.\n\nQue Deus nos dê a sua graça e sua bênção, e sua face resplandeça sobre nós! Que na terra se conheça o seu caminho e a sua salvação por entre os povos.\n\nQue Deus nos dê a sua graça e sua bênção.\n\nExulte de alegria a terra inteira, pois julgais o universo com justiça; os povos governais com retidão, e guiais, em toda a terra, as nações.\n\nQue Deus nos dê a sua graça e sua bênção.\n\nQue as nações vos glorifiquem, ó Senhor, que todas as nações vos glorifiquem! Que o Senhor e nosso Deus nos abençoe, e o respeitem os confins de toda a terra!\n\nQue Deus nos dê a sua graça e sua bênção.","lrclibId":987654329,"momento":"Salmo"},{"title":"Aclamação — Hb 1,1-2","artist":"Liturgia do dia","lyric":"Aleluia, Aleluia, Aleluia.\n\nDe muitos modos, Deus outrora nos falou pelos profetas; nestes tempos derradeiros, nos falou pelo seu Filho.\n\nAleluia, Aleluia, Aleluia.","lrclibId":987654330,"momento":"Aclamação"},{"title":"Bendito Sejas, Ó Rei da Glória","artist":"Padre José Cândido","lyric":"Bendito sejas, ó Rei da glória,\nRessuscitado, Senhor da Igreja!\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nVidas se encontram no altar de Deus,\ngente se doa, dom que se imola.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nMaior motivo de oferenda,\npois o Senhor ressuscitou\npara que todos tivessem vida!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nIrmãos da terra, irmãos do céu,\njuntos cantemos glória ao Senhor.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!","lrclibId":990000005,"momento":"Ofertório"},{"title":"Santo, Senhor Deus do Universo","artist":"Músicas Católicas","lyric":"Santo, Santo, Santo\nSenhor, Deus do universo\n\nO céu e a terra proclamam\nA Vossa glória\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana\n\nBendito aquele que vem\nEm nome do Senhor\n\nBendito aquele que vem\nEm nome do Senhor\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana","lrclibId":990000007,"momento":"Santo"},{"title":"Cordeiro de Deus","artist":"Comunidade Católica Shalom","lyric":"Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz","lrclibId":990000027,"momento":"Cordeiro de Deus"},{"title":"Quando Teu Pai Revelou o Segredo a Maria","artist":"Músicas Católicas","lyric":"Quando teu Pai revelou o segredo a Maria\nQue, pela força do Espírito, conceberia\nA ti, Jesus, ela não hesitou logo em responder\nFaça-se em mim, pobre serva, o que a Deus aprouver!\n\nHoje imitando a Maria, que é imagem da Igreja\nNossa família outra vez te recebe e deseja\nCheia de fé, de esperança e de amor, dizer sim a Deus\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nPor um decreto do Pai ela foi escolhida\nPara gerar-te, ó Senhor, que és origem da vida\nCheia do Espírito Santo no corpo e no coração\nFoi quem melhor cooperou com a tua missão.\n\nNa comunhão recebemos o Espírito Santo\nE vem contigo, Jesus, o teu Pai sacrossanto\nVamos agora ajudar-te no plano da salvação\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nNo coração de Maria, no olhar doce e terno\nSempre tiveste na vida um apoio materno\nDesde Belém, Nazaré, só viveu para te servir\nQuando morrias na cruz, tua mãe estava ali.\n\nMãe amorosa da Igreja quer ser nosso auxílio\nReproduzir nos cristãos as feições de teu Filho\nComo ela fez em Caná, nos convida a te obedecer\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nDe outra Mãe, a Igreja, um dia nascemos\nPelo batismo, tua vida imortal recebemos\nSendo fiel, conservou tuas palavras e transmitiu\nA nós, seus filhos amados, e a ti conduziu.\n\nVendo que os homens têm fome de amor e verdade\nTantos são pobres e fracos, sem paz e amizade\nDeste à Igreja a missão de gerar-te nos corações\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!","lrclibId":990000002,"momento":"Comunhão"},{"title":"Como És Lindo","artist":"Vida Reluz","lyric":"Que bom, senhor, ir ao teu encontro\nPoder chegar e adentrar a tua casa\nSentar-me contigo e partilhar da mesma mesa\n\nTe olhar, te tocar\nE te dizer: meu Deus, como és lindo\nTe olhar, te tocar\nE te dizer: meu Deus, como és lindo\n\nOh, meu senhor, sei que não sou nada\nSem merecer fizeste em mim tua morada\nMais ao receber-te perfeita comunhão se cria\n\nSou em ti, és em mim\nMinha alma diz: meu Deus, como és lindo\nSou em ti, és em mim\nMinha alma diz: meu Deus, como és lindo\n\nLauê-rarauara\nUê-rarauê\nUêre, uêre, ê-ê-ê (como és lindo)\n\nLauê-rarauara\nUê-rerauê\nUêra, uêra (como és lindo)\n\nLaraua\nLaraua-a (uh)\nUh-uh-uh-uh-uh (como és lindo)\n\n(Como és lindo)\n\n(Como és lindo)","lrclibId":14650420,"momento":"Comunhão"},{"title":"Consagração a Nossa Senhora","artist":"Músicas Católicas","lyric":"Ó, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém\n\nÓ, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém","lrclibId":990000053,"momento":"Canto Final"}];
+function maeDeDeusSeedDone(){ try{ return !!store.get(MAEDEDEUS_SEED_KEY); }catch(e){ return false; } }
+function seedMaeDeDeus(){
+  if(maeDeDeusSeedDone()) return;
+  try{ store.set(MAEDEDEUS_SEED_KEY,"1"); }catch(e){}
+  for(var i=0;i<db.playlists.length;i++) if(norm(db.playlists[i].name)===norm(MAEDEDEUS_NAME)) return;
+  var songs=MAEDEDEUS_SONGS.map(function(s){ return mkSong(s.title, s.artist, s.lyric, s.lrclibId, s.momento); });
+  var pl=createPlaylist(MAEDEDEUS_NAME, songs);
+  /* como nas de domingo/festa: a playlist nasce com a etiqueta de
+     cada música (o momento que ela tem NESTA celebração) e abre no
+     modo "Por momentos" */
+  songs.forEach(function(sg,i){ sg.plMomento=MAEDEDEUS_SONGS[i].momento||""; });
+  pl.viewMode="moments";
+  /* playlist de festa: nasce com a data da celebração, as leituras
+     da festa, o título das leituras e o rótulo do botão
+     ("Leituras da festa") */
+  pl.sundayDate=MAEDEDEUS_DATE; pl.readings=MAEDEDEUS_READINGS; pl.readingsUrl=MAEDEDEUS_READINGS_URL; pl.readingsTitle=MAEDEDEUS_READINGS_TITLE; pl.readingsLabel=MAEDEDEUS_READINGS_LABEL; save();
+}
 /* renomeação do momento (pedido do Daniel, 13/12): "Salmo
    Responsorial" passa a ser só "Salmo" em todo o app — o nome
    completo ficou grande demais nas listas. As cópias já salvas neste
@@ -11962,6 +12022,7 @@ try{ migrateGaudete(); }catch(e){}
 try{ seedAdvento4(); }catch(e){}
 try{ seedNatal(); }catch(e){}
 try{ seedSagradaFamilia(); }catch(e){}
+try{ seedMaeDeDeus(); }catch(e){}
 /* reparo das LEITURAS de 20/12 nas cópias já semeadas (correção da
    auditoria geral, 18/12/2026): a semente original gravou os quatro
    textos vazios — quem já tinha a playlist neste aparelho recebe os
@@ -12020,6 +12081,26 @@ function migrateSagradaFamiliaReadings(){
   if(changed) save();
 }
 try{ migrateSagradaFamiliaReadings(); }catch(e){}
+/* reparo das LEITURAS de 01/01 nas cópias já semeadas: o mesmo papel
+   de migrateNatalReadings — quem já tiver a playlist da festa neste
+   aparelho (ou, pelo restoreMaeDeDeusAfterLogin, na conta) com as
+   leituras vazias recebe os textos completos da semente atual, a URL
+   da mesma fonte, o título das leituras e o rótulo do botão. Só
+   preenche o que estiver vazio; nenhum outro campo é tocado. */
+function migrateMaeDeDeusReadings(){
+  var changed=false;
+  db.playlists.forEach(function(p){
+    if(!p || isMissaList(p)) return;
+    if(norm(p.name)!==norm(MAEDEDEUS_NAME) && p.sundayDate!==MAEDEDEUS_DATE) return;
+    var vazias=!p.readings || !p.readings.length || p.readings.some(function(r){ return !r || !r.text; });
+    if(vazias){ p.readings=MAEDEDEUS_READINGS; changed=true; }
+    if(p.readingsUrl!==MAEDEDEUS_READINGS_URL){ p.readingsUrl=MAEDEDEUS_READINGS_URL; changed=true; }
+    if(!p.readingsTitle){ p.readingsTitle=MAEDEDEUS_READINGS_TITLE; changed=true; }
+    if(!p.readingsLabel){ p.readingsLabel=MAEDEDEUS_READINGS_LABEL; changed=true; }
+  });
+  if(changed) save();
+}
+try{ migrateMaeDeDeusReadings(); }catch(e){}
 /* abertura do app: playlists de sugestão vencidas (celebração + 14
    dias) e não guardadas pelo usuário somem da lista, sem aviso */
 try{ sweepExpiredSuggestions(); }catch(e){}
@@ -12114,6 +12195,30 @@ function restoreSagradaFamiliaAfterLogin(){
   });
   if(found){ db.playlists.unshift(found); save(); try{ migrateSagradaFamiliaReadings(); }catch(e){} }
 }
+/* login DEPOIS da semeadura neste aparelho (Santa Maria, Mãe de Deus
+   01/01): o mesmo papel dos restores de domingo/festa — se a troca
+   para os dados da conta tirar da lista a playlist da festa
+   recém-criada neste aparelho, ela volta a partir do retrato do
+   aparelho e sobe junto no save. Se já estiver na conta, nada muda;
+   apagada pelo usuário, a marca da semeadura
+   (pocketletras_maededeus2027_v1) impede que ela ressuscite. */
+function restoreMaeDeDeusAfterLogin(){
+  /* a cópia presente (deste aparelho ou vinda da conta) passa pelo
+     mesmo reparo das leituras aplicado na abertura */
+  try{ migrateMaeDeDeusReadings(); }catch(e){}
+  if(!maeDeDeusSeedDone() || !deviceSnapshot) return;
+  for(var i=0;i<db.playlists.length;i++){
+    if(norm(db.playlists[i].name)===norm(MAEDEDEUS_NAME)) return;
+  }
+  var dev=JSON.parse(deviceSnapshot);
+  var found=null;
+  (dev.playlists||[]).forEach(function(p){
+    if(found || !p || isMissaList(p)) return;
+    if(norm(p.name)===norm(MAEDEDEUS_NAME)) found=p;
+  });
+  if(found){ db.playlists.unshift(found); save(); try{ migrateMaeDeDeusReadings(); }catch(e){} }
+}
+
 
 
 
