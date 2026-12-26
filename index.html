@@ -499,6 +499,23 @@
   }
   body.legend .about-body p.about-sign{ color:#eec96f; }
   .about-send{ display:block; margin:6px auto 0; }
+  /* ---------- AJUDA / MANUAL (view "ajuda") ----------
+     Restaurada em 25/12/2026: a página existia desde 17/12 e se perdeu
+     na unificação Letras+Cifras de 18/12. Seções sanfona (details/
+     summary) no cartão do tema; no Modo legenda, o cartão escuro de
+     sempre do app. */
+  .ajuda-intro{ font-size:15px; line-height:1.6; margin:0 0 14px; }
+  .ajuda-sec{ border:1px solid var(--line,#e3d3a8); border-radius:14px; background:var(--card,#fffdf6); margin:0 0 10px; overflow:hidden; }
+  body.legend .ajuda-sec{ background:#221a10; border-color:#3a2f1d; }
+  .ajuda-sec summary{ list-style:none; cursor:pointer; padding:14px 16px; font-weight:700; font-size:16px; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .ajuda-sec summary::-webkit-details-marker{ display:none; }
+  .ajuda-sec summary::after{ content:"›"; color:var(--gold); font-size:22px; transform:rotate(90deg); transition:transform .15s; }
+  .ajuda-sec[open ] summary::after{ transform:rotate(-90deg); }
+  .ajuda-body{ padding:0 16px 16px; font-size:14.5px; line-height:1.65; }
+  .ajuda-body p{ margin:0 0 10px; }
+  .ajuda-body ol, .ajuda-body ul{ margin:0 0 10px; padding-left:20px; }
+  .ajuda-body li{ margin-bottom:6px; }
+  .ajuda-sign{ text-align:center; color:var(--gold); margin:16px 0 4px; font-size:13.5px; }
   .about-ok{
     background:#eef7e0; border:1px solid #bcd79a; color:#3f6212; border-radius:12px;
     padding:13px 15px; font-size:15px; font-weight:600; margin:0 0 18px; text-align:center;
@@ -2281,6 +2298,87 @@
   body.legend .moment .row, body.legend .moment .mrow{
     border-bottom-color:#3a2f1d;
   }
+/* ---------- MODO PALCO: a página vira a tela da TV (criado no app de
+     teste em 25/12/2026 e MIGRADO ao oficial na mesma noite, a pedido
+     do Daniel; a tela de conexão da TV carrega o selo de versão de teste) ---------- */
+  /* TODAS as camadas atrás do conteúdo precisam escurecer juntas:
+     html, body E #app. Foi o #app que quebrou a estreia (25/12/2026):
+     ele seguia com background:var(--bg) creme por cima do body escuro,
+     e o texto claro do palco (#f6efdd) sobre o creme ficou ilegível
+     na TV ("Não dá pra ler"). Por isso o palco também redefine as
+     variáveis do tema no body: qualquer camada que use var(--bg) ou
+     var(--text) herda o escuro. A classe palco-on vai no <html> via
+     JS (openPalco/renderPalco) porque CSS não seleciona o pai. */
+  html.palco-on{ background:#16120c; }
+  body.palco-on{ background:#16120c; background-image:none; color:#f6efdd;
+    --bg:#16120c; --bg2:#16120c; --card:#221b10; --card2:#2a2110;
+    --text:#f6efdd; --muted:#cbbd97; --muted2:#a68f5f;
+    --line:#3a2f1d; --line2:#4a3a1c; }
+  body.palco-on #app{ background:#16120c; max-width:none; margin:0; }
+  body.palco-on #topbar, body.palco-on #tabbar, body.palco-on #selbar,
+  body.palco-on #fsRestore, body.palco-on #palcoPill, body.palco-on #undobar,
+  body.palco-on #fpBackdrop, body.palco-on #fontPanel{ display:none !important; }
+  body.palco-on #main{ max-width:none; margin:0; padding:0; }
+  .palco-center{ min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px 22px; gap:6px; color:#f6efdd; }
+  .palco-center p{ font-size:clamp(19px, 3.2vh, 30px); line-height:1.5; margin:4px 0; }
+  .palco-big{ font-size:clamp(44px, 9vh, 84px); line-height:1.1; }
+  .palco-kicker{ font-size:clamp(14px, 2.2vh, 20px); letter-spacing:.28em; text-transform:uppercase; color:#d29a1f; font-weight:700; }
+  .palco-h{ font-size:clamp(28px, 5.4vh, 56px); font-weight:900; margin:6px 0 2px; }
+  .palco-sub{ font-size:clamp(16px, 2.6vh, 24px) !important; opacity:.82; }
+  .palco-qr{ background:#ffffff; padding:18px; border-radius:18px; width:max-content; max-width:86vw; margin:16px auto 4px; line-height:0; }
+  .palco-qr img, .palco-qr canvas{ max-width:100%; height:auto; }
+  .palco-codebig{ font-size:clamp(42px, 10vh, 92px); font-weight:900; letter-spacing:.16em; color:#eec96f; line-height:1.15; }
+  .palco-head{ text-align:center; padding:5vh 5vw 0; }
+  .palco-mom{ display:block; font-size:clamp(14px, 2.4vh, 22px); font-weight:700; letter-spacing:.22em; text-transform:uppercase; margin-bottom:8px; }
+  .palco-title{ font-size:clamp(26px, 4.6vh, 54px); font-weight:900; line-height:1.15; color:#f6efdd; }
+  .palco-artist{ font-size:clamp(17px, 2.8vh, 28px); color:#d9c193; margin-top:4px; }
+  .palco-lyric{ max-width:1240px; margin:0 auto; padding:3vh 5vw 34vh; color:#f6efdd; }
+  /* SEM iluminar/apagar trechos (veredito do Daniel em 25/12/2026):
+     o destaque por estrofe não acompanhava a rolagem e, no fim da
+     música, a última estrofe nunca cruzava a linha do foco — ficava
+     apagada justamente na hora de cantar. Agora TODAS as estrofes
+     ficam em brilho cheio o tempo todo, no branco quente que era do
+     destaque, e a letra só rola seguindo o celular, até o fim. */
+  .palco-stanza{ margin:0 0 1.1em; color:#fff6da; }
+  .palco-stanza p{ white-space:pre-line; margin:0; line-height:1.38; font-weight:600; }
+  .palco-stanza.refrao p{ font-weight:900; }
+  .palco-cifra{ white-space:pre-wrap; word-break:break-word; font-family:ui-monospace, Menlo, Consolas, monospace; line-height:1.55; max-width:1240px; margin:0 auto; padding:3vh 4vw 34vh; color:#f6efdd; }
+  .palco-foot{ text-align:center; padding:0 16px 5vh; font-size:14px; opacity:.4; }
+  .palco-tools{ position:fixed; right:16px; bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:90; display:flex; gap:8px; opacity:.32; transition:opacity .25s; }
+  .palco-tools:hover, .palco-tools:focus-within{ opacity:1; }
+  .palco-tools button{ background:#221b10; color:#f6efdd; border:1.5px solid #4a3a1c; border-radius:999px; padding:9px 16px; font-size:15px; font-weight:700; cursor:pointer; }
+  /* pílula "Palco ligado" no celular (controle): ARRASTÁVEL pelo dedo
+     (pedido do Daniel, 25/12/2026) — ele desloca a pílula para longe
+     de qualquer comando que ela esteja cobrindo, e a posição fica
+     salva neste aparelho (ver palcoPillSavePos/palcoPillApplyPos).
+     Sem posição salva, ela nasce no lugar de sempre: centrada, logo
+     acima da barra de abas (em tela cheia, no rodapé). O toque curto
+     (sem arrastar) NÃO encerra direto: pergunta antes (palcoAskStop).
+     touch-action:none é o que permite arrastar sem rolar a página. */
+  #palcoPill{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--tabh) + 12px); z-index:46; background:#221b10; color:#f6efdd; border:1.5px solid var(--gold2); border-radius:999px; padding:9px 18px; font-size:14.5px; font-weight:700; box-shadow:0 10px 26px rgba(30,20,5,.28); cursor:grab; white-space:nowrap; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #palcoPill.dragging{ cursor:grabbing; opacity:.94; box-shadow:0 16px 34px rgba(30,20,5,.42); }
+  #palcoPill[hidden]{ display:none; }
+  body.fs #palcoPill{ bottom:calc(18px + var(--safe-b)); }
+  .palco-note{ font-size:14.5px; line-height:1.55; opacity:.85; margin:8px 0; }
+  .palco-codebox{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card2); border-radius:12px; padding:12px 16px; margin:10px 0; }
+  .palco-codelbl{ font-size:13px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
+  .palco-code{ font-size:27px; font-weight:900; letter-spacing:.14em; color:var(--gold); }
+  /* ---------- leitor de QR (câmera dentro do app) ---------- */
+  #scanOverlay{ position:fixed; inset:0; z-index:300; background:#000; }
+  #scanOverlay[hidden]{ display:none; }
+  #scanVideo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .scan-frame{ position:absolute; left:50%; top:40%; width:min(74vw, 340px); aspect-ratio:1/1; transform:translate(-50%,-50%); border:3px solid rgba(238,201,111,.95); border-radius:20px; box-shadow:0 0 0 9999px rgba(0,0,0,.48); pointer-events:none; }
+  .scan-ui{ position:absolute; left:0; right:0; bottom:0; padding:18px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .scan-msg{ color:#ffffff; font-size:16.5px; font-weight:600; text-align:center; line-height:1.45; text-shadow:0 1px 8px rgba(0,0,0,.8); max-width:520px; }
+  .scan-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  /* selo VISÍVEL de versão de teste na tela de conexão do palco (#palco):
+     faixa dourada bem legível de longe, acima do QR/código */
+  .palco-testseal{
+    display:inline-block; background:#d29a1f; color:#16120c;
+    font-size:clamp(15px, 2.6vh, 24px); font-weight:900; letter-spacing:.06em;
+    border-radius:999px; padding:8px 22px; margin-bottom:14px;
+    box-shadow:0 6px 22px rgba(210,154,31,.35); text-transform:uppercase;
+  }
 </style>
 </head>
 <body>
@@ -2444,6 +2542,19 @@
   </div>
   <div class="selbar" id="selbar"></div>
   <button id="fsRestore" type="button">Mostrar controles</button>
+  <button id="palcoPill" type="button" hidden aria-label="Palco ligado. Toque para desligar; arraste para mover de lugar.">📺 Palco ligado · Encerrar</button>
+    <div id="scanOverlay" hidden>
+      <video id="scanVideo" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+      <div class="scan-ui">
+        <div class="scan-msg" id="scanMsg">Aponte a câmera para o QR que aparece na TV</div>
+        <div class="scan-btns">
+          <button class="btn" type="button" id="scanType">Digitar o código</button>
+          <button class="btn gold" type="button" id="scanClose">Fechar</button>
+        </div>
+      </div>
+      <canvas id="scanCanvas" hidden></canvas>
+    </div>
   <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
   <div class="overlay pvoverlay" id="pvOverlay"><div class="sheet" id="pvSheet"></div></div>
   <div id="toast"></div>
@@ -2652,7 +2763,7 @@ var KNOWN_KEYS = {};
    i=id da exceção, t=título, a=artista, ta/aa=apelidos de título/artista,
    qa=apelidos de busca, l=id do registro no LRCLIB que a exceção corrige,
    y=letra completa. */
-var EMBEDDED_TRACKS=[{"i":990000001,"t":"Santo","a":"Padre Cleidimar Moreira","ta":[],"aa":[],"qa":[],"l":null,"y":"Santo, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nTu és Santo, tu és Santo, tu és Santo, Senhor!"},{"i":990000002,"t":"Quando Teu Pai Revelou o Segredo a Maria","a":"Musicas Catolicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Quando teu Pai revelou o segredo a Maria\nQue, pela força do Espírito, conceberia\nA ti, Jesus, ela não hesitou logo em responder\nFaça-se em mim, pobre serva, o que a Deus aprouver!\n\nHoje imitando a Maria, que é imagem da Igreja\nNossa família outra vez te recebe e deseja\nCheia de fé, de esperança e de amor, dizer sim a Deus\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nPor um decreto do Pai ela foi escolhida\nPara gerar-te, ó Senhor, que és origem da vida\nCheia do Espírito Santo no corpo e no coração\nFoi quem melhor cooperou com a tua missão.\n\nNa comunhão recebemos o Espírito Santo\nE vem contigo, Jesus, o teu Pai sacrossanto\nVamos agora ajudar-te no plano da salvação\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nNo coração de Maria, no olhar doce e terno\nSempre tiveste na vida um apoio materno\nDesde Belém, Nazaré, só viveu para te servir\nQuando morrias na cruz, tua mãe estava ali.\n\nMãe amorosa da Igreja quer ser nosso auxílio\nReproduzir nos cristãos as feições de teu Filho\nComo ela fez em Caná, nos convida a te obedecer\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nDe outra Mãe, a Igreja, um dia nascemos\nPelo batismo, tua vida imortal recebemos\nSendo fiel, conservou tuas palavras e transmitiu\nA nós, seus filhos amados, e a ti conduziu.\n\nVendo que os homens têm fome de amor e verdade\nTantos são pobres e fracos, sem paz e amizade\nDeste à Igreja a missão de gerar-te nos corações\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!"},{"i":990000003,"t":"Glória, Anjos no Céu","a":"Irmã Míria Therezinha Kolling","ta":[],"aa":[],"qa":[],"l":null,"y":"Glória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nDeus e Pai, nós vos louvamos, adoramos, bendizemos\nDamos glória ao vosso nome, vossos dons agradecemos!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nSenhor nosso, Jesus Cristo, unigênito do Pai\nVós de Deus, Cordeiro Santo, nossas culpas perdoai!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nVós que estais junto do Pai, como nosso intercessor\nAcolhei nossos pedidos, atendei nosso clamor!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nVós somente sois o Santo, o Altíssimo, o Senhor\nCom o Espírito Divino, de Deus Pai no esplendor!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor"},{"i":990000004,"t":"Glória a Deus nos Altos Céus","a":"Irmã Míria Therezinha Kolling","ta":[],"aa":[],"qa":[],"l":null,"y":"Glória a Deus nos altos céus, paz na terra aos seus amados, a vós louvam, Rei celeste, os que foram libertados.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nDeus e Pai nós vos louvamos, adoramos, bendizemos; damos glória ao vosso nome, vossos dons agradecemos.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nSenhor nosso, Jesus Cristo, Unigênito do Pai, vós de Deus Cordeiro Santo, nossas culpas perdoai!\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nVós, que estais junto do Pai, como nosso intercessor, acolhei nossos pedidos, atendei nosso clamor!\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nVós somente sois o Santo, o Altíssimo, o Senhor, com o Espírito Divino, de Deus Pai no esplendor.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!"},{"i":990000005,"t":"Bendito Sejas, Ó Rei da Glória","a":"Padre José Cândido","ta":[],"aa":[],"qa":[],"l":null,"y":"Bendito sejas, ó Rei da glória,\nRessuscitado, Senhor da Igreja!\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nVidas se encontram no altar de Deus,\ngente se doa, dom que se imola.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nMaior motivo de oferenda,\npois o Senhor ressuscitou\npara que todos tivessem vida!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nIrmãos da terra, irmãos do céu,\njuntos cantemos glória ao Senhor.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!"},{"i":990000006,"t":"Venho, Senhor, Oferecer","a":"Maria do Rosário","ta":[],"aa":[],"qa":[],"l":null,"y":"Venho, Senhor, oferecer\nCom esse vinho e esse pão\nTudo que existe em meu ser\nTudo que há em meu coração\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei"},{"i":990000007,"t":"Santo, Senhor Deus do Universo","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Santo, Santo, Santo\nSenhor, Deus do universo\n\nO céu e a terra proclamam\nA Vossa glória\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana\n\nBendito aquele que vem\nEm nome do Senhor\n\nBendito aquele que vem\nEm nome do Senhor\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana"},{"i":990000008,"t":"Eu Sou o Pão da Vida","a":"Musicas Catolicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Eu sou o Pão da vida, o que vem a mim não terá fome.\nO que crê em mim não terá sede,\nninguém vem a mim se meu Pai não o atrair!\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nEu sou o Pão da vida, que se prova e não se sente fome.\nO que sempre beber do meu sangue,\nviverá em mim e terá a vida eterna.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nO pão que eu darei é meu corpo, vida para o mundo.\nO que sempre comer de minha carne,\nviverá em mim como eu vivo no Pai.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nSim, meu Senhor, eu creio que vieste ao mundo a remi-lo,\nque tu és o Filho de Deus\ne que estás aqui, alimentando nossas vidas.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final."},{"i":990000009,"t":"Medley Espírito de Deus e Sala do Trono","a":"Ministério Koinonya de Louvor","ta":[],"aa":[],"qa":[],"l":null,"y":"O Espírito de Deus está aqui\nOperando em nossos corações\nTrazendo Sua vida e poder\nMinistrando Sua graça e amor\n\nOs feridos de alma são curados\nOs cativos e oprimidos livres são\nOs enfermos e doentes são sarados\nPois o Espírito de Deus está aqui\n\nPai eu quero contemplar\nTua glória e majestade\nPai eu quero Te adorar\nEm espírito, em verdade\n\nNão apenas no átrio ou no santo lugar\nEu quero Te entronizar entre os querubins\nOh oh leva-me à sala do trono\nPelo novo e vivo caminho\nPelo sangue de Jesus\nEterno, Sumo Sacerdote\n\nOh oh leva-me à sala do trono\nPra Te adorar, Senhor"},{"i":990000010,"t":"Kyrie Eleison","a":"Comunidade Católica Shalom","ta":["Kyrie Eleisson"],"aa":["Missionario Shalom","Missionário Shalom"],"qa":["kyrie shalom"],"l":null,"y":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão, ó bom Pastor\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison\n\nComo o ladrão perdoado\nEncontro o Paraíso ao teu lado\nLembra-te de mim, pecador por tua cruz\nChriste Eleison\nChriste Eleison\nChriste Eleison\n\nComo a pecadora caída\nDerramo aos teus pés minha vida\nVê as lágrimas do meu coração e salva-me!\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison!"},{"i":990000011,"t":"Bendito, Louvado Seja","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Bendito, louvado seja\nBendito, louvado seja\nO Santíssimo Sacramento\nO Santíssimo Sacramento\n\nOs anjos, todos os anjos\nOs anjos, todos os anjos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém\n\nOs santos, todos os santos\nOs santos, todos os santos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém\n\nOs povos, todos os povos\nOs povos, todos os povos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém"},{"i":990000012,"t":"O Pão da Vida","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Na comunhão Jesus se dá no pão\nO cordeiro imolado é refeição\nNosso alimento de amor e salvação\nEm torno desse altar somos irmãos\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nToma e come, isto é o meu corpo\nQue do trigo se faz pão, é refeição\nNa eucaristia o vinho se torna sangue\nVerdadeira bebida, nossa alegria\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor"},{"i":990000013,"t":"Terra Seca","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":["terra seca"],"l":null,"y":"Somente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\n\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\n\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar"},{"i":990000014,"t":"Em Teu Altar","a":"Ministério Adoração e Vida","ta":[],"aa":[],"qa":["em teu altar"],"l":null,"y":"Diante de Tua presença me encontro, Senhor\nDeus infinito\nO Teu olhar me acompanha e sabes quem sou\nAo enxergar Tua grandeza e minha pequenez\nEu reconheço\nQue minha história é nada sem o Teu amor\n\nPor isso venho Te buscar\nPorque eu preciso, meu Deus\nEm Teus braços estar\nMorar em Teu coração\nE entregar-me a Ti, inteiramente\n\nMe abandonarei em Ti, Senhor\nEm Ti repousarei\nA Tua ternura me acolhe\nUm refúgio seguro encontrei\nO meu coração venho a Ti render\nToma meu ser, meu querer\nRecebe, Senhor, minha vida\nComo prova viva de amor\nEm Teu altar, Senhor\n\nPor isso venho Te buscar\nPorque eu preciso, meu Deus\nEm Teus braços estar\nMorar em Teu coração\nE entregar-me a Ti, inteiramente\n\nMe abandonarei em Ti, Senhor\nEm Ti repousarei\nA Tua ternura me acolhe\nUm refúgio seguro encontrei\nO meu coração venho a Ti render\nToma meu ser, meu querer\nRecebe, Senhor, minha vida\nComo prova viva de amor\nEm Teu altar, Senhor"},{"i":990000015,"t":"Sacramento da Comunhão","a":"Diácono Nelsinho Corrêa","ta":[],"aa":[],"qa":[],"l":null,"y":"Senhor, quando Te vejo\nNo sacramento da comunhão\nSinto o céu se abrir e uma luz a me atingir\nEsfriando minha cabeça e esquentando meu coração\n\nSenhor, graças e louvores\nSejam dadas a todo momento\nQuero Te louvar na dor, na alegria e no sofrimento\nE se em meio à tribulação, eu me esquecer de Ti\nIlumina minhas trevas com Tua luz\n\nJesus, fonte de misericórdia que jorra do templo\nJesus, o Filho da Rainha\nJesus, rosto Divino do homem\nJesus, rosto humano de Deus\n\nChego muitas vezes em Tua casa, meu Senhor\nTriste, abatido, precisando de amor\nMas depois da comunhão Tua casa é meu coração\nEntão, sinto o Céu dentro de mim\n\nNão comungo porque mereço\nIsso eu sei, oh, meu Senhor\nComungo pois preciso de Ti\nQuando faltei à missa, fugia de mim e de Ti\nMas agora eu voltei, por favor, aceita-me"},{"i":990000016,"t":"Mística Sublime","a":"Colo de Deus","ta":[],"aa":[],"qa":["mistica sublime"],"l":12980115,"y":"Mística sublime, Te receber\nTer comunhão\nTer correndo em mim Teu sangue, Deus\nEstou em comunhão\n\nAlguém dirá que um Deus tão grande assim\nNão se dará por mim?\nO que os meus olhos veem\nNão é o que minh'alma diz\n\nMística sublime, Te receber\nE ter comunhão\nTer correndo em mim Teu sangue, Deus\nEstou em comunhão, oh\n\nAlguém dirá que um Deus tão grande assim\nNão se dará por mim?\nO que os meus olhos veem\nNão é o que minh'alma diz, e ela diz\n\nJá não é mais vinho, não\nÉ o sangue do meu Deus\nJá não é mais pão aqui\nÉ o corpo do meu Amor\nDo meu Amor\n\nNesse lugar eu posso dizer\nQue estás dentro de mim\nE eu dentro de você\n\nNesse lugar eu posso dizer\nQue estás dentro de mim\nE eu dentro de você\n\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\nEu dentro de você\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\n\nAgora nós dois somos um\nAgora nós dois somos um\nAgora nós dois somos um (oh oh)\nAgora nós dois somos um, um\n\nSomos um\nSomos um\nSomos um\nEu e você\nSó eu e você\nSomos um\nSomos um\nSomos um, somos um\nOh, oh, oh"},{"i":990000017,"t":"Abraço de Pai","a":"Ministério Adoração e Vida","ta":[],"aa":[],"qa":["abraco de pai"],"l":null,"y":"Quanto eu esperei\nAnsioso queria te ver\nE te falar o que há em mim\nJá não podia me conter\n\nMe decidi, Senhor\nHoje quero rasgar meu viver\nE te mostrar meu coração\nTudo o que tenho e sou\n\nE por mais que me falem, não vou desistir\nEu sei que nada sou! Por isso estou aqui\nMas eu sei que o amor que o Senhor tem por mim\nÉ muito mais que o meu, sou gota derramada no mar\n\nQuanto tempo também o Senhor me esperou\nNas tardes encontrou saudade em meu lugar\nMas ao me ver na estrada ao longe voltar\nNum salto se alegrou e foi correndo me encontrar\n\nE não me perguntou nem por onde eu andei\nDos bens que eu gastei, mais nada me restou\nMas olhando em meus olhos somente me amou\nE ao me beijar me acolheu num abraço de pai"},{"i":990000018,"t":"Cura, Senhor","a":"Padre Antônio Maria","ta":[],"aa":[],"qa":["cura senhor"],"l":null,"y":"Vamos, Jesus, passear na minha vida\nQuero voltar aos lugares em que fiquei só\nQuero voltar lá contigo, vendo que estavas comigo\nQuero sentir teu amor a me embalar\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nQuando a lembrança me faz adormecer\nSabes que a espada da dor entra eu meu ser\nTu me carregas nos braços, leva-me com teu abraço\nSinto minha alma chorar, junto de Ti\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nTantas lembranças eu quero esquecer\nDeixa um vazio em minha alma, em meu viver\nToma, Senhor, meu espaço, te entrego todo o cansaço\nQuero acordar com tua paz a me aquecer\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir"},{"i":990000019,"t":"Te Louvo em Verdade","a":"Rosa de Saron","ta":[],"aa":["Padre Marcelo Rossi"],"qa":[],"l":20248046,"y":"Mesmo na tempestade\nMesmo que se agite o mar\nTe louvo\n\nTe louvo em verdade\n\nMesmo longe dos meus\nMesmo na solidão\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nMesmo que me falte as palavras\nMesmo que eu não saiba louvar\nTe louvo\nTe louvo em verdade\n\nMesmo que me falte as palavras\nAinda que eu não saiba louvar\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nOh, oh, oh-oh!\nOh-oh-oh!"},{"i":990000020,"t":"Deixa Deus Sonhar em Ti","a":"Frei Gilson","ta":[],"aa":[],"qa":[],"l":null,"y":"Deixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nDeixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\n\nDeixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\nSegue além"},{"i":990000021,"t":"Eu Seguirei","a":"Frei Gilson","ta":[],"aa":[],"qa":["eu seguirei"],"l":null,"y":"Eu vou deixar-me guiar\nE me abandonar no teu querer\nPreciso fazer a tua vontade\nEm minha vida\n\nPara onde eu irei?\nEm quem me apoiarei?\nPara onde eu irei?\nEm quem me apoiarei?\n\nEu seguirei\nEu irei aonde fores, senhor\nEu seguirei\nEu irei aonde fores, senhor\n\nTua graça me basta\nTeu amor me sustenta\nTua graça me basta\nTeu amor me sustenta\n\nEu te seguirei, eu te seguirei\nEu te seguirei\nEu te seguirei, eu te seguirei\nEu te seguirei"},{"i":990000022,"t":"Acaso Não Sabeis","a":"Flávio Vitor Jr.","ta":[],"aa":[],"qa":["acaso nao sabeis"],"l":null,"y":"Eu me consagro a ti\nMãe de Deus e minha\nEu me consagro a ti\nMestra e rainha\n\nEu me consagro a ti\nMãe de Deus e minha\nEu me consagro a ti\nMestra e rainha\n\nAcaso não sabeis\nQue eu sou da Imaculada\nAcaso não sabeis\nTenho uma advogada\n\nSó quem já foi órfão\nSabe o valor do amor de mãe\nSó quem já foi órfão\nSabe o valor do colo de mãe\n\nSó quem já foi órfão\nSabe o valor do amor de mãe\nSó quem já foi órfão\nSabe o valor do colo de mãe"},{"i":990000023,"t":"O Céu Se Abre","a":"Walmir Alencar","ta":[],"aa":[],"qa":[],"l":null,"y":"Hoje o céu se abre pra derramar\nSobre os corações toda a graça do pai\nEu também quero me derramar\nDe todo o meu coração nos braços do pai\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\n\nHoje o céu se abre pra derramar\nSobre os corações toda a graça do pai\nEu também quero me derramar\nDe todo o meu coração nos braços do pai\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\n\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\n\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim"},{"i":990000024,"t":"Senhor, Que Vieste Salvar","a":"Padre Cândido","ta":[],"aa":[],"qa":[],"l":null,"y":"Senhor, que vieste salvar os corações arrependidos:\n\nPiedade, piedade, piedade de nós! (bis)\n\nÓ Cristo, que vieste chamar os pecadores humilhados:\n\nPiedade, piedade, piedade de nós! (bis)\n\nSenhor, que intercedeis por nós junto a Deus Pai, que nos perdoa:\n\nPiedade, piedade, piedade de nós! (bis)"},{"i":990000025,"t":"Kyrie Eleison, Jmj 2013","a":"Samara e Rodrigo","ta":["Kyrie Eleisson","Kyrie Eleison"],"aa":["JMJ"],"qa":["kyrie jmj","kyrie eleison jmj","kyrie eleison samara","samara e rodrigo"],"l":13922827,"y":"Senhor, que viestes salvar\nOs corações arrependidos\n\nKyrie eleison, eleison, eleison\nKyrie eleison, eleison, eleison\n\nÓ Cristo, que viestes chamar\nOs pecadores humilhados\n\nChriste eleison, eleison, eleison\nChriste eleison, eleison, eleison\n\nSenhor, que intercedeis por nós\nJunto a Deus pai que nos perdoa\n\nKyrie eleison, eleison, eleison\nKyrie eleison, eleison, eleison"},{"i":990000027,"t":"Cordeiro de Deus","a":"Comunidade Shalom","ta":[],"aa":["Comunidade Católica Shalom"],"qa":["cordeiro de deus shalom"],"l":null,"y":"Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz"},{"i":990000026,"t":"Compadece-te","a":"Santa Missa Jovem","ta":[],"aa":[],"qa":["compadece"],"l":null,"y":"Senhor, tem piedade.\nSenhor, tem piedade de nós.\nCompadece-te, Senhor, tem piedade.\n\nCristo, tem piedade.\nCristo, tem piedade de nós.\nCompadece-te, Cristo, tem piedade.\n\nSenhor, tem piedade.\nSenhor, tem piedade de nós.\nCompadece-te, Senhor, tem piedade."},{"i":990000028,"t":"Feliz com Jesus","a":"Mensagem Brasil","ta":[],"aa":[],"qa":["feliz com jesus"],"l":null,"y":"Passe a ser mais feliz tendo amor por Jesus\nVem viver, viver bem, vida igual assim não tem\n\nVocê vai ter o que Ele prometeu\nA vida eterna lhe dará\n\nMeu amigo, venha logo ter Jesus no coração\nEle prometeu e lhe dará a salvação\n\nVenha andar ao lado do Senhor\nNão seja ovelha sem pastor\nDeixe-se encontrar\n\nPare,\npense muito bem\nSomente Jesus lhe convém\nA ti nada faltará\nSe a Ele você se juntar\n\nPasse a ser mais feliz com Jesus"},{"i":990000029,"t":"Pelos Prados e Campinas Salmo 22","a":"Padre Zezinho","ta":[],"aa":[],"qa":["pelos prados e campinas","pelos prados"],"l":12368408,"y":"Pelos prados e campinas verdejantes, eu vou\nÉ o Senhor que me leva a descansar\nJunto às fontes de águas puras repousantes, eu vou\nMinhas forças o Senhor vai animar\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nNos caminhos mais seguros, junto d'Ele eu vou\nE pra sempre o Seu nome eu honrarei\nSe eu encontro mil abismos nos caminhos, eu vou\nSegurança sempre tenho em suas mãos\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nNo banquete em sua casa muito alegre, eu vou\nUm lugar em Sua mesa me preparou\nEle unge minha fronte e me faz ser feliz\nE transborda a minha taça em Seu amor\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nBem a frente do inimigo, confiante eu vou\nTenho sempre, o Senhor junto de mim\nSeu cajado me protege, e eu jamais temerei\nSempre junto do Senhor eu estarei\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará"},{"i":990000030,"t":"A Barca","a":"Eugenio Jorge","ta":[],"aa":[],"qa":["a barca"],"l":14045292,"y":"Tu te abeiraste na praia\nNão buscaste nem sábios, nem ricos\nSomente queres que eu te siga\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu sabes bem que em meu barco\nEu não tenho nem ouro nem espadas\nSomente redes e o meu trabalho\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu minhas mãos solicitas\nMeu cansaço, que a outros descanse\nAmor que almeja seguir amando\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia, eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu, pescador de outros lagos\nÂnsia eterna de almas que esperam\nBondoso amigo, que assim me chamas\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar"},{"i":990000031,"t":"Este Pranto em Minhas Mãos","a":"Eugenio Jorge","ta":[],"aa":[],"qa":["este pranto"],"l":14045559,"y":"Muito alegre eu te pedi o que era meu partir\nUm sonho tão normal\nDissipei meus bens e o coração também\nNo fim meu mundo era irreal\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\n\nMil amigos conheci disseram adeus caiu, a solidão em mim\nUm patrão cruel levou-me a refletir\nMeu pai não trata um servo assim\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\n\nNem deixaste-me falar da ingratidão\nMorreu no abraço, o mal que eu fiz\nFesta, roupa nova, o anél, sandália aos pés\nVoltei a vida, sou feliz\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\nConfiei no teu amor e voltei, sim aqui é meu lugar"},{"i":990000032,"t":"Sonda-Me","a":"Padre Marcelo Rossi","ta":[],"aa":[],"qa":["sonda-me","sonda me"],"l":18367155,"y":"Senhor eu sei que tu me sondas\nSei também que me conheces\nSe me assento ou me levanto\n\nConheces meus pensamentos\n\nQuer deitado ou quer andando\nSabes todos os meus passos\nE antes que haja em mim palavras\nSei que em tudo me conheces\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nDeus, tu me cercaste em volta\nTuas mãos em mim repousam\nTal ciência, é grandiosa\nNão alcanço de tão alta\n\nSe eu subo até ao céu\nSei que ali também te encontro\nSe no abismo está minha alma\nSei que ali também me amas\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas"},{"i":990000033,"t":"Majestosa Eucaristia","a":"Anjos de Resgate","ta":["Magestosa Eucaristia"],"aa":[],"qa":[],"l":null,"y":"Ao abrir meus olhos no altar\nVi o cálice sagrado com o sangue de Jesus\nE de dentro desse mesmo cálice subia\nMajestosa eucaristia\n\nEm tua presença eu me sinto\nUm mendigo sentado à mesa de um rei\nE sem ter como pagar tamanha refeição\nSó posso dar-te eterna gratidão\nO cálice e a hóstia eram um\nO meu desejo também era, com ele, ser um\n\nSer um só coração, meu senhor\nO mesmo sangue nas veias, senhor\nEstando unido a ti, esquecer-me de mim\nConceder que eu fique eternamente assim\n\nEm tua presença eu me sinto\nUm mendigo sentado à mesa de um rei\nE sem ter como pagar tamanha refeição\nSó posso dar-te eterna gratidão\nO cálice e a hóstia eram um\nO meu desejo também era, com ele, ser um\n\nSer um só coração, meu senhor\nO mesmo sangue nas veias, senhor\nTua carne em minha carne, senhor\nO teu sangue em meu sangue, senhor\nEstando unido a ti, esquecer-me de mim\nConceder que eu fique eternamente assim"},{"i":990000034,"t":"Amar-te Mais","a":"Comunidade Católica Shalom","ta":[],"aa":["Davidson Silva"],"qa":["amar te mais"],"l":15103107,"y":"Amar te mais que a mim mesmo.\nAmar te mais que tudo que há aqui.\nAmar te mais que aos mais queridos.\nAmar te e dar a vida só por ti.\n\nCom minhas forças\nCom minha alma\nDe todo o coração viverei eu só pra Te amar\nAmar-Te\nAmar-Te\nAmar-Te e dar a vida só por Ti"},{"i":990000035,"t":"Eu Te Levantarei","a":"Frei Gilson","ta":[],"aa":[],"qa":["eu te levantarei"],"l":null,"y":"Eu te levantarei\nEu te levantarei\nFilho amado, filho querido\n\nRestituirei tuas forças\nE te atrairei a mim\nE te darei novas vestes, filho amado"},{"i":990000036,"t":"Grande é o Senhor","a":"Adhemar de Campos","ta":[],"aa":[],"qa":[],"l":null,"y":"Grande é o Senhor e mui digno de louvor\nNa cidade do nosso Deus, Seu santo monte\nAlegria de toda a Terra\n\nGrande é o Senhor em quem nós temos a vitória\nE que nos ajuda contra o inimigo\nPor isso diante dEle nos prostramos\n\nQueremos o Teu nome engrandecer\nE agradecer-Te por Tua obra em nossas vidas\nConfiamos em Teu infinito amor\nPois só Tu és o Deus eterno\nSobre toda Terra e Céu"},{"i":990000037,"t":"Noites Traiçoeiras","a":"Thiago Brado","ta":["Deus Está Aqui (Noites Traiçoeiras)"],"aa":["Padre Marcelo Rossi"],"qa":["noites traicoeiras"],"l":12988240,"y":"Deus está aqui nesse momento\nSua presença é real em meu viver\nEntregue sua vida e seus problemas\nFale com Deus, ele vai ajudar você\n\nOh, oh\nDeus te trouxe aqui\nPara aliviar os seus sofrimentos\n\nOh, oh\nÉ ele o autor da fé, do princípio ao fim\nEm todos seus momentos\n\nE ainda se vier noites traiçoeiras\nSe a cruz pesada for, Cristo estará contigo\nO mundo pode até fazer você chorar\nMas Deus te quer sorrindo\n\nSeja qual for o seu problema\nFale com Deus, ele vai ajudar você\nApós a dor vem a alegria\nPois Deus é amor e não te deixará sofrer"},{"i":990000038,"t":"Manda Teus Anjos","a":"Anjos de Resgate","ta":[],"aa":[],"qa":["manda teus anjos"],"l":null,"y":"Manda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nManda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nEnvia também Teu Espírito de paz e amor\nO meu coração tem sede do meu Criador\nEnvia, Senhor, os Teus anjos pra nos resgatar\nPra nos proteger de todo mal, para nos guiar, Senhor\n\nManda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nQuando acordo olho o céu e canto o meu louvor\nDe todas as manhãs Tu és o meu Senhor\nLevantai-nos, ó meu Deus, e estende Tuas mãos\nTu és o meu refúgio nas minhas opressões, Senhor\n\nConfio em Vós\nRevele Tua face para nós\nLevanta-te\nE põe o Teu escudo sobre nós\n\nManda Teus anjos\nManda Teus anjos sobre nós (manda, Senhor, e manda, Senhor)\nE abençoa todos que esperam em Vós (esperam em vós)\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar (Te louvar, Senhor)\nA Te louvar e glorificar (a Te louvar)\nA Te louvar e Te amar"},{"i":990000039,"t":"Maria de Nazaré","a":"Padre Marcelo Rossi","ta":[],"aa":["Pe Zezinho","Padre Zezinho"],"qa":["maria de nazare"],"l":3504715,"y":"Maria de Nazaré\nMaria me cativou\nFez mais forte a minha fé\nE por filho me adotou\n\nÀs vezes eu paro e fico a pensar\nE sem perceber me vejo a rezar\nO meu coração se põe a cantar\nPra virgem de Nazaré\n\nMenina que Deus amou e escolheu\nPra mãe de Jesus, o filho de Deus\nMaria que o povo inteiro elegeu\nSenhora e mãe do céu\n\nAve Maria\nAve Maria\nAve Maria\nMãe de Jesus\n\nMaria que eu quero bem\nMaria do puro amor\nIgual à você, ninguém\nMãe pura do meu senhor\n\nEm cada mulher que a terra criou\nUm traço de Deus, Maria deixou\nUm sonho de mãe, Maria plantou\nPro mundo encontrar a paz\n\nMaria que fez o Cristo falar\nMaria que fez Jesus caminhar\nMaria que só viveu pra seu Deus\nMaria do povo meu\n\nAve Maria\nAve Maria\nAve Maria\nMãe de Jesus"},{"i":990000040,"t":"Maria de Deus, Nossa Senhora da Paz","a":"Padre Marcelo Rossi","ta":[],"aa":[],"qa":[],"l":null,"y":"É bom estarmos juntos\nNesta mesa do Senhor\nE sentirmos Sua presença\nNo calor do nosso irmão\n\nDeus nos reúne aqui\nEm um só espírito\nE um só coração\nToda família vem\nNão falta ninguém nesta comunhão\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nMaria, nossa Mãezinha\nNos convida à união\nSua presença nos une\nFaz-nos sempre mais irmãos\n\nNossa Senhora, escuta\nO nosso silêncio, a nossa oração\nE apresenta o Filho\nQue se dá no vinho\nQue se dá no pão\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus"},{"i":990000041,"t":"A Escolhida","a":"Músicas Católicas","ta":[],"aa":[],"qa":["a escolhida"],"l":null,"y":"Uma entre todas foi a escolhida\nFoste tu Maria a serva preferida\nMãe do meu Senhor\nMãe do meu Salvador\n\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás\n\nRoga pelos pecadores desta terra\nRoga pelo povo que em seu Deus espera\nMãe do meu Senhor\nMãe do meu Salvador\n\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás"},{"i":990000042,"t":"Eu Navegarei","a":"Eugenio Jorge","ta":[],"aa":["Canção Nova"],"qa":["eu navegarei"],"l":14199472,"y":"Eu navegarei\nDo oceano do espírito\nE ali adorarei ao Deus de meu amor\n\nEspírito, espírito\nQue desce como fogo\nVem como em Pentecostes\nE enche-me de novo\n\nEu adorarei\nAo Deus da minha vida\nQue me compreendeu\nSem nenhuma explicação\n\nEu servirei\nAo meu Deus fiel\nAo meu libertador\nAquele que venceu"},{"i":990000043,"t":"Vem, Vem, Vem, Espírito Santo","a":"Eliana Ribeiro","ta":["Vem, vem, vem Espirito santo"],"aa":[],"qa":[],"l":null,"y":"Vem, vem, vem, Espírito Santo,\ntransforma minha vida, quero renascer\n\nQuero abandonar-me em teu amor.\nEncharcar-me em seus rios senhor.\nDerrubar as barreiras em meu coração.\n\nQuero abandonar-me em teu amor.\nEncharcar-me em seus rios senhor.\nDerrubar as barreiras em meu coração.\n\nVem, vem, vem, Espírito Santo,\ntransforma minha vida, quero renascer"},{"i":990000044,"t":"Tão Sublime Sacramento","a":"Eugenio Jorge","ta":["Tão sublime"],"aa":["Padre Zezinho"],"qa":["tao sublime"],"l":12720041,"y":"Tão sublime sacramento adoremos neste altar\nPois o antigo testamento deu ao novo seu lugar\nVenha a fé, por suplemento, os sentidos completar\n\nAo eterno pai cantemos e a Jesus, o salvador\nE ao espírito exaltemos, na trindade eterno amor\nAo Deus Uno e Trino demos a alegria do louvor\nAmém! Amém!"},{"i":990000045,"t":"A Nós Descei Divina Luz","a":"Eugênio Jorge","ta":[],"aa":["Padre Zezinho"],"qa":[],"l":42110083,"y":"A nós descei, Divina Luz\nA nós descei, Divina Luz\nEm nossas almas acendei\nO amor, o amor de Jesus\nEm nossas almas acendei\nO amor, o amor de Jesus\n\nVós sois a alma da Igreja\nVós sois a vida, sois o amor\nVós sois a graça benfazeja\nQue nos irmana no Senhor\nVós sois a graça benfazeja\nQue nos irmana no Senhor\n\nDivino Espírito descei\nOs corações vinde inflamar\nE as nossas almas preparar\nPara o que Deus nos quer falar\nE as nossas almas preparar\nPara o que Deus nos quer falar\n\nA nós descei, Divina Luz\nA nós descei, Divina Luz\nEm nossas almas acendei\nO amor, o amor de Jesus\nEm nossas almas acendei\nO amor, o amor de Jesus\n\nSenhor, vem...\nVem sobre nós, ó Senhor\nA nós...\nA nós vem ser divina luz\nVem com a tua graça...\nVem com teu amor, Senhor\nÒ vem..."},{"i":990000046,"t":"Vigia Esperando a Aurora","a":"Monsenhor Jonas Abib","ta":[],"aa":[],"qa":[],"l":null,"y":"Vigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nAo longe, um galo vai cantar seu canto\nO Sol, no céu, vai estender seu manto\nNa madrugada eu estarei desperto\nQue já vem perto o dia do Senhor\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nA minha voz vai acordar meu povo\nLouvando a Deus que faz um mundo novo\nNão vou ligar se a madrugada é fria\nQue um novo dia logo vai chegar\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nSe é noite escura, acendo a minha tocha\nDentro do peito o Sol já desabrocha\nFilho da luz, não vou dormir: Vigio\nAo mundo frio vou levar o amor!\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor"},{"i":990000047,"t":"Te Amarei","a":"Padre Zezinho","ta":["Te Amarei Senhor"],"aa":[],"qa":["te amarei"],"l":null,"y":"Me chamaste para caminhar na vida contigo\nDecidi para sempre seguir-Te, não voltar atrás\nMe puseste uma brasa no peito e uma flecha na alma\nÉ difícil, agora, viver sem lembrar-me de Ti\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)\n\nEu pensei muitas vezes calar e não dar nem resposta\nEu pensei na fuga esconder-me, ir longe de Ti\nMas tua força venceu e ao final eu fiquei seduzido\nÉ difícil agora viver sem saudades de Ti\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)\n\nOh, Jesus, não me deixes jamais caminhar solitário\nPois conheces a minha fraqueza e o meu coração\nVem, ensina-me a viver a vida na Tua presença\nNo amor dos irmãos, na alegria, na paz, na união\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)"},{"i":990000048,"t":"Podes Reinar","a":"Eliana Ribeiro","ta":[],"aa":[],"qa":["podes reinar"],"l":41016641,"y":"Senhor, eu sei que é teu este lugar\nTodos querem te adorar, toma tua direção\nSim, ó vem, oh santo espírito os espaços preencher\nReverência à tua voz vamos fazer\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\n\nVisita cada irmão ó meu Senhor\nDá-lhes paz interior e razões pra te louvar\nDesfaz todas as tristezas, incertezas, desamor\nGlorifica o teu nome, ó meu Senhor\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\nReina, Senhor neste lugar\nReina, Senhor neste lugar"},{"i":990000049,"t":"Porque Ele Vive","a":"Padre Fábio de Melo","ta":[],"aa":[],"qa":["porque ele vive"],"l":null,"y":"Deus enviou Seu filho amado\nPara morrer no meu lugar\nNa cruz, pagou por meus pecados\nMas o sepulcro vazio está, porque Ele vive\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está\n\nUm dia eu vou cruzar os rios\nE verei, então, um céu de luz\nE verei que lá, em plena glória\nVitorioso, vive e reina o meu Jesus\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está"},{"i":990000050,"t":"Imaculada, Maria de Deus","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Imaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nUm coração que era sim para a vida\nUm coração que era sim para o irmão\nUm coração que era sim para Deus\nReino de Deus renovando este chão\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nOlhos abertos pra sede do povo\nPasso bem firme que o medo desterra\nMãos estendidas que os tronos renegam\nReino de Deus que renova esta terra\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nFaça-se, ó Pai, Vossa plena vontade\nQue os nossos passos se tornem memória\nDo amor fiel que Maria gerou\nReino de Deus atuando na história\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz"},{"i":990000051,"t":"Santa, Mais Que Tudo Santa","a":"Agnus Dei","ta":[],"aa":[],"qa":[],"l":null,"y":"Santa, mais que tudo santa\nFez do seu ser moradia de Deus\nTão mulher, mãe da esperança\nForça orante, fez a luz nascer\n\nSanta, santa Maria\nSeguro aos olhos teus\nSigo o meu caminhar\nSanta, santa Maria\nRogai a Deus por nós\n\nVeja, esse mundo meu\nPouco difere do Maria conheceu\nTerra e ser, amor profundo\nSolo fecundo onde o amor venceu\n\nSanta, santa Maria\nSeguro aos olhos teus\nSigo o meu caminhar\nSanta, santa Maria\nRogai a Deus por nós"},{"i":990000052,"t":"Kyrie Eleison","a":"Edmilson Aparecido","ta":[],"aa":[],"qa":[],"l":null,"y":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão\nÓ bom pastor\nKyrie eleison\nKyrie eleison\nKyrie eleison\n\nComo o ladrão perdoado\nEncontro o paraíso ao Teu lado\nLembra-Te de mim\nPecador por Tua cruz\nChriste eleison\nChriste eleison\nChriste eleison\n\nComo a pecadora caída\nDerramo aos Teus pés minha vida\nVê as lagrimas do meu coração\nE salva-me\nKyrie eleison\nKyrie eleison\nKyrie eleison"},{"i":990000053,"t":"Consagração a Nossa Senhora","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":13428796,"y":"Ó, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém\n\nÓ, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém"},{"i":990000054,"t":"Perfume","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nTeu perfume me atrai! Vou me aproximar!\nNão sei mais viver distante de onde eu nasci pra estar\nSei que existe um lugar onde eu quero habitar\nOnde minha vida é derramada\nComo sacrifício no alta_______ar!\n\n[Segunda Parte]\nO perfume que eu... hoje trago a Ti\nÉ de um vaso quebrado e derramado aos Teus pés\nMas de tanto ficar... diante de Ti\nEu perco meu cheiro e exalo\nO Teu perfume em mi --- im!\n\n[Refrão]\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\n\n[Pós refrão]\nTeu perfume eu exalo\nToda vez que eu me derramo, e eu\nTe conheço mais!\nE quanto mais eu me derramo\nMais percebo que Te amo!\nMais aumenta o meu amor!\n\n[Refrão]\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!"},{"i":990000055,"t":"Jardim","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nSenhor, já posso ouvir a Tua voz\nE os Teus passos a se aproximar de mim\nSe aproximar de mim\nSenhor, eu sei que digno eu não sou\nMas eu preciso tanto ouvir a Tua voz\nDizendo, vem\n\n[Ponte]\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\n\n[Ponte]\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais"},{"i":990000056,"t":"99 Ovelhas","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nNão compreendo como me acolhes\nE não entendo como me escolhes\nSe o meu amor ainda é tão pequeno\nNoventa e nove estão no aprisco\nE só tem uma correndo risco\nNão valeria a pena se arris_____car\nNão compreendo como me acolhes\nE não entendo como me escolhes\nSe o meu amor ainda é tão pequeno\nNoventa e nove estão no aprisco\nE só tem uma correndo risco\nNão valeria a pena se arris_____car\n\n[Ponte]\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\n\n[Refrão]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou\n\n[Ponte]\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\n\n[Refrão]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou\n\n[Refrão Final]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou"},{"i":990000057,"t":"Essência de Deus","a":"João Alexandre","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nO mundo há de passar e toda profeci____a\nOs dons, as línguas e tudo mais que existir\n\n[Segunda Parte]\nPorém como aquele que foi\nHoje é e pra sempre há de ser\nO amor é a essência de Deus\nE pra sempre também vai viver\n\n[Refrão]\nBondoso e sem rancor\nFiel e consci______en__te\nHumilde e sofredor\nEspera tão so_____men__te\nJusto e verdadeiro\nTudo suporta e tudo crê\nTão puro e perfeito é o amor\nNão busca interesse ou favor\nMistério, expressão, vida e luz\nDo Senhor\n\n[Primeira Parte]\nSe eu pudesse saber\ndestinos ou futuros\nFazer mover as montanhas\nCom minha fé\n\n[Segunda Parte - Variação]\nSe eu pudesse falar\nQualquer língua\nEm qualquer lugar\nE desse os meus bens aos mais pobres\nOu morresse em favor de alguém\n\n[Refrão]\nSe não tivesse amor\nDe nada vale_____ri______a\nSe não tivesse amor\nProveito algum teri________a\nFrio e sem razão\nA vida, então, passaria\nVazio seria o falar\nUm sino que insiste a tocar\nSe dentro de mim\nNão vales________se o amor\nSe dentro de mim não vales________se\nO amor"},{"i":990000058,"t":"Deixa a Luz do Céu Entrar","a":"Padre Marcelo Rossi","ta":[],"aa":["Gabriel Arreguy","Luiz de Carvalho"],"qa":["deixa a luz do ceu entrar"],"l":12978931,"y":"Tu anseias, eu bem sei, por salvação\nTens desejo de banir a escuridão\nAbre, pois, de par em par teu coração\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nCristo, a luz do céu em ti quer habitar\nPara as trevas do pecado dissipar\nTeu caminho e coração iluminar\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nQue alegria andar ao brilho desta luz\nVida eterna e paz no coração produz\nOh, aceita agora o salvador Jesus\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar"},{"i":990000059,"t":"Oferta de Amor","a":"Ministério Koinonya de Louvor","ta":[],"aa":["Nelson Ned"],"qa":["oferta de amor"],"l":12974183,"y":"Venho, senhor, minha vida oferecer\nComo oferta de amor e sacrifício\nQuero minha vida, a ti entregar\nComo oferta viva em teu altar\n\nVenho, senhor, minha vida oferecer\nComo oferta de amor e sacrifício\nQuero minha vida, a ti entregar\nComo oferta viva em teu altar\n\nPois pra te adorar foi que eu nasci\nCumpre em mim (cumpre em mim)\nTeu querer (teu querer)\nFaz o que está em teu coração\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, senhor\n\nPois pra te adorar foi que eu nasci\nCumpre em mim (cumpre em mim)\nTeu querer (teu querer)\nFaz o que está em teu coração\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, senhor\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, estar ao teu lado\nEstar ao teu lado, senhor"},{"i":990000060,"t":"A Ti, Meu Deus","a":"João Morada","ta":[],"aa":["Padre Agnaldo José"],"qa":["a ti meu deus"],"l":13109209,"y":"A ti, meu Deus\nElevo meu coração\nElevo as minhas mãos\nMeu olhar, minha voz\n\nA ti, meu Deus\nEu quero oferecer\nMeus passos e meu viver\nMeus caminhos, meu sofrer\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nA ti, meu Deus\nQue és bom e que tens amor\nAo pobre, ao sofredor\nVou servir e esperar\n\nEm ti, senhor\nHumildes se alegrarão\nCantando a nova canção\nDe esperança e de paz\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nEu quero sentir o calor de tuas mãos\nEu quero sentir o calor de tuas mãos"},{"i":990000061,"t":"Sobe a Jerusalém","a":"Waldeci Braga","ta":[],"aa":["Padre Thiago"],"qa":["sobe a jerusalem"],"l":12977850,"y":"Sobe a Jerusalém, Virgem oferente sem igual\nVai apresenta ao Pai, teu Menino: luz que chegou no natal\nE, junto à sua cruz, quando Deus morrer fica de pé\nSim, ele te salvou, mas o ofereceste por nós com toda fé\n\nNós vamos renovar este sacrifício de Jesus\nMorte e ressurreição, vida que brotou de sua oferta na cruz\nMãe, vem nos ensinar a fazer da vida uma oblação\nCulto agradável a Deus é fazer a oferta do próprio coração"},{"i":990000062,"t":"Ele É Poderoso","a":"Grupo Prisma","ta":[],"aa":["Prisma Brasil"],"qa":["ele e poderoso"],"l":13208873,"y":"Jesus Cristo, poderoso és\nPra tornar completo todo meu viver\nJesus Cristo, poderoso és\nPra soluções trazer ao meu sofrer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer\n\nJesus Cristo, poderoso és\nPra tornar completo todo meu viver\nJesus Cristo, poderoso és\nPra soluções trazer ao meu sofrer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer"},{"i":990000063,"t":"Ninguém Te Ama Como Eu","a":"Mensagem Brasil","ta":[],"aa":["Padre Reginaldo Manzotti","Martín Valverde"],"qa":["ninguem te ama como eu"],"l":13161069,"y":"Tenho esperado este momento\nTenho esperado que viesses a mim\nTenho esperado que me fales\nTenho esperado que estivesses assim\n\nEu sei bem o que tens vivido\nSei também que tem chorado\nEu sei bem o que tem sofrido\nPois permaneço ao teu lado\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, esta é a minha grande prova\nNinguém te ama como eu\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, foi por ti, porque eu te amo\nNinguém te ama como eu (como eu)\n\nEu sei bem o que me dizes\nAinda que nunca me fales\nEu sei bem o que tem sentido\nAinda que nunca me reveles\n\nTenho andado ao teu lado\nJunto a ti permanecido\nEu te levo em meus braços\nPois sou teu melhor amigo\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, esta é minha grande prova\nNinguém te ama como eu\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, foi por ti, porque eu te amo\nNinguém te ama como eu"},{"i":990000064,"t":"Nas Asas do Senhor","a":"Eros Biondini","ta":[],"aa":["Padre Fábio de Melo","Celina Borges"],"qa":["nas asas do senhor"],"l":20535298,"y":"Sei que os que confiam no senhor\nRevigoram suas forças, suas forças se renovam\nPosso até cair ou vacilar, mas consigo levantar\nPois recebo dele asas\nE como águia, me preparo pra voar\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor\n\nSei que os que confiam no Senhor\nRevigoram suas forças, suas forças se renovam\nPosso até cair ou vacilar, mas consigo levantar\nPois recebo dele asas\nE como águia, me preparo pra voar\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\n\n(Posso voar) e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor"},{"i":990000065,"t":"Glória a Jesus na Hóstia Santa","a":"Músicas Católicas","ta":[],"aa":["Padre Fábio de Melo"],"qa":["gloria a jesus na hostia santa"],"l":12445005,"y":"Glória a Jesus na hóstia santa\nQue se consagra sobre o altar\nE aos nossos olhos se levanta\nPara o Brasil abençoar\n\nE o santo sacramento\nQue é o próprio Cristo Jesus\nSeja adorado e seja amado\nNessa terra de santa cruz\nSeja adorado e seja amado\nNessa terra de santa cruz\n\nGlória a Jesus, Deus escondido\nQue vindo a nós a comunhão\nPurificado, enriquecido\nDeixa no sempre o coração\n\nE o santo sacramento\nQue é o próprio Cristo Jesus\nSeja adorado e seja amado\nNessa terra de santa cruz\nSeja adorado e seja amado\nNessa terra de santa cruz"}];
+var EMBEDDED_TRACKS=[{"i":990000001,"t":"Santo","a":"Padre Cleidimar Moreira","ta":[],"aa":[],"qa":[],"l":null,"y":"Santo, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nOs céus e a terra proclamam a vossa glória.\nHosana nas alturas, Hosana nas alturas\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nBendito o que vem em nome do Senhor.\nHosana nas alturas, Hosana nas alturas!\n\nSanto, Santo, Santo é o Senhor, Deus do Universo.\nSanto, Santo, Santo é o Senhor, Deus do Universo.\n\nTu és Santo, tu és Santo, tu és Santo, Senhor!"},{"i":990000002,"t":"Quando Teu Pai Revelou o Segredo a Maria","a":"Musicas Catolicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Quando teu Pai revelou o segredo a Maria\nQue, pela força do Espírito, conceberia\nA ti, Jesus, ela não hesitou logo em responder\nFaça-se em mim, pobre serva, o que a Deus aprouver!\n\nHoje imitando a Maria, que é imagem da Igreja\nNossa família outra vez te recebe e deseja\nCheia de fé, de esperança e de amor, dizer sim a Deus\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nPor um decreto do Pai ela foi escolhida\nPara gerar-te, ó Senhor, que és origem da vida\nCheia do Espírito Santo no corpo e no coração\nFoi quem melhor cooperou com a tua missão.\n\nNa comunhão recebemos o Espírito Santo\nE vem contigo, Jesus, o teu Pai sacrossanto\nVamos agora ajudar-te no plano da salvação\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nNo coração de Maria, no olhar doce e terno\nSempre tiveste na vida um apoio materno\nDesde Belém, Nazaré, só viveu para te servir\nQuando morrias na cruz, tua mãe estava ali.\n\nMãe amorosa da Igreja quer ser nosso auxílio\nReproduzir nos cristãos as feições de teu Filho\nComo ela fez em Caná, nos convida a te obedecer\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!\n\nDe outra Mãe, a Igreja, um dia nascemos\nPelo batismo, tua vida imortal recebemos\nSendo fiel, conservou tuas palavras e transmitiu\nA nós, seus filhos amados, e a ti conduziu.\n\nVendo que os homens têm fome de amor e verdade\nTantos são pobres e fracos, sem paz e amizade\nDeste à Igreja a missão de gerar-te nos corações\nEis aqui os teus servos, Senhor!\n\nQue a graça de Deus cresça em nós sem cessar!\nE de ti, nosso Pai, venha o Espírito Santo de amor\nPra gerar e formar Cristo em nós!"},{"i":990000003,"t":"Glória, Anjos no Céu","a":"Irmã Míria Therezinha Kolling","ta":[],"aa":[],"qa":[],"l":null,"y":"Glória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nDeus e Pai, nós vos louvamos, adoramos, bendizemos\nDamos glória ao vosso nome, vossos dons agradecemos!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nSenhor nosso, Jesus Cristo, unigênito do Pai\nVós de Deus, Cordeiro Santo, nossas culpas perdoai!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nVós que estais junto do Pai, como nosso intercessor\nAcolhei nossos pedidos, atendei nosso clamor!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor\n\nVós somente sois o Santo, o Altíssimo, o Senhor\nCom o Espírito Divino, de Deus Pai no esplendor!\n\nGlória, glória, anjos no céu cantam todos seu amor\nE na terra, homens de paz: Deus merece o louvor"},{"i":990000004,"t":"Glória a Deus nos Altos Céus","a":"Irmã Míria Therezinha Kolling","ta":[],"aa":[],"qa":[],"l":null,"y":"Glória a Deus nos altos céus, paz na terra aos seus amados, a vós louvam, Rei celeste, os que foram libertados.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nDeus e Pai nós vos louvamos, adoramos, bendizemos; damos glória ao vosso nome, vossos dons agradecemos.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nSenhor nosso, Jesus Cristo, Unigênito do Pai, vós de Deus Cordeiro Santo, nossas culpas perdoai!\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nVós, que estais junto do Pai, como nosso intercessor, acolhei nossos pedidos, atendei nosso clamor!\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!\n\nVós somente sois o Santo, o Altíssimo, o Senhor, com o Espírito Divino, de Deus Pai no esplendor.\n\nGlória a Deus, lá nos céus, e paz aos seus. Amém!"},{"i":990000005,"t":"Bendito Sejas, Ó Rei da Glória","a":"Padre José Cândido","ta":[],"aa":[],"qa":[],"l":null,"y":"Bendito sejas, ó Rei da glória,\nRessuscitado, Senhor da Igreja!\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nVidas se encontram no altar de Deus,\ngente se doa, dom que se imola.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nMaior motivo de oferenda,\npois o Senhor ressuscitou\npara que todos tivessem vida!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!\n\nIrmãos da terra, irmãos do céu,\njuntos cantemos glória ao Senhor.\nAqui trazemos as nossas ofertas!\n\nVê com bons olhos nossas humildes ofertas.\nTudo o que temos seja pra ti, ó Senhor!"},{"i":990000006,"t":"Venho, Senhor, Oferecer","a":"Maria do Rosário","ta":[],"aa":[],"qa":[],"l":null,"y":"Venho, Senhor, oferecer\nCom esse vinho e esse pão\nTudo que existe em meu ser\nTudo que há em meu coração\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei\n\nVejo agora em Teu altar\nEssa oferta de amor\nQuero também Te consagrar\nToda minha vida, Senhor\n\nE quando esse pão for levantado\nE junto com o vinho consagrado\nTambém as minhas mãos, a Ti levantarei\nEntoarei louvores ao meu Rei"},{"i":990000007,"t":"Santo, Senhor Deus do Universo","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Santo, Santo, Santo\nSenhor, Deus do universo\n\nO céu e a terra proclamam\nA Vossa glória\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana\n\nBendito aquele que vem\nEm nome do Senhor\n\nBendito aquele que vem\nEm nome do Senhor\n\nHosana nas alturas, Hosana\nHosana nas alturas, Hosana"},{"i":990000008,"t":"Eu Sou o Pão da Vida","a":"Musicas Catolicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Eu sou o Pão da vida, o que vem a mim não terá fome.\nO que crê em mim não terá sede,\nninguém vem a mim se meu Pai não o atrair!\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nEu sou o Pão da vida, que se prova e não se sente fome.\nO que sempre beber do meu sangue,\nviverá em mim e terá a vida eterna.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nO pão que eu darei é meu corpo, vida para o mundo.\nO que sempre comer de minha carne,\nviverá em mim como eu vivo no Pai.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final.\n\nSim, meu Senhor, eu creio que vieste ao mundo a remi-lo,\nque tu és o Filho de Deus\ne que estás aqui, alimentando nossas vidas.\n\nEu o ressuscitarei,\nEu o ressuscitarei,\nEu o ressuscitarei no dia final."},{"i":990000009,"t":"Medley Espírito de Deus e Sala do Trono","a":"Ministério Koinonya de Louvor","ta":[],"aa":[],"qa":[],"l":null,"y":"O Espírito de Deus está aqui\nOperando em nossos corações\nTrazendo Sua vida e poder\nMinistrando Sua graça e amor\n\nOs feridos de alma são curados\nOs cativos e oprimidos livres são\nOs enfermos e doentes são sarados\nPois o Espírito de Deus está aqui\n\nPai eu quero contemplar\nTua glória e majestade\nPai eu quero Te adorar\nEm espírito, em verdade\n\nNão apenas no átrio ou no santo lugar\nEu quero Te entronizar entre os querubins\nOh oh leva-me à sala do trono\nPelo novo e vivo caminho\nPelo sangue de Jesus\nEterno, Sumo Sacerdote\n\nOh oh leva-me à sala do trono\nPra Te adorar, Senhor"},{"i":990000010,"t":"Kyrie Eleison","a":"Comunidade Católica Shalom","ta":["Kyrie Eleisson"],"aa":["Missionario Shalom","Missionário Shalom"],"qa":["kyrie shalom"],"l":null,"y":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão, ó bom Pastor\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison\n\nComo o ladrão perdoado\nEncontro o Paraíso ao teu lado\nLembra-te de mim, pecador por tua cruz\nChriste Eleison\nChriste Eleison\nChriste Eleison\n\nComo a pecadora caída\nDerramo aos teus pés minha vida\nVê as lágrimas do meu coração e salva-me!\nKyrie Eleison\nKyrie Eleison\nKyrie Eleison!"},{"i":990000011,"t":"Bendito, Louvado Seja","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Bendito, louvado seja\nBendito, louvado seja\nO Santíssimo Sacramento\nO Santíssimo Sacramento\n\nOs anjos, todos os anjos\nOs anjos, todos os anjos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém\n\nOs santos, todos os santos\nOs santos, todos os santos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém\n\nOs povos, todos os povos\nOs povos, todos os povos\nLouvem a Deus para sempre, amém\nLouvem a Deus para sempre, amém"},{"i":990000012,"t":"O Pão da Vida","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Na comunhão Jesus se dá no pão\nO cordeiro imolado é refeição\nNosso alimento de amor e salvação\nEm torno desse altar somos irmãos\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nToma e come, isto é o meu corpo\nQue do trigo se faz pão, é refeição\nNa eucaristia o vinho se torna sangue\nVerdadeira bebida, nossa alegria\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor\n\nO Pão da Vida és tu, Jesus\nO Pão do Céu, o Caminho, a Verdade\nVia de Amor, Dom de Deus, nosso Redentor"},{"i":990000013,"t":"Terra Seca","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":["terra seca"],"l":null,"y":"Somente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\n\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\nSomente em Ti construirei a minha casa\nSomente em Ti colocarei minha esperança\n\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\nPois só em Ti minh'alma achou descanso\nSó em Ti eu pude respirar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar\n\nE o meu coração deseja Te encontrar\nComo a terra seca anseia pela chuva\nVem me saciar\nPois eu descobri\nQue aqui é o meu lugar"},{"i":990000014,"t":"Em Teu Altar","a":"Ministério Adoração e Vida","ta":[],"aa":[],"qa":["em teu altar"],"l":null,"y":"Diante de Tua presença me encontro, Senhor\nDeus infinito\nO Teu olhar me acompanha e sabes quem sou\nAo enxergar Tua grandeza e minha pequenez\nEu reconheço\nQue minha história é nada sem o Teu amor\n\nPor isso venho Te buscar\nPorque eu preciso, meu Deus\nEm Teus braços estar\nMorar em Teu coração\nE entregar-me a Ti, inteiramente\n\nMe abandonarei em Ti, Senhor\nEm Ti repousarei\nA Tua ternura me acolhe\nUm refúgio seguro encontrei\nO meu coração venho a Ti render\nToma meu ser, meu querer\nRecebe, Senhor, minha vida\nComo prova viva de amor\nEm Teu altar, Senhor\n\nPor isso venho Te buscar\nPorque eu preciso, meu Deus\nEm Teus braços estar\nMorar em Teu coração\nE entregar-me a Ti, inteiramente\n\nMe abandonarei em Ti, Senhor\nEm Ti repousarei\nA Tua ternura me acolhe\nUm refúgio seguro encontrei\nO meu coração venho a Ti render\nToma meu ser, meu querer\nRecebe, Senhor, minha vida\nComo prova viva de amor\nEm Teu altar, Senhor"},{"i":990000015,"t":"Sacramento da Comunhão","a":"Diácono Nelsinho Corrêa","ta":[],"aa":[],"qa":[],"l":null,"y":"Senhor, quando Te vejo\nNo sacramento da comunhão\nSinto o céu se abrir e uma luz a me atingir\nEsfriando minha cabeça e esquentando meu coração\n\nSenhor, graças e louvores\nSejam dadas a todo momento\nQuero Te louvar na dor, na alegria e no sofrimento\nE se em meio à tribulação, eu me esquecer de Ti\nIlumina minhas trevas com Tua luz\n\nJesus, fonte de misericórdia que jorra do templo\nJesus, o Filho da Rainha\nJesus, rosto Divino do homem\nJesus, rosto humano de Deus\n\nChego muitas vezes em Tua casa, meu Senhor\nTriste, abatido, precisando de amor\nMas depois da comunhão Tua casa é meu coração\nEntão, sinto o Céu dentro de mim\n\nNão comungo porque mereço\nIsso eu sei, oh, meu Senhor\nComungo pois preciso de Ti\nQuando faltei à missa, fugia de mim e de Ti\nMas agora eu voltei, por favor, aceita-me"},{"i":990000016,"t":"Mística Sublime","a":"Colo de Deus","ta":[],"aa":[],"qa":["mistica sublime"],"l":12980115,"y":"Mística sublime, Te receber\nTer comunhão\nTer correndo em mim Teu sangue, Deus\nEstou em comunhão\n\nAlguém dirá que um Deus tão grande assim\nNão se dará por mim?\nO que os meus olhos veem\nNão é o que minh'alma diz\n\nMística sublime, Te receber\nE ter comunhão\nTer correndo em mim Teu sangue, Deus\nEstou em comunhão, oh\n\nAlguém dirá que um Deus tão grande assim\nNão se dará por mim?\nO que os meus olhos veem\nNão é o que minh'alma diz, e ela diz\n\nJá não é mais vinho, não\nÉ o sangue do meu Deus\nJá não é mais pão aqui\nÉ o corpo do meu Amor\nDo meu Amor\n\nNesse lugar eu posso dizer\nQue estás dentro de mim\nE eu dentro de você\n\nNesse lugar eu posso dizer\nQue estás dentro de mim\nE eu dentro de você\n\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\nEu dentro de você\nE eu dentro de você\nE eu dentro de você\nE eu dentro de você\n\nAgora nós dois somos um\nAgora nós dois somos um\nAgora nós dois somos um (oh oh)\nAgora nós dois somos um, um\n\nSomos um\nSomos um\nSomos um\nEu e você\nSó eu e você\nSomos um\nSomos um\nSomos um, somos um\nOh, oh, oh"},{"i":990000017,"t":"Abraço de Pai","a":"Ministério Adoração e Vida","ta":[],"aa":[],"qa":["abraco de pai"],"l":null,"y":"Quanto eu esperei\nAnsioso queria te ver\nE te falar o que há em mim\nJá não podia me conter\n\nMe decidi, Senhor\nHoje quero rasgar meu viver\nE te mostrar meu coração\nTudo o que tenho e sou\n\nE por mais que me falem, não vou desistir\nEu sei que nada sou! Por isso estou aqui\nMas eu sei que o amor que o Senhor tem por mim\nÉ muito mais que o meu, sou gota derramada no mar\n\nQuanto tempo também o Senhor me esperou\nNas tardes encontrou saudade em meu lugar\nMas ao me ver na estrada ao longe voltar\nNum salto se alegrou e foi correndo me encontrar\n\nE não me perguntou nem por onde eu andei\nDos bens que eu gastei, mais nada me restou\nMas olhando em meus olhos somente me amou\nE ao me beijar me acolheu num abraço de pai"},{"i":990000018,"t":"Cura, Senhor","a":"Padre Antônio Maria","ta":[],"aa":[],"qa":["cura senhor"],"l":null,"y":"Vamos, Jesus, passear na minha vida\nQuero voltar aos lugares em que fiquei só\nQuero voltar lá contigo, vendo que estavas comigo\nQuero sentir teu amor a me embalar\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nQuando a lembrança me faz adormecer\nSabes que a espada da dor entra eu meu ser\nTu me carregas nos braços, leva-me com teu abraço\nSinto minha alma chorar, junto de Ti\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nTantas lembranças eu quero esquecer\nDeixa um vazio em minha alma, em meu viver\nToma, Senhor, meu espaço, te entrego todo o cansaço\nQuero acordar com tua paz a me aquecer\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir\n\nCura, Senhor, onde dói\nCura, Senhor, bem aqui\nCura, Senhor, onde eu não posso ir"},{"i":990000019,"t":"Te Louvo em Verdade","a":"Rosa de Saron","ta":[],"aa":["Padre Marcelo Rossi"],"qa":[],"l":20248046,"y":"Mesmo na tempestade\nMesmo que se agite o mar\nTe louvo\n\nTe louvo em verdade\n\nMesmo longe dos meus\nMesmo na solidão\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nMesmo que me falte as palavras\nMesmo que eu não saiba louvar\nTe louvo\nTe louvo em verdade\n\nMesmo que me falte as palavras\nAinda que eu não saiba louvar\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nPois somente tenho a Ti\nTu és a minha herança\nTe louvo\nTe louvo em verdade\n\nOh, oh, oh-oh!\nOh-oh-oh!"},{"i":990000020,"t":"Deixa Deus Sonhar em Ti","a":"Frei Gilson","ta":[],"aa":[],"qa":[],"l":null,"y":"Deixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nDeixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\n\nDeixa Deus sonhar em ti\nDeixa, deixa Deus sonhar em ti\nNão tenhas medo\nÉ Deus quem te segura\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\n\nVerás um caminho difícil demais\nVerás tempestades que te assustarão\nMas quando o sonho é de Deus, ninguém destruirá\nSe Ele prometeu, também cumprirá\nTenha paciência e saiba esperar\nO melhor de Deus virá\nO melhor de Deus virá\n\nSegue além, segue além\nSegue além, segue além\nSegue além"},{"i":990000021,"t":"Eu Seguirei","a":"Frei Gilson","ta":[],"aa":[],"qa":["eu seguirei"],"l":null,"y":"Eu vou deixar-me guiar\nE me abandonar no teu querer\nPreciso fazer a tua vontade\nEm minha vida\n\nPara onde eu irei?\nEm quem me apoiarei?\nPara onde eu irei?\nEm quem me apoiarei?\n\nEu seguirei\nEu irei aonde fores, senhor\nEu seguirei\nEu irei aonde fores, senhor\n\nTua graça me basta\nTeu amor me sustenta\nTua graça me basta\nTeu amor me sustenta\n\nEu te seguirei, eu te seguirei\nEu te seguirei\nEu te seguirei, eu te seguirei\nEu te seguirei"},{"i":990000022,"t":"Acaso Não Sabeis","a":"Flávio Vitor Jr.","ta":[],"aa":[],"qa":["acaso nao sabeis"],"l":null,"y":"Eu me consagro a ti\nMãe de Deus e minha\nEu me consagro a ti\nMestra e rainha\n\nEu me consagro a ti\nMãe de Deus e minha\nEu me consagro a ti\nMestra e rainha\n\nAcaso não sabeis\nQue eu sou da Imaculada\nAcaso não sabeis\nTenho uma advogada\n\nSó quem já foi órfão\nSabe o valor do amor de mãe\nSó quem já foi órfão\nSabe o valor do colo de mãe\n\nSó quem já foi órfão\nSabe o valor do amor de mãe\nSó quem já foi órfão\nSabe o valor do colo de mãe"},{"i":990000023,"t":"O Céu Se Abre","a":"Walmir Alencar","ta":[],"aa":[],"qa":[],"l":null,"y":"Hoje o céu se abre pra derramar\nSobre os corações toda a graça do pai\nEu também quero me derramar\nDe todo o meu coração nos braços do pai\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\n\nHoje o céu se abre pra derramar\nSobre os corações toda a graça do pai\nEu também quero me derramar\nDe todo o meu coração nos braços do pai\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\n\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\n\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\nHoje eu posso ser um novo homem\nPelo teu poder, renascer\n\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim\nVem, Espírito Santo, com teu poder\nTocar meu ser, fluir em mim"},{"i":990000024,"t":"Senhor, Que Vieste Salvar","a":"Padre Cândido","ta":[],"aa":[],"qa":[],"l":null,"y":"Senhor, que vieste salvar os corações arrependidos:\n\nPiedade, piedade, piedade de nós! (bis)\n\nÓ Cristo, que vieste chamar os pecadores humilhados:\n\nPiedade, piedade, piedade de nós! (bis)\n\nSenhor, que intercedeis por nós junto a Deus Pai, que nos perdoa:\n\nPiedade, piedade, piedade de nós! (bis)"},{"i":990000025,"t":"Kyrie Eleison, Jmj 2013","a":"Samara e Rodrigo","ta":["Kyrie Eleisson","Kyrie Eleison"],"aa":["JMJ"],"qa":["kyrie jmj","kyrie eleison jmj","kyrie eleison samara","samara e rodrigo"],"l":13922827,"y":"Senhor, que viestes salvar\nOs corações arrependidos\n\nKyrie eleison, eleison, eleison\nKyrie eleison, eleison, eleison\n\nÓ Cristo, que viestes chamar\nOs pecadores humilhados\n\nChriste eleison, eleison, eleison\nChriste eleison, eleison, eleison\n\nSenhor, que intercedeis por nós\nJunto a Deus pai que nos perdoa\n\nKyrie eleison, eleison, eleison\nKyrie eleison, eleison, eleison"},{"i":990000027,"t":"Cordeiro de Deus","a":"Comunidade Shalom","ta":[],"aa":["Comunidade Católica Shalom"],"qa":["cordeiro de deus shalom"],"l":null,"y":"Cordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\ntende piedade\nCordeiro de Deus que tirais o pecado do mundo\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz\n\nDai-nos a paz, dai-nos a paz\nDai-nos a vossa paz, dai-nos a paz"},{"i":990000026,"t":"Compadece-te","a":"Santa Missa Jovem","ta":[],"aa":[],"qa":["compadece"],"l":null,"y":"Senhor, tem piedade.\nSenhor, tem piedade de nós.\nCompadece-te, Senhor, tem piedade.\n\nCristo, tem piedade.\nCristo, tem piedade de nós.\nCompadece-te, Cristo, tem piedade.\n\nSenhor, tem piedade.\nSenhor, tem piedade de nós.\nCompadece-te, Senhor, tem piedade."},{"i":990000028,"t":"Feliz com Jesus","a":"Mensagem Brasil","ta":[],"aa":[],"qa":["feliz com jesus"],"l":null,"y":"Passe a ser mais feliz tendo amor por Jesus\nVem viver, viver bem, vida igual assim não tem\n\nVocê vai ter o que Ele prometeu\nA vida eterna lhe dará\n\nMeu amigo, venha logo ter Jesus no coração\nEle prometeu e lhe dará a salvação\n\nVenha andar ao lado do Senhor\nNão seja ovelha sem pastor\nDeixe-se encontrar\n\nPare,\npense muito bem\nSomente Jesus lhe convém\nA ti nada faltará\nSe a Ele você se juntar\n\nPasse a ser mais feliz com Jesus"},{"i":990000029,"t":"Pelos Prados e Campinas Salmo 22","a":"Padre Zezinho","ta":[],"aa":[],"qa":["pelos prados e campinas","pelos prados"],"l":12368408,"y":"Pelos prados e campinas verdejantes, eu vou\nÉ o Senhor que me leva a descansar\nJunto às fontes de águas puras repousantes, eu vou\nMinhas forças o Senhor vai animar\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nNos caminhos mais seguros, junto d'Ele eu vou\nE pra sempre o Seu nome eu honrarei\nSe eu encontro mil abismos nos caminhos, eu vou\nSegurança sempre tenho em suas mãos\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nNo banquete em sua casa muito alegre, eu vou\nUm lugar em Sua mesa me preparou\nEle unge minha fronte e me faz ser feliz\nE transborda a minha taça em Seu amor\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\n\nBem a frente do inimigo, confiante eu vou\nTenho sempre, o Senhor junto de mim\nSeu cajado me protege, e eu jamais temerei\nSempre junto do Senhor eu estarei\n\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará\nTu és, Senhor, o meu pastor\nPor isso nada em minha vida faltará"},{"i":990000030,"t":"A Barca","a":"Eugenio Jorge","ta":[],"aa":[],"qa":["a barca"],"l":14045292,"y":"Tu te abeiraste na praia\nNão buscaste nem sábios, nem ricos\nSomente queres que eu te siga\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu sabes bem que em meu barco\nEu não tenho nem ouro nem espadas\nSomente redes e o meu trabalho\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu minhas mãos solicitas\nMeu cansaço, que a outros descanse\nAmor que almeja seguir amando\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia, eu larguei o meu barco\nJunto a ti buscarei outro mar\n\nTu, pescador de outros lagos\nÂnsia eterna de almas que esperam\nBondoso amigo, que assim me chamas\n\nSenhor, tu me olhaste nos olhos\nA sorrir pronunciaste meu nome\nLá na praia eu larguei o meu barco\nJunto a ti buscarei outro mar"},{"i":990000031,"t":"Este Pranto em Minhas Mãos","a":"Eugenio Jorge","ta":[],"aa":[],"qa":["este pranto"],"l":14045559,"y":"Muito alegre eu te pedi o que era meu partir\nUm sonho tão normal\nDissipei meus bens e o coração também\nNo fim meu mundo era irreal\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\n\nMil amigos conheci disseram adeus caiu, a solidão em mim\nUm patrão cruel levou-me a refletir\nMeu pai não trata um servo assim\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\n\nNem deixaste-me falar da ingratidão\nMorreu no abraço, o mal que eu fiz\nFesta, roupa nova, o anél, sandália aos pés\nVoltei a vida, sou feliz\n\nConfiei no teu amor e voltei, sim aqui é meu lugar\nEu gastei teus bens ó pai e te dou este pranto em minhas mãos\nConfiei no teu amor e voltei, sim aqui é meu lugar"},{"i":990000032,"t":"Sonda-Me","a":"Padre Marcelo Rossi","ta":[],"aa":[],"qa":["sonda-me","sonda me"],"l":18367155,"y":"Senhor eu sei que tu me sondas\nSei também que me conheces\nSe me assento ou me levanto\n\nConheces meus pensamentos\n\nQuer deitado ou quer andando\nSabes todos os meus passos\nE antes que haja em mim palavras\nSei que em tudo me conheces\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nDeus, tu me cercaste em volta\nTuas mãos em mim repousam\nTal ciência, é grandiosa\nNão alcanço de tão alta\n\nSe eu subo até ao céu\nSei que ali também te encontro\nSe no abismo está minha alma\nSei que ali também me amas\n\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\nSenhor eu sei que tu me sondas\n\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas\nSenhor eu sei que tu me amas"},{"i":990000033,"t":"Majestosa Eucaristia","a":"Anjos de Resgate","ta":["Magestosa Eucaristia"],"aa":[],"qa":[],"l":null,"y":"Ao abrir meus olhos no altar\nVi o cálice sagrado com o sangue de Jesus\nE de dentro desse mesmo cálice subia\nMajestosa eucaristia\n\nEm tua presença eu me sinto\nUm mendigo sentado à mesa de um rei\nE sem ter como pagar tamanha refeição\nSó posso dar-te eterna gratidão\nO cálice e a hóstia eram um\nO meu desejo também era, com ele, ser um\n\nSer um só coração, meu senhor\nO mesmo sangue nas veias, senhor\nEstando unido a ti, esquecer-me de mim\nConceder que eu fique eternamente assim\n\nEm tua presença eu me sinto\nUm mendigo sentado à mesa de um rei\nE sem ter como pagar tamanha refeição\nSó posso dar-te eterna gratidão\nO cálice e a hóstia eram um\nO meu desejo também era, com ele, ser um\n\nSer um só coração, meu senhor\nO mesmo sangue nas veias, senhor\nTua carne em minha carne, senhor\nO teu sangue em meu sangue, senhor\nEstando unido a ti, esquecer-me de mim\nConceder que eu fique eternamente assim"},{"i":990000034,"t":"Amar-te Mais","a":"Comunidade Católica Shalom","ta":[],"aa":["Davidson Silva"],"qa":["amar te mais"],"l":15103107,"y":"Amar te mais que a mim mesmo.\nAmar te mais que tudo que há aqui.\nAmar te mais que aos mais queridos.\nAmar te e dar a vida só por ti.\n\nCom minhas forças\nCom minha alma\nDe todo o coração viverei eu só pra Te amar\nAmar-Te\nAmar-Te\nAmar-Te e dar a vida só por Ti"},{"i":990000035,"t":"Eu Te Levantarei","a":"Frei Gilson","ta":[],"aa":[],"qa":["eu te levantarei"],"l":null,"y":"Eu te levantarei\nEu te levantarei\nFilho amado, filho querido\n\nRestituirei tuas forças\nE te atrairei a mim\nE te darei novas vestes, filho amado"},{"i":990000036,"t":"Grande é o Senhor","a":"Adhemar de Campos","ta":[],"aa":[],"qa":[],"l":null,"y":"Grande é o Senhor e mui digno de louvor\nNa cidade do nosso Deus, Seu santo monte\nAlegria de toda a Terra\n\nGrande é o Senhor em quem nós temos a vitória\nE que nos ajuda contra o inimigo\nPor isso diante dEle nos prostramos\n\nQueremos o Teu nome engrandecer\nE agradecer-Te por Tua obra em nossas vidas\nConfiamos em Teu infinito amor\nPois só Tu és o Deus eterno\nSobre toda Terra e Céu"},{"i":990000037,"t":"Noites Traiçoeiras","a":"Thiago Brado","ta":["Deus Está Aqui (Noites Traiçoeiras)"],"aa":["Padre Marcelo Rossi"],"qa":["noites traicoeiras"],"l":12988240,"y":"Deus está aqui nesse momento\nSua presença é real em meu viver\nEntregue sua vida e seus problemas\nFale com Deus, ele vai ajudar você\n\nOh, oh\nDeus te trouxe aqui\nPara aliviar os seus sofrimentos\n\nOh, oh\nÉ ele o autor da fé, do princípio ao fim\nEm todos seus momentos\n\nE ainda se vier noites traiçoeiras\nSe a cruz pesada for, Cristo estará contigo\nO mundo pode até fazer você chorar\nMas Deus te quer sorrindo\n\nSeja qual for o seu problema\nFale com Deus, ele vai ajudar você\nApós a dor vem a alegria\nPois Deus é amor e não te deixará sofrer"},{"i":990000038,"t":"Manda Teus Anjos","a":"Anjos de Resgate","ta":[],"aa":[],"qa":["manda teus anjos"],"l":null,"y":"Manda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nManda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nEnvia também Teu Espírito de paz e amor\nO meu coração tem sede do meu Criador\nEnvia, Senhor, os Teus anjos pra nos resgatar\nPra nos proteger de todo mal, para nos guiar, Senhor\n\nManda Teus anjos sobre nós\nE abençoa todos que esperam em Vós\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar\n\nQuando acordo olho o céu e canto o meu louvor\nDe todas as manhãs Tu és o meu Senhor\nLevantai-nos, ó meu Deus, e estende Tuas mãos\nTu és o meu refúgio nas minhas opressões, Senhor\n\nConfio em Vós\nRevele Tua face para nós\nLevanta-te\nE põe o Teu escudo sobre nós\n\nManda Teus anjos\nManda Teus anjos sobre nós (manda, Senhor, e manda, Senhor)\nE abençoa todos que esperam em Vós (esperam em vós)\nManda Teus anjos pra nos ensinar\nA Te louvar e glorificar (Te louvar, Senhor)\nA Te louvar e glorificar (a Te louvar)\nA Te louvar e Te amar"},{"i":990000039,"t":"Maria de Nazaré","a":"Padre Marcelo Rossi","ta":[],"aa":["Pe Zezinho","Padre Zezinho"],"qa":["maria de nazare"],"l":3504715,"y":"Maria de Nazaré\nMaria me cativou\nFez mais forte a minha fé\nE por filho me adotou\n\nÀs vezes eu paro e fico a pensar\nE sem perceber me vejo a rezar\nO meu coração se põe a cantar\nPra virgem de Nazaré\n\nMenina que Deus amou e escolheu\nPra mãe de Jesus, o filho de Deus\nMaria que o povo inteiro elegeu\nSenhora e mãe do céu\n\nAve Maria\nAve Maria\nAve Maria\nMãe de Jesus\n\nMaria que eu quero bem\nMaria do puro amor\nIgual à você, ninguém\nMãe pura do meu senhor\n\nEm cada mulher que a terra criou\nUm traço de Deus, Maria deixou\nUm sonho de mãe, Maria plantou\nPro mundo encontrar a paz\n\nMaria que fez o Cristo falar\nMaria que fez Jesus caminhar\nMaria que só viveu pra seu Deus\nMaria do povo meu\n\nAve Maria\nAve Maria\nAve Maria\nMãe de Jesus"},{"i":990000040,"t":"Maria de Deus, Nossa Senhora da Paz","a":"Padre Marcelo Rossi","ta":[],"aa":[],"qa":[],"l":null,"y":"É bom estarmos juntos\nNesta mesa do Senhor\nE sentirmos Sua presença\nNo calor do nosso irmão\n\nDeus nos reúne aqui\nEm um só espírito\nE um só coração\nToda família vem\nNão falta ninguém nesta comunhão\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nMaria, nossa Mãezinha\nNos convida à união\nSua presença nos une\nFaz-nos sempre mais irmãos\n\nNossa Senhora, escuta\nO nosso silêncio, a nossa oração\nE apresenta o Filho\nQue se dá no vinho\nQue se dá no pão\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus\n\nE vem, cantando entre nós\nMaria de Deus, Senhora da Paz\nE vem, orando por nós\nA Mãe de Jesus"},{"i":990000041,"t":"A Escolhida","a":"Músicas Católicas","ta":[],"aa":[],"qa":["a escolhida"],"l":null,"y":"Uma entre todas foi a escolhida\nFoste tu Maria a serva preferida\nMãe do meu Senhor\nMãe do meu Salvador\n\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás\n\nRoga pelos pecadores desta terra\nRoga pelo povo que em seu Deus espera\nMãe do meu Senhor\nMãe do meu Salvador\n\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás\nMaria, cheia de graça e consolo\nVenha caminhar com teu povo\nNossa mãe sempre serás"},{"i":990000042,"t":"Eu Navegarei","a":"Eugenio Jorge","ta":[],"aa":["Canção Nova"],"qa":["eu navegarei"],"l":14199472,"y":"Eu navegarei\nDo oceano do espírito\nE ali adorarei ao Deus de meu amor\n\nEspírito, espírito\nQue desce como fogo\nVem como em Pentecostes\nE enche-me de novo\n\nEu adorarei\nAo Deus da minha vida\nQue me compreendeu\nSem nenhuma explicação\n\nEu servirei\nAo meu Deus fiel\nAo meu libertador\nAquele que venceu"},{"i":990000043,"t":"Vem, Vem, Vem, Espírito Santo","a":"Eliana Ribeiro","ta":["Vem, vem, vem Espirito santo"],"aa":[],"qa":[],"l":null,"y":"Vem, vem, vem, Espírito Santo,\ntransforma minha vida, quero renascer\n\nQuero abandonar-me em teu amor.\nEncharcar-me em seus rios senhor.\nDerrubar as barreiras em meu coração.\n\nQuero abandonar-me em teu amor.\nEncharcar-me em seus rios senhor.\nDerrubar as barreiras em meu coração.\n\nVem, vem, vem, Espírito Santo,\ntransforma minha vida, quero renascer"},{"i":990000044,"t":"Tão Sublime Sacramento","a":"Eugenio Jorge","ta":["Tão sublime"],"aa":["Padre Zezinho"],"qa":["tao sublime"],"l":12720041,"y":"Tão sublime sacramento adoremos neste altar\nPois o antigo testamento deu ao novo seu lugar\nVenha a fé, por suplemento, os sentidos completar\n\nAo eterno pai cantemos e a Jesus, o salvador\nE ao espírito exaltemos, na trindade eterno amor\nAo Deus Uno e Trino demos a alegria do louvor\nAmém! Amém!"},{"i":990000045,"t":"A Nós Descei Divina Luz","a":"Eugênio Jorge","ta":[],"aa":["Padre Zezinho"],"qa":[],"l":42110083,"y":"A nós descei, Divina Luz\nA nós descei, Divina Luz\nEm nossas almas acendei\nO amor, o amor de Jesus\nEm nossas almas acendei\nO amor, o amor de Jesus\n\nVós sois a alma da Igreja\nVós sois a vida, sois o amor\nVós sois a graça benfazeja\nQue nos irmana no Senhor\nVós sois a graça benfazeja\nQue nos irmana no Senhor\n\nDivino Espírito descei\nOs corações vinde inflamar\nE as nossas almas preparar\nPara o que Deus nos quer falar\nE as nossas almas preparar\nPara o que Deus nos quer falar\n\nA nós descei, Divina Luz\nA nós descei, Divina Luz\nEm nossas almas acendei\nO amor, o amor de Jesus\nEm nossas almas acendei\nO amor, o amor de Jesus\n\nSenhor, vem...\nVem sobre nós, ó Senhor\nA nós...\nA nós vem ser divina luz\nVem com a tua graça...\nVem com teu amor, Senhor\nÒ vem..."},{"i":990000046,"t":"Vigia Esperando a Aurora","a":"Monsenhor Jonas Abib","ta":[],"aa":[],"qa":[],"l":null,"y":"Vigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nAo longe, um galo vai cantar seu canto\nO Sol, no céu, vai estender seu manto\nNa madrugada eu estarei desperto\nQue já vem perto o dia do Senhor\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nA minha voz vai acordar meu povo\nLouvando a Deus que faz um mundo novo\nNão vou ligar se a madrugada é fria\nQue um novo dia logo vai chegar\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor\n\nSe é noite escura, acendo a minha tocha\nDentro do peito o Sol já desabrocha\nFilho da luz, não vou dormir: Vigio\nAo mundo frio vou levar o amor!\n\nVigia, esperando a aurora, qual noiva esperando o amor\nÉ assim que o servo espera a vinda do seu Senhor\nÉ assim que o servo espera a vinda do seu Senhor"},{"i":990000047,"t":"Te Amarei","a":"Padre Zezinho","ta":["Te Amarei Senhor"],"aa":[],"qa":["te amarei"],"l":null,"y":"Me chamaste para caminhar na vida contigo\nDecidi para sempre seguir-Te, não voltar atrás\nMe puseste uma brasa no peito e uma flecha na alma\nÉ difícil, agora, viver sem lembrar-me de Ti\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)\n\nEu pensei muitas vezes calar e não dar nem resposta\nEu pensei na fuga esconder-me, ir longe de Ti\nMas tua força venceu e ao final eu fiquei seduzido\nÉ difícil agora viver sem saudades de Ti\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)\n\nOh, Jesus, não me deixes jamais caminhar solitário\nPois conheces a minha fraqueza e o meu coração\nVem, ensina-me a viver a vida na Tua presença\nNo amor dos irmãos, na alegria, na paz, na união\n\nTe amarei, Senhor, Te amarei, Senhor\nEu só encontro a paz e a alegria\nBem perto de Ti (2x)"},{"i":990000048,"t":"Podes Reinar","a":"Eliana Ribeiro","ta":[],"aa":[],"qa":["podes reinar"],"l":41016641,"y":"Senhor, eu sei que é teu este lugar\nTodos querem te adorar, toma tua direção\nSim, ó vem, oh santo espírito os espaços preencher\nReverência à tua voz vamos fazer\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\n\nVisita cada irmão ó meu Senhor\nDá-lhes paz interior e razões pra te louvar\nDesfaz todas as tristezas, incertezas, desamor\nGlorifica o teu nome, ó meu Senhor\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\n\nPodes reinar, Senhor Jesus\nÓ sim, o teu poder, teu povo sentirá\nQue bom, Senhor, saber que estás presente aqui\nReina, Senhor neste lugar\nReina, Senhor neste lugar\nReina, Senhor neste lugar"},{"i":990000049,"t":"Porque Ele Vive","a":"Padre Fábio de Melo","ta":[],"aa":[],"qa":["porque ele vive"],"l":null,"y":"Deus enviou Seu filho amado\nPara morrer no meu lugar\nNa cruz, pagou por meus pecados\nMas o sepulcro vazio está, porque Ele vive\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está\n\nUm dia eu vou cruzar os rios\nE verei, então, um céu de luz\nE verei que lá, em plena glória\nVitorioso, vive e reina o meu Jesus\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está\n\nPorque Ele vive\nEu posso crer no amanhã\nPorque Ele vive\nTemor não há\nMas eu bem sei que o meu futuro\nEstá nas mãos do meu Jesus\nQue vivo está"},{"i":990000050,"t":"Imaculada, Maria de Deus","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":null,"y":"Imaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nUm coração que era sim para a vida\nUm coração que era sim para o irmão\nUm coração que era sim para Deus\nReino de Deus renovando este chão\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nOlhos abertos pra sede do povo\nPasso bem firme que o medo desterra\nMãos estendidas que os tronos renegam\nReino de Deus que renova esta terra\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz\n\nFaça-se, ó Pai, Vossa plena vontade\nQue os nossos passos se tornem memória\nDo amor fiel que Maria gerou\nReino de Deus atuando na história\n\nImaculada, Maria de Deus\nCoração pobre acolhendo Jesus\nImaculada, Maria do povo\nMãe dos aflitos que estão junto à cruz"},{"i":990000051,"t":"Santa, Mais Que Tudo Santa","a":"Agnus Dei","ta":[],"aa":[],"qa":[],"l":null,"y":"Santa, mais que tudo santa\nFez do seu ser moradia de Deus\nTão mulher, mãe da esperança\nForça orante, fez a luz nascer\n\nSanta, santa Maria\nSeguro aos olhos teus\nSigo o meu caminhar\nSanta, santa Maria\nRogai a Deus por nós\n\nVeja, esse mundo meu\nPouco difere do Maria conheceu\nTerra e ser, amor profundo\nSolo fecundo onde o amor venceu\n\nSanta, santa Maria\nSeguro aos olhos teus\nSigo o meu caminhar\nSanta, santa Maria\nRogai a Deus por nós"},{"i":990000052,"t":"Kyrie Eleison","a":"Edmilson Aparecido","ta":[],"aa":[],"qa":[],"l":null,"y":"Como a ovelha perdida\nPelo pecado ferida\nEu te suplico perdão\nÓ bom pastor\nKyrie eleison\nKyrie eleison\nKyrie eleison\n\nComo o ladrão perdoado\nEncontro o paraíso ao Teu lado\nLembra-Te de mim\nPecador por Tua cruz\nChriste eleison\nChriste eleison\nChriste eleison\n\nComo a pecadora caída\nDerramo aos Teus pés minha vida\nVê as lagrimas do meu coração\nE salva-me\nKyrie eleison\nKyrie eleison\nKyrie eleison"},{"i":990000053,"t":"Consagração a Nossa Senhora","a":"Músicas Católicas","ta":[],"aa":[],"qa":[],"l":13428796,"y":"Ó, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém\n\nÓ, minha Senhora e também minha Mãe\nEu me ofereço inteiramente todo a vós\nE em prova da minha devoção\nEu hoje vos dou meu coração\n\nConsagro a vós meus olhos, meus ouvidos, minha boca\nTudo o que sou desejo que a vós pertença\nIncomparável Mãe, guardai-me e defendei-me\nComo coisa e propriedade vossa, amém\nComo coisa e propriedade vossa, amém"},{"i":990000054,"t":"Perfume","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nTeu perfume me atrai! Vou me aproximar!\nNão sei mais viver distante de onde eu nasci pra estar\nSei que existe um lugar onde eu quero habitar\nOnde minha vida é derramada\nComo sacrifício no alta_______ar!\n\n[Segunda Parte]\nO perfume que eu... hoje trago a Ti\nÉ de um vaso quebrado e derramado aos Teus pés\nMas de tanto ficar... diante de Ti\nEu perco meu cheiro e exalo\nO Teu perfume em mi --- im!\n\n[Refrão]\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\n\n[Pós refrão]\nTeu perfume eu exalo\nToda vez que eu me derramo, e eu\nTe conheço mais!\nE quanto mais eu me derramo\nMais percebo que Te amo!\nMais aumenta o meu amor!\n\n[Refrão]\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!\nE ao me aproximar de Ti\nRecebo o perfume do Amado meu!\nE sobre os Teus altares\nOferto o meu coração que é Teu!"},{"i":990000055,"t":"Jardim","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nSenhor, já posso ouvir a Tua voz\nE os Teus passos a se aproximar de mim\nSe aproximar de mim\nSenhor, eu sei que digno eu não sou\nMas eu preciso tanto ouvir a Tua voz\nDizendo, vem\n\n[Ponte]\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\n\n[Ponte]\nMas eu sei, pequeno sou\nMas eu sei, tão fraco estou\nMas sei também, sem Ti eu não\nConsigo prosseguir\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\n\n[Refrão]\nMesmo com tantos erros que eu cometi\nO Teu olhar jamais\nSe afastou de mim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais\nVer Teus olhos sempre fixos em mim\nMe fazem recordar\nDos passos no jardim\nE ao som de Tua voz me resta te buscar\nCada dia mais, cada dia mais"},{"i":990000056,"t":"99 Ovelhas","a":"Fraternidade São João Paulo II","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nNão compreendo como me acolhes\nE não entendo como me escolhes\nSe o meu amor ainda é tão pequeno\nNoventa e nove estão no aprisco\nE só tem uma correndo risco\nNão valeria a pena se arris_____car\nNão compreendo como me acolhes\nE não entendo como me escolhes\nSe o meu amor ainda é tão pequeno\nNoventa e nove estão no aprisco\nE só tem uma correndo risco\nNão valeria a pena se arris_____car\n\n[Ponte]\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\n\n[Refrão]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou\n\n[Ponte]\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\nMas Você não calcula a um valor supremo\nE paga o preço\nPelo valor que eu tenho\nQue é bem maior\nDo que eu posso enxergar\n\n[Refrão]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou\n\n[Refrão Final]\nNoventa e nove ovelhas\nVocê veio atrás de mim\nE logo eu que sempre achei\nQue não tinha valor\nMas Você me amou, me amou\nE nada do que eu faça\nVai mudar o Teu amor\nEnxerga em mim um santo\nQuando eu vejo um pecador\nSó porque me amou, me amou"},{"i":990000057,"t":"Essência de Deus","a":"João Alexandre","ta":[],"aa":[],"qa":[],"l":null,"y":"[Primeira Parte]\nO mundo há de passar e toda profeci____a\nOs dons, as línguas e tudo mais que existir\n\n[Segunda Parte]\nPorém como aquele que foi\nHoje é e pra sempre há de ser\nO amor é a essência de Deus\nE pra sempre também vai viver\n\n[Refrão]\nBondoso e sem rancor\nFiel e consci______en__te\nHumilde e sofredor\nEspera tão so_____men__te\nJusto e verdadeiro\nTudo suporta e tudo crê\nTão puro e perfeito é o amor\nNão busca interesse ou favor\nMistério, expressão, vida e luz\nDo Senhor\n\n[Primeira Parte]\nSe eu pudesse saber\ndestinos ou futuros\nFazer mover as montanhas\nCom minha fé\n\n[Segunda Parte - Variação]\nSe eu pudesse falar\nQualquer língua\nEm qualquer lugar\nE desse os meus bens aos mais pobres\nOu morresse em favor de alguém\n\n[Refrão]\nSe não tivesse amor\nDe nada vale_____ri______a\nSe não tivesse amor\nProveito algum teri________a\nFrio e sem razão\nA vida, então, passaria\nVazio seria o falar\nUm sino que insiste a tocar\nSe dentro de mim\nNão vales________se o amor\nSe dentro de mim não vales________se\nO amor"},{"i":990000058,"t":"Deixa a Luz do Céu Entrar","a":"Padre Marcelo Rossi","ta":[],"aa":["Gabriel Arreguy","Luiz de Carvalho"],"qa":["deixa a luz do ceu entrar"],"l":12978931,"y":"Tu anseias, eu bem sei, por salvação\nTens desejo de banir a escuridão\nAbre, pois, de par em par teu coração\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nCristo, a luz do céu em ti quer habitar\nPara as trevas do pecado dissipar\nTeu caminho e coração iluminar\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nQue alegria andar ao brilho desta luz\nVida eterna e paz no coração produz\nOh, aceita agora o salvador Jesus\nE deixa a luz do céu entrar\n\nDeixa a luz do céu entrar\nDeixa a luz do céu entrar\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar\n\nAbre bem as portas do teu coração\nE deixa a luz do céu entrar"},{"i":990000059,"t":"Oferta de Amor","a":"Ministério Koinonya de Louvor","ta":[],"aa":["Nelson Ned"],"qa":["oferta de amor"],"l":12974183,"y":"Venho, senhor, minha vida oferecer\nComo oferta de amor e sacrifício\nQuero minha vida, a ti entregar\nComo oferta viva em teu altar\n\nVenho, senhor, minha vida oferecer\nComo oferta de amor e sacrifício\nQuero minha vida, a ti entregar\nComo oferta viva em teu altar\n\nPois pra te adorar foi que eu nasci\nCumpre em mim (cumpre em mim)\nTeu querer (teu querer)\nFaz o que está em teu coração\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, senhor\n\nPois pra te adorar foi que eu nasci\nCumpre em mim (cumpre em mim)\nTeu querer (teu querer)\nFaz o que está em teu coração\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, senhor\n\nE que a cada dia, eu venha mais e mais\nEstar ao teu lado, estar ao teu lado\nEstar ao teu lado, senhor"},{"i":990000060,"t":"A Ti, Meu Deus","a":"João Morada","ta":[],"aa":["Padre Agnaldo José"],"qa":["a ti meu deus"],"l":13109209,"y":"A ti, meu Deus\nElevo meu coração\nElevo as minhas mãos\nMeu olhar, minha voz\n\nA ti, meu Deus\nEu quero oferecer\nMeus passos e meu viver\nMeus caminhos, meu sofrer\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nA ti, meu Deus\nQue és bom e que tens amor\nAo pobre, ao sofredor\nVou servir e esperar\n\nEm ti, senhor\nHumildes se alegrarão\nCantando a nova canção\nDe esperança e de paz\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nA tua ternura, senhor, vem me abraçar\nE a tua bondade infinita me perdoar\nVou ser o teu seguidor e te dar o meu coração\nEu quero sentir o calor de tuas mãos\n\nEu quero sentir o calor de tuas mãos\nEu quero sentir o calor de tuas mãos"},{"i":990000061,"t":"Sobe a Jerusalém","a":"Waldeci Braga","ta":[],"aa":["Padre Thiago"],"qa":["sobe a jerusalem"],"l":12977850,"y":"Sobe a Jerusalém, Virgem oferente sem igual\nVai apresenta ao Pai, teu Menino: luz que chegou no natal\nE, junto à sua cruz, quando Deus morrer fica de pé\nSim, ele te salvou, mas o ofereceste por nós com toda fé\n\nNós vamos renovar este sacrifício de Jesus\nMorte e ressurreição, vida que brotou de sua oferta na cruz\nMãe, vem nos ensinar a fazer da vida uma oblação\nCulto agradável a Deus é fazer a oferta do próprio coração"},{"i":990000062,"t":"Ele É Poderoso","a":"Grupo Prisma","ta":[],"aa":["Prisma Brasil"],"qa":["ele e poderoso"],"l":13208873,"y":"Jesus Cristo, poderoso és\nPra tornar completo todo meu viver\nJesus Cristo, poderoso és\nPra soluções trazer ao meu sofrer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer\n\nJesus Cristo, poderoso és\nPra tornar completo todo meu viver\nJesus Cristo, poderoso és\nPra soluções trazer ao meu sofrer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer\n\nJesus Cristo, poderoso és\nPra me fazer bem mais do que sonhei\nJesus Cristo, sei que tens poder\nDe em mim fazer cumprir-se teu querer"},{"i":990000063,"t":"Ninguém Te Ama Como Eu","a":"Mensagem Brasil","ta":[],"aa":["Padre Reginaldo Manzotti","Martín Valverde"],"qa":["ninguem te ama como eu"],"l":13161069,"y":"Tenho esperado este momento\nTenho esperado que viesses a mim\nTenho esperado que me fales\nTenho esperado que estivesses assim\n\nEu sei bem o que tens vivido\nSei também que tem chorado\nEu sei bem o que tem sofrido\nPois permaneço ao teu lado\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, esta é a minha grande prova\nNinguém te ama como eu\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, foi por ti, porque eu te amo\nNinguém te ama como eu (como eu)\n\nEu sei bem o que me dizes\nAinda que nunca me fales\nEu sei bem o que tem sentido\nAinda que nunca me reveles\n\nTenho andado ao teu lado\nJunto a ti permanecido\nEu te levo em meus braços\nPois sou teu melhor amigo\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, esta é minha grande prova\nNinguém te ama como eu\n\nNinguém te ama como eu\nNinguém te ama como eu\nOlhe pra cruz, foi por ti, porque eu te amo\nNinguém te ama como eu"},{"i":990000064,"t":"Nas Asas do Senhor","a":"Eros Biondini","ta":[],"aa":["Padre Fábio de Melo","Celina Borges"],"qa":["nas asas do senhor"],"l":20535298,"y":"Sei que os que confiam no senhor\nRevigoram suas forças, suas forças se renovam\nPosso até cair ou vacilar, mas consigo levantar\nPois recebo dele asas\nE como águia, me preparo pra voar\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor\n\nSei que os que confiam no Senhor\nRevigoram suas forças, suas forças se renovam\nPosso até cair ou vacilar, mas consigo levantar\nPois recebo dele asas\nE como águia, me preparo pra voar\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor\n\nEu posso ir muito além de onde estou\nVou nas asas do senhor\nO teu amor é o que me conduz\nPosso voar e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\n\n(Posso voar) e subir sem me cansar\nIr pra frente sem me fatigar\nVou com asas, como águia\nPois confio no senhor"},{"i":990000065,"t":"Glória a Jesus na Hóstia Santa","a":"Músicas Católicas","ta":[],"aa":["Padre Fábio de Melo"],"qa":["gloria a jesus na hostia santa"],"l":12445005,"y":"Glória a Jesus na hóstia santa\nQue se consagra sobre o altar\nE aos nossos olhos se levanta\nPara o Brasil abençoar\n\nE o santo sacramento\nQue é o próprio Cristo Jesus\nSeja adorado e seja amado\nNessa terra de santa cruz\nSeja adorado e seja amado\nNessa terra de santa cruz\n\nGlória a Jesus, Deus escondido\nQue vindo a nós a comunhão\nPurificado, enriquecido\nDeixa no sempre o coração\n\nE o santo sacramento\nQue é o próprio Cristo Jesus\nSeja adorado e seja amado\nNessa terra de santa cruz\nSeja adorado e seja amado\nNessa terra de santa cruz"},{"i":990000066,"t":"Minha Essência","a":"Thiago Brado","ta":[],"aa":[],"qa":[],"l":null,"y":"Vim até aqui\nDerramar o meu passado em ti\nVim banhar os pés que andaram por aí\nSem carinho receber\nHoje estou aqui\nNão por que mereço eu sei\nPois tu sabes por onde eu andei\nConheces bem o meu perfume\n\nMas tu sabes também\nQue o meu choro é sincero porém\nNão tenho nada a oferecer meu Senhor\nMas te dou a minha vida\n\nÉ tudo que tenho\nRecebe o meu nada\nRefaz a morada\nHabita em mim\nMe pega em teu colo\nMe acalma em teu peito\nSou Teu sou eleito\nE a minha essência é exalar Teu cheiro\n\nVim até aqui\nDerramar o meu passado em ti\nVim banhar os pés que andaram por aí\nSem carinho receber\nHoje estou aqui\nNão por que mereço eu sei\nPois tu sabes por onde eu andei\nConheces bem o meu perfume\n\nMas tu sabes também\nQue o meu choro é sincero porém\nNão tenho nada a oferecer meu Senhor\nMas te dou a minha vida\n\nÉ tudo que tenho\nRecebe o meu nada\nRefaz a morada\nHabita em mim\nMe pega em teu colo\nMe acalma em teu peito\nSou Teu sou eleito\nE a minha essência é exalar Teu cheiro\n\nÉ tudo que tenho\nRecebe o meu nada\nRefaz a morada\nHabita em mim\nMe pega em teu colo\nMe acalma em teu peito\nSou Teu sou eleito\nE a minha essência é exalar Teu cheiro"}];
 
 function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim(); }
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -3821,7 +3932,7 @@ function setTabs(){
        vista por baixo não muda, então o mapa não vale nesse momento */
     b.classList.toggle("on", tunerOpen ? b.getAttribute("data-tab")==="afinador" : b.getAttribute("data-tab")===map[view.name]);
   });
-  var showBack = view.name==="musica"||view.name==="playlist"||view.name==="leituras"||view.name==="compartilhada"||view.name==="sobre"||view.name==="leituradia";
+  var showBack = view.name==="musica"||view.name==="playlist"||view.name==="leituras"||view.name==="compartilhada"||view.name==="sobre"||view.name==="leituradia"||view.name==="ajuda";
   topbar.classList.toggle("backmode", showBack);
   /* a pílula da luazinha do cabeçalho só existe na aba inicial (Buscar):
      em Favoritos, Playlists e Missa (e em qualquer outra tela) a
@@ -4742,6 +4853,8 @@ function render(){
   else if(view.name==="cifras") renderCifras();
   else if(view.name==="compartilhada") renderShared();
   else if(view.name==="cifraRecebida") renderCifraRecebida();
+  else if(view.name==="palco") renderPalco();
+  else if(view.name==="ajuda") renderAjuda();
   else if(view.name==="sobre") renderSobre();
   else if(view.name==="leituradia") renderLeituraDia();
 }
@@ -5275,6 +5388,7 @@ function renderBuscar(){
       +'<button class="btn gold send-mini" type="button" id="homeShare">Compartilhar o app</button>'
       +'<span style="flex-basis:100%;text-align:center;"><button class="btn gold send-mini" type="button" id="homeLeitura">📖 Leitura do dia</button></span></div>'
       +'<button class="home-about-more" type="button" id="aboutLink">Ler a descrição completa ›</button>'
+      +'<button class="home-about-more" type="button" id="helpLink">Como usar o Pocket ›</button>'
       +'</div>'
       +'<div class="home-sign">@ 2026 DMCampos</div>';
   } else if(searchState.results){
@@ -5313,6 +5427,8 @@ function renderBuscar(){
   main.innerHTML=h;
   var ab=document.getElementById("aboutLink");
   if(ab) ab.addEventListener("click", function(){ sobreSent=false; go({name:"sobre"}); });
+  var hl=document.getElementById("helpLink");
+  if(hl) hl.addEventListener("click", function(){ go({name:"ajuda"}); });
   var hs=document.getElementById("homeSend");
   if(hs) hs.addEventListener("click", openSuggestionForm);
   var hsh=document.getElementById("homeShare");
@@ -5394,6 +5510,94 @@ function shareApp(){
    amigável e nada quebra — mesmo padrão de degradação do
    compartilhamento. */
 var sobreSent=false;
+/* ---------- AJUDA / MANUAL (view "ajuda") ----------
+   A página "Como usar o Pocket": criada em 17/12/2026, perdida na
+   unificação Letras+Cifras de 18/12 (que partiu de uma versão sem
+   ela) e RESTAURADA em 25/12/2026, já com o conteúdo atualizado:
+   Pocket unificado com Cifras, MISSA COMPLETA com 103 músicas,
+   rolagem automática, visual novo de vidro, modo off-line e o Modo
+   Palco (migrado do app de teste na mesma noite). Aberta pelo link
+   "Como usar o Pocket ›" do cartão "Sobre este app" da home e pelo
+   link no fim da página Sobre. As capturas de tela da versão de
+   17/12 NÃO voltaram: mostravam o app anterior à unificação. */
+function renderAjuda(){
+  function sec(t, body, open){
+    return '<details class="ajuda-sec"'+(open?' open':'')+'><summary>'+t+'</summary><div class="ajuda-body">'+body+'</div></details>';
+  }
+  var h='<h1 class="pagetitle">Como usar o Pocket</h1>'
+    +'<p class="ajuda-intro">Bem-vindo(a) ao <strong>Pocket Letras</strong>! Aqui vai um passo a passo rapidinho para você cantar sem aperto. Toque em cada assunto para abrir. 🙏🎶</p>'
+    + sec('🔍 Buscar uma letra',
+      '<ol><li>Na tela inicial, escreva o nome da música ou do artista no campo de busca.</li>'
+      +'<li>Toque em <strong>Buscar letra</strong>.</li>'
+      +'<li>Toque no nome da música na lista de resultados para abrir a letra.</li></ol>'
+      +'<p>Também dá para buscar por um trecho da letra, se você lembrar um verso.</p>', true)
+    + sec('🎤 Cantando com a letra',
+      '<p>A letra abre grande, com as estrofes separadas e o refrão em destaque. Enquanto o Pocket estiver aberto, <strong>a tela não apaga</strong>.</p>'
+      +'<ul><li><strong>Pinça:</strong> junte ou afaste dois dedos sobre a letra para diminuir ou aumentar o tamanho. O painel da régua (A1 a A7) abre junto — ajuste e toque em Aplicar. Restaurar volta ao padrão A6.</li>'
+      +'<li><strong>Tela cheia:</strong> toque uma vez na letra para ver só ela; toque de novo para sair.</li></ul>')
+    + sec('🎸 Cifras: letra e cifra no mesmo Pocket',
+      '<p>O Pocket Letras e o Pocket Cifras viraram <strong>um app só</strong>. A barra de baixo tem cinco paradas: <strong>Favoritos · Playlists · MISSA</strong> (no centro, no círculo dourado) <strong>· Afinador · Cifras</strong>.</p>'
+      +'<ul><li><strong>Pílula 🎤 Letra | 🎸 Cifra:</strong> fica sempre visível na fileira de ações da música — toque para trocar de visão sem sair da música.</li>'
+      +'<li><strong>Aba Cifras:</strong> as cifras organizadas por momento da Missa, com busca própria (“Buscar cifra…”). Cada linha mostra o tom, e os selinhos avisam “versão alternativa”, “conferir” e “sem cifra”.</li>'
+      +'<li><strong>Controles da Cifra</strong> (só nessa visão): <strong>Tom</strong> −/+ (meio tom por vez), <strong>Capotraste</strong> (sem ou da casa 1 à 7, mostrando o tom que soa e as formas), <strong>Simples</strong> (simplifica os acordes) e <strong>Fonte</strong>. As tablaturas (<strong>TAB</strong>) da cifra aparecem só ali.</li>'
+      +'<li><strong>Tamanhos independentes por pinça:</strong> a pinça sobre a <strong>letra</strong> ajusta só a letra (padrão <strong>A6</strong>); a pinça sobre a <strong>cifra</strong> ajusta só a cifra (padrão <strong>A4</strong>). Um tamanho não mexe no outro, e cada um fica salvo do seu jeito.</li></ul>')
+    + sec('✏️ Editar, importar e compartilhar cifras',
+      '<ul><li><strong>Editar cifra:</strong> no menu ⋮ da música, “Editar cifra”. Na aba <strong>🎸 Acordes (tocando)</strong>, toque num acorde para abrir o montador ou <strong>segure e arraste</strong> o acorde para outra sílaba; na aba <strong>⌨️ Texto</strong>, escreva ou cole o texto cru. Sua versão fica salva neste aparelho e na sua conta, com o selo “editada por você” — a cifra original do app nunca muda.</li>'
+      +'<li><strong>Importar cifra:</strong> na aba Cifras, “＋ Importar cifra” — escolha um arquivo <strong>PDF (do CifraClub) ou .txt</strong>, ou cole/escreva o texto. O app já preenche título, artista e tom: é só conferir e salvar. As importadas moram no grupo <strong>“Minhas cifras”</strong>. Música sem cifra? A visão Cifra dela mostra o botão “+ Adicionar cifra”.</li>'
+      +'<li><strong>Compartilhar cifra:</strong> no menu ⋮ da música, “Compartilhar cifra” (aparece quando a música tem cifra).</li></ul>')
+    + sec('▶️ Rolagem automática',
+      '<p>Na página da música, o botão <strong>▶</strong> da fileira de ações (a caixinha gêmea do coração e da listinha) faz a letra — ou a cifra — descer sozinha.</p>'
+      +'<ul><li>A <strong>pílula de velocidade</strong> aparece flutuando no canto inferior direito, só com <strong>−</strong>, o valor e <strong>+</strong>. Ela começa em <strong>0,5×</strong> e vai até 3×; Letra e Cifra lembram velocidades diferentes.</li>'
+      +'<li><strong>Arrastar</strong> a letra com o dedo pausa a rolagem; o toque curto continua sendo o da tela cheia.</li></ul>')
+    + sec('📺 Modo Palco — em teste 🧪',
+      '<p><strong>Funcionalidade em teste:</strong> o Palco mostra a letra grande na <strong>TV ou no projetor</strong>, como um teleprompter para a assembleia cantar junto. A tela de conexão da TV traz o selo “Modo Palco — versão de teste”.</p>'
+      +'<ol><li>Na TV ou no computador, abra o endereço de sempre do Pocket e acrescente <strong>#palco</strong> ao fim: a página mostra um <strong>QR grande</strong> e um <strong>código de 6 caracteres</strong>.</li>'
+      +'<li>No celular (com a conta aberta), toque em <strong>⋮ → “📺 Exibir na TV (Palco)”</strong> — no menu da música ou da playlist — e <strong>escaneie o QR da TV</strong> com a câmera do app, ou digite o código. Quem preferir pode <strong>gerar o código no celular</strong> e abrir <strong>#palco=CÓDIGO</strong> na TV.</li>'
+      +'<li>Abra as músicas: a TV acompanha <strong>cada troca e a rolagem do seu dedo</strong>, com deslize suave. Na TV vai <strong>sempre a letra limpa, só o que se canta</strong> — sem acordes e sem marcadores, mesmo com o celular na visão Cifra. Todas as estrofes ficam em brilho cheio, até a última.</li>'
+      +'<li>Sem música aberta, a TV mostra a <strong>tela de espera</strong> com o nome da playlist — ninguém vê você mexendo no celular entre uma música e outra.</li>'
+      +'<li>A pílula <strong>“📺 Palco ligado”</strong> no celular é <strong>arrastável</strong>: desloca ela para qualquer canto (a posição fica salva neste aparelho). O <strong>toque curto</strong> nela pergunta “Desligar o Modo Palco?” — só desliga se você confirmar.</li></ol>')
+    + sec('🌙 Modo legenda (a luazinha)',
+      '<p>Toque na <strong>luazinha</strong> — na tela inicial ou no alto da página da música — e o app inteiro fica com fundo escuro e letra clara, como legenda de filme. Ótimo para ambientes escuros. Toque de novo para voltar.</p>')
+    + sec('❤️ Favoritos (o coração)',
+      '<p>Na página da música, toque no <strong>coração</strong> na fileira de ações: ele fica aceso e a música entra nos seus favoritos. Todas ficam guardadas na aba <strong>Favoritos</strong>. Toque no coração de novo para tirar (o app pergunta antes).</p>')
+    + sec('🎵 Playlists — suas listas',
+      '<p>Na aba <strong>Playlists</strong> ficam suas listas: toque em <strong>+ Nova playlist</strong> para criar uma, com o nome que quiser.</p>'
+      +'<p>Dentro da playlist, as músicas aparecem <strong>por momentos</strong> da Missa, cada momento no seu <strong>Cartão de Grupo</strong> (a faixa colorida do momento no topo do cartão). No menu <strong>⋮ Mais</strong> dá para ver “Na minha ordem”, <strong>Editar ordem</strong> (segure e arraste pela alça ⋮⋮ ou use ↑ ↓), Compartilhar, Compartilhar em PDF e Exibir na TV (Palco).</p>')
+    + sec('➕ Adicionar músicas à playlist',
+      '<p>Toque na <strong>listinha com +</strong> no alto da playlist — ou no <strong>+ de cada momento</strong>, para a música já entrar naquele momento.</p>'
+      +'<p>No painel que abre, busque a música, veja a prévia da letra e toque em <strong>Adicionar</strong>. O botão <strong>← Voltar</strong>, no topo do painel, sai sem adicionar nada.</p>'
+      +'<p>Para <strong>remover</strong> uma música da lista: toque na lixeira ou arraste a música para o lado — ela sai na hora, e a barrinha <strong>Desfazer</strong> aparece se você se arrepender.</p>')
+    + sec('⛪ Aba Missa e a MISSA COMPLETA',
+      '<p>A aba <strong>Missa</strong> traz as <strong>103 músicas</strong> da MISSA COMPLETA, organizadas por momento (Entrada, Ato Penitencial, Glória, Salmo, Aclamação, Ofertório, Santo, Cordeiro, Comunhão…). Dessas, <strong>101 já têm cifra</strong> — só “Eu Sou o Pão da Vida” e “Nossa Senhora” seguem sem.</p>'
+      +'<p>Ela é uma lista <strong>fixa</strong>: não pode ser apagada nem renomeada, e o app restaura qualquer música que faltar. Mas você pode adicionar músicas <strong>suas</strong> em cada momento, pelo <strong>+</strong> — elas ficam marcadas como “Adicionada por você”.</p>')
+    + sec('📖 Listas de domingo, festas e Leituras',
+      '<p>Perto de cada domingo e festa, chega uma lista prontinha com as músicas da celebração — sempre com o <strong>Salmo</strong> e a <strong>Aclamação</strong> do dia. Dentro da lista, o <strong>⋮ Mais</strong> tem o botão <strong>Leituras do domingo</strong>.</p>'
+      +'<p>E a <strong>Leitura do dia</strong> de hoje fica no cartão “Sobre este app”, na tela inicial.</p>')
+    + sec('✨ Visual novo',
+      '<ul><li><strong>Barras flutuantes de vidro fosco:</strong> o topo e a barra inferior flutuam sobre o conteúdo, com cantos bem arredondados, sombras suaves e recolhimento suave ao rolar.</li>'
+      +'<li>O selinho <strong>BETA</strong> dourado ao lado da marca avisa que esse visual está em fase de experiência.</li>'
+      +'<li><strong>Cartão de Grupo em todas as listas:</strong> cada momento vira um cartão com a faixa na cor dele no topo e as músicas em linhas limpas dentro; lista sem momento fica num cartão neutro, do mesmo jeito.</li></ul>')
+    + sec('📴 Usar sem internet (off-line)',
+      '<ul><li>Abra uma playlist — vale também para a <strong>MISSA COMPLETA</strong> —, toque no <strong>⋮</strong> e em <strong>“Salvar para usar offline”</strong>. O app guarda a playlist e as letras neste aparelho.</li>'
+      +'<li>A playlist salva ganha o selo <strong>“Offline”</strong> na lista e na própria página — e abre mesmo <strong>sem internet</strong>, até em modo avião.</li>'
+      +'<li>No mesmo menu ficam <strong>“Atualizar cópia offline”</strong> e <strong>“Remover cópia offline”</strong>. A cópia mora só neste aparelho.</li></ul>')
+    + sec('👤 Sua conta e sugestões',
+      '<p>Toque em <strong>Entrar</strong> (no alto da tela) para criar sua conta ou entrar: favoritos, playlists e o tamanho da letra ficam guardados e aparecem em qualquer aparelho.</p>'
+      +'<p>Achou um erro ou quer pedir uma música? No cartão <strong>Sobre este app</strong>, toque em <strong>Enviar sugestão</strong>. E com <strong>Compartilhar o app</strong> você manda o Pocket para os amigos.</p>'
+      +'<p><strong>Playlists compartilhadas:</strong> pelo ⋮ Mais da sua playlist, Compartilhar gera um link. Quem recebe pode salvar a playlist ou fazer uma cópia. Ligando “Permitir que adicionem músicas”, ela vira <strong>colaborativa</strong>: quem salvou também adiciona, e todos veem.</p>')
+    + sec('✋ Dicas de comandos (gestos)',
+      '<ul><li>🤏 <strong>Pinça com dois dedos</strong> — aumenta/diminui a letra (e, na Cifra, só a cifra).</li>'
+      +'<li>👆 <strong>Um toque na letra</strong> — tela cheia; outro toque sai.</li>'
+      +'<li>↔️ <strong>Arrastar para o lado</strong> — remove a música da playlist (com Desfazer).</li>'
+      +'<li>✊ <strong>Segurar e arrastar</strong> — reordena no Editar ordem; na pílula do Palco, muda ela de lugar.</li>'
+      +'<li>＋ <strong>“+” de cada momento</strong> — adiciona música naquele momento.</li>'
+      +'<li>🌙 <strong>Luazinha</strong> — modo legenda. ❤️ <strong>Coração</strong> — favorito. <strong>⋮ Mais</strong> — PDF, tela cheia, Palco, Leituras e mais opções.</li></ul>'
+      +'<p>Boa cantoria! 🙏🎶</p>')
+    +'<p class="ajuda-sign">@ 2026 DMCampos</p>';
+  main.innerHTML=h;
+  window.scrollTo(0,0);
+}
+
 function renderSobre(){
   var h='<h1 class="pagetitle">Sobre este app</h1>'
     +'<div class="about-body">'
@@ -5405,11 +5609,14 @@ function renderSobre(){
     +'<p>Achou um erro? Tem uma sugestão? Quer pedir uma música? Toca no botão “Enviar sugestão” aqui embaixo e conta pra gente — a gente lê tudo, e o que der, corrige.</p>'
     +'<p>Boa cantoria! 🙏🎶</p>'
     +'<button class="btn gold send-mini about-send" type="button" id="aboutSend">Enviar sugestão</button>'
+    +'<p style="text-align:center;margin:10px 0 0;"><button class="home-about-more" type="button" id="aboutHelp">Como usar o Pocket ›</button></p>'
     +'<p class="about-sign">@ 2026 DMCampos</p>'
     +'</div>';
   main.innerHTML=h;
   document.getElementById("aboutSend").addEventListener("click", openSuggestionForm);
+  document.getElementById("aboutHelp").addEventListener("click", function(){ go({name:"ajuda"}); });
 }
+
 function openSuggestionForm(){
   sheet.innerHTML='<h3>Enviar sugestão</h3>'
     +'<form id="sgForm">'
@@ -6369,6 +6576,7 @@ function renderPlaylist(id){
         +(totalSongs>0?'<button type="button" id="plOffline">'+(offlineInfo(pl)?"Atualizar cópia offline":"Salvar para usar offline")+'</button>':'')
         +(offlineInfo(pl)?'<button type="button" id="plOfflineRemove">Remover cópia offline</button>':'')
         +'<button type="button" id="plShare">Compartilhar</button>'
+        +'<button type="button" id="plPalco">📺 Exibir na TV (Palco)</button>'
         +'<button type="button" id="plPdf">Compartilhar em PDF</button>'
         +'<button type="button" class="danger" id="plDel">Excluir</button>'
         +'</div></div>')
@@ -6622,6 +6830,11 @@ function renderPlaylist(id){
     if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
     openShareSheet(pl);
   });
+  /* Modo Palco a partir da playlist: a sessão já nasce vinculada a
+     ela — a TV mostra o nome da playlist em espera e a primeira
+     música aberta da lista vai pra tela */
+  var elPalco=document.getElementById("plPalco");
+  if(elPalco) elPalco.addEventListener("click", function(){ palcoOpenSheet(pl.name); });
   /* salvar para usar offline: vale para playlist própria (menu ⋯),
      recebida de compartilhamento e MISSA COMPLETA (botões da fileira) */
   var elOff=document.getElementById("plOffline");
@@ -8547,6 +8760,7 @@ function renderMusica(){
     +(s.importId?'<button type="button" id="mDelImp">🗑 Apagar cifra</button>':'')
     +'<button type="button" id="mAddMissa">Adicionar em Missa</button>'
     +'<button type="button" id="mPdf">Compartilhar em PDF</button>'
+    +'<button type="button" id="mPalco">📺 Exibir na TV (Palco)</button>'
     +'<button type="button" id="mFs">Tela cheia</button>'
     +'</div></div>'
     +'</div>'
@@ -8589,7 +8803,9 @@ function renderMusica(){
         +(s.known?'<div class="status">Esta é uma das letras conhecidas do app que não estão no LRCLIB; nesta versão HTML ela ainda não está embutida.</div>':'');
     }
   } else {
-    var st=stanzasOf(s.lyric), refs=refrainSet(st), seen={};
+    /* exibição SEMPRE com a letra limpa (sem acordes nem
+       marcadores de seção) — ver letraLimpaParaExibir */
+    var st=stanzasOf(letraLimpaParaExibir(s.lyric)), refs=refrainSet(st), seen={};
     h+='<div id="lyricPanel" title="Toque para alternar a tela cheia">';
     st.forEach(function(p){
       var k=norm(p), isRef=!!refs[k], repeat=isRef&&seen[k];
@@ -8649,6 +8865,7 @@ function renderMusica(){
     openMissaMomentPicker(s.title, s.artist);
   });
   document.getElementById("mPdf").addEventListener("click", function(){ shareSongPDF(s); });
+  document.getElementById("mPalco").addEventListener("click", function(){ palcoOpenSheet(); });
   document.getElementById("mFs").addEventListener("click", function(e){ e.stopPropagation(); enterFS(); });
   /* a pílula da luazinha da fileira de ações comanda a MESMA preferência
      global (setLegend): applyLegend sincroniza o visual dela e o da
@@ -10533,6 +10750,698 @@ function openSharedLink(token, inviteId){
   }
 }
 
+/* ============================================================
+   MODO PALCO (pedido do Daniel em 25/12/2026; criado no app de
+   teste e MIGRADO ao oficial na mesma noite, com a aprovação dele) — a ponte
+   celular → TV/projetor, como um teleprompter.
+
+   A ponte é o MESMO Firestore das contas e dos compartilhamentos:
+   a sessão é UM documento na coleção "shares", de id "palco-" +
+   código de 6 caracteres, criado UMA vez pelo celular (logado) e
+   apenas ATUALIZADO daí em diante — trocar de música, rolar a
+   letra ou alternar Letra|Cifra só muda os campos do mesmo
+   documento; a sessão NUNCA é recriada por música. A TV abre a
+   página do palco (o mesmo endereço do app com #palco=CÓDIGO) e
+   escuta o documento com onSnapshot: sem conta, só leitura, como
+   quem abre um link de playlist compartilhada. A sessão vive até
+   o celular tocar em "Encerrar" (o documento vira state:"ended"
+   e é apagado em seguida) ou a página do palco ser fechada.
+
+   Pareamento: (1) a página do palco, aberta na TV sem código
+   (#palco), gera o próprio código e mostra um QR grande dele +
+   o código em letras garrafais; (2) no celular, "Exibir na TV"
+   (menu ⋮ da página da música) oferece "Escanear o QR da TV" —
+   câmera dentro do app (getUserMedia + jsQR via CDN) — ou o
+   código digitado, como reserva; (3) quem prefere o caminho
+   contrário gera o código no celular e a TV entra pela rota
+   #palco=CÓDIGO no endereço de sempre do app. (A página do palco
+   é uma rota DESTA página — #palco — e não um arquivo separado:
+   este app é um arquivo único, publicado como tal.)
+
+   O que viaja no documento: state ("wait" | "live" | "ended"),
+   título/artista/momento, a letra inteira — SEMPRE a letra
+   LIMPA, nunca a cifra (ajuste de 25/12/2026, pedido do Daniel:
+   "essa letra com notas de acorde etc etc" — na TV vai só a
+   letra para a assembleia cantar, mesmo com o celular na visão
+   Cifra; os acordes, os [Intro]/[Primeira Parte] e as linhas só
+   de acordes ficam no celular) —, a posição da rolagem como
+   FRAÇÃO da altura do painel (0..1) e a VELOCIDADE dessa fração
+   (vel, fração/segundo). A TV tem outro tamanho de tela, então
+   a fração é o que faz as duas rolagens coincidirem na mesma
+   estrofe. A TV recebe a letra INTEIRA, mas mostra uma janela
+   dela, em fonte grande: a estrofe da vez acesa, as demais
+   apagadinhas, e a página desliza atrás da fração publicada.
+
+   ROLAGEM SUAVE (ajuste de 25/12/2026, pedido do Daniel: "a
+   rolagem não é tão suave"): a cadência antiga (publicar a cada
+   700 ms, com trava de 600 ms) fazia a TV andar aos trancos —
+   ela deslizava até a fração recebida, parava, e pulava de novo
+   a cada atualização. Agora o celular publica a cada ~150 ms
+   (timer de apoio de 250 ms + escuta do evento scroll), manda
+   junto a velocidade da rolagem e a TV EXTRAPOLA entre uma
+   atualização e outra: o alvo anda na velocidade publicada e a
+   aproximação é exponencial por tempo decorrido (não por
+   quadro), então o deslize é contínuo, sem pulsos. fs/playing
+   viajam junto (o toque de tela cheia do celular não precisa de
+   botão novo: com a sessão ligada, a TV acompanha sozinha).
+   ============================================================ */
+var palcoCtl={ active:false, code:null, ref:null, timer:0, lastSig:"", lastFrac:-1, lastWrite:0, lastFracAt:0, vel:0, scrollBound:false, pendingPlName:null, playlistName:"" };
+var palcoView=null;
+var palcoLibs={};
+
+function palcoLoadLib(url, globalName){
+  if(window[globalName]) return Promise.resolve(true);
+  if(palcoLibs[globalName]) return palcoLibs[globalName];
+  palcoLibs[globalName]=new Promise(function(res){
+    var sc=document.createElement("script");
+    sc.src=url; sc.async=true;
+    sc.onload=function(){ res(!!window[globalName]); };
+    sc.onerror=function(){ res(false); };
+    document.head.appendChild(sc);
+  });
+  return palcoLibs[globalName];
+}
+function palcoGenCode(){
+  var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out="";
+  for(var i=0;i<6;i++) out+=abc.charAt(Math.floor(Math.random()*abc.length));
+  return out;
+}
+function palcoDocId(code){ return "palco-"+code; }
+
+/* ---------- lado do CELULAR (o controle remoto) ---------- */
+function palcoFrac(){
+  var panel=document.getElementById(songTab==="cifra" ? "cifraPanel" : "lyricPanel");
+  if(!panel) return 0;
+  var top=panel.getBoundingClientRect().top+(window.scrollY||0), h=panel.offsetHeight||1;
+  var f=((window.scrollY||0)+window.innerHeight*0.32-top)/h;
+  return Math.max(0, Math.min(1, f));
+}
+function palcoPayload(){
+  if(view.name==="musica" && currentSong && !currentSong.loading && currentSong.lyric){
+    /* a TV recebe SEMPRE a letra limpa (tab travado em "letra" e
+       cifra vazia), mesmo com o celular na visão Cifra: acorde é
+       ferramenta de quem toca, não da assembleia. Sem o texto da
+       cifra no documento, cada atualização fica bem mais leve —
+       o que também ajuda a rolagem da TV a andar suave. A fração
+       continua medida no painel que o celular está vendo (Letra
+       ou Cifra): é proporcional, e a TV cai na mesma altura da
+       música. vel/fracAt vão junto para a TV extrapolar o deslize
+       entre uma atualização e outra (ver palcoPublish). */
+    var p={ state:"live", title:currentSong.title||"", artist:currentSong.artist||"",
+      momento:currentSong.momento||"", playlistName:palcoCtl.playlistName||"", tab:"letra", songKey:currentSong.key||"",
+      lyric:letraLimpaParaExibir(currentSong.lyric||""), cifra:"", frac:palcoFrac(), vel:palcoCtl.vel||0, fracAt:Date.now(),
+      playing:!!scrollState.playing,
+      fs:document.body.classList.contains("fs"), updatedAt:Date.now() };
+    return p;
+  }
+  return { state:"wait", playlistName:palcoCtl.playlistName||"", updatedAt:Date.now() };
+}
+function palcoPublish(force){
+  if(!palcoCtl.active || !palcoCtl.ref) return;
+  var p=palcoPayload();
+  var sig=p.state+"|"+(p.songKey||"")+"|"+(p.tab||"")+"|"+(p.fs?"1":"0")+"|"+(p.playing?"1":"0")+"|"+(p.title||"");
+  var now=Date.now();
+  if(!force && sig===palcoCtl.lastSig && (p.state!=="live" || Math.abs((p.frac||0)-palcoCtl.lastFrac)<0.0015)){
+    /* exceção do "parei": se a rolagem vinha com velocidade (o
+       dedo arrastando ou a rolagem automática) e a posição quase
+       não mexe mais, publica mesmo assim depois de 400 ms — é o
+       aviso para a TV frear a extrapolação junto com o dedo, em
+       vez de continuar deslizando sozinha até a próxima fração */
+    if(!(p.state==="live" && Math.abs(palcoCtl.vel)>0.008 && now-palcoCtl.lastWrite>=400)) return;
+  }
+  if(!force && now-palcoCtl.lastWrite<150) return;
+  /* velocidade da rolagem (fração/segundo, suavizada): medida
+     entre as duas últimas publicações; é ela que deixa a TV
+     continuar deslizando sozinha entre uma atualização e outra,
+     em vez de andar aos trancos. Parou de mexer (ou trocou de
+     música/estado), a velocidade zera para a TV não fugir. */
+  if(p.state==="live" && !force && sig===palcoCtl.lastSig && palcoCtl.lastFracAt){
+    var dt=(now-palcoCtl.lastFracAt)/1000;
+    if(dt>0.05){
+      var v=((p.frac||0)-palcoCtl.lastFrac)/dt;
+      v=Math.max(-0.25, Math.min(0.25, v));
+      palcoCtl.vel=palcoCtl.vel*0.45+v*0.55;
+      if(Math.abs(p.frac-palcoCtl.lastFrac)<0.0004) palcoCtl.vel*=0.5;
+    }
+  } else palcoCtl.vel=0;
+  p.vel=palcoCtl.vel;
+  palcoCtl.lastSig=sig; palcoCtl.lastFrac=p.frac||0; palcoCtl.lastWrite=now; palcoCtl.lastFracAt=now;
+  palcoCtl.ref.update(p).catch(function(){ /* sem rede neste instante: o próximo ciclo tenta de novo */ });
+}
+/* com o Palco ligado, qualquer rolagem neste celular (automática
+   ou no dedo) tenta publicar na hora — a trava de 150 ms dentro
+   de palcoPublish é quem dosifica as escritas no Firestore */
+function palcoBindScroll(){
+  if(palcoCtl.scrollBound) return;
+  palcoCtl.scrollBound=true;
+  window.addEventListener("scroll", function(){
+    if(palcoCtl.active && view.name==="musica") palcoPublish(false);
+  }, { passive:true });
+}
+function palcoStart(code){
+  code=(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==6){ toast("Código do Palco inválido — confira o código na TV", true); return; }
+  if(!fbUser || !fbDb){ toast("Entre na sua conta para exibir na TV 📺", true); return; }
+  if(palcoCtl.active && palcoCtl.code===code){ palcoOpenSheet(); return; }
+  if(palcoCtl.active) palcoStop(false);
+  var ref=fbDb.collection("shares").doc(palcoDocId(code));
+  palcoCtl.code=code; palcoCtl.ref=ref;
+  /* vindo do ⋮ da playlist, a sessão nasce vinculada a ela */
+  palcoCtl.playlistName=palcoCtl.pendingPlName||"";
+  palcoCtl.pendingPlName=null;
+  ref.set({ palco:true, ownerUid:fbUser.uid, state:"wait",
+    playlistName:palcoCtl.playlistName,
+    title:"", artist:"", momento:"", tab:"letra", lyric:"", cifra:"", songKey:"",
+    frac:0, playing:false, fs:false, createdAt:Date.now(), updatedAt:Date.now() })
+  .then(function(){
+    palcoCtl.active=true; palcoCtl.lastSig=""; palcoCtl.lastFrac=-1; palcoCtl.lastWrite=0; palcoCtl.lastFracAt=0; palcoCtl.vel=0;
+    palcoBindScroll();
+    palcoCtl.timer=setInterval(function(){ palcoPublish(false); }, 250);
+    palcoPublish(true);
+    palcoPillSync();
+    palcoOpenSheet();
+    toast("Palco ligado 📺 — a TV acompanha este celular");
+  }).catch(function(){
+    palcoCtl.ref=null; palcoCtl.code=null;
+    toast("Não consegui ligar o Palco agora — confira a internet", true);
+  });
+}
+function palcoStop(announce){
+  if(palcoCtl.timer){ clearInterval(palcoCtl.timer); palcoCtl.timer=0; }
+  var ref=palcoCtl.ref;
+  palcoCtl.active=false; palcoCtl.ref=null; palcoCtl.code=null; palcoCtl.lastSig="";
+  palcoCtl.lastFrac=-1; palcoCtl.lastFracAt=0; palcoCtl.vel=0;
+  palcoCtl.playlistName=""; palcoCtl.pendingPlName=null;
+  palcoPillSync();
+  if(ref){
+    ref.update({ state:"ended", updatedAt:Date.now() }).catch(function(){});
+    setTimeout(function(){ ref.delete().catch(function(){}); }, 4000);
+  }
+  if(announce) toast("Palco encerrado 📺");
+}
+function palcoPillSync(){
+  var pill=document.getElementById("palcoPill");
+  if(pill){
+    pill.hidden=!palcoCtl.active;
+    /* ao (re)aparecer — inclusive na sessão seguinte — a pílula volta
+       para o ponto onde o Daniel a deixou arrastada, se houver um */
+    if(palcoCtl.active) palcoPillApplyPos();
+  }
+}
+/* ---------- posição arrastável da pílula (salva neste aparelho) ----------
+   A posição é guardada como FRAÇÃO do caminho livre (0..1 na horizontal
+   e na vertical) pela camada protegida `store`, então sobrevive a
+   virar a tela, trocar de aparelho de TV ou mudar o tamanho da janela:
+   ao aplicar, a fração vira pixels de novo, sempre inteira na tela. */
+var PALCO_PILL_KEY="palcoPillPosV1";
+function palcoPillPos(){
+  try{
+    var raw=store.get(PALCO_PILL_KEY);
+    if(raw){ var p=JSON.parse(raw); if(p && isFinite(p.fx) && isFinite(p.fy)) return p; }
+  }catch(e){}
+  return null;
+}
+function palcoPillApplyPos(){
+  var pill=document.getElementById("palcoPill");
+  if(!pill || pill.hidden) return;
+  var p=palcoPillPos(); if(!p) return;
+  var w=pill.offsetWidth, hh=pill.offsetHeight;
+  if(!w || !hh) return;
+  var nl=Math.round(p.fx*Math.max(0, window.innerWidth-w));
+  var nt=Math.round(p.fy*Math.max(0, window.innerHeight-hh));
+  nl=Math.max(6, Math.min(Math.max(6, window.innerWidth-w-6), nl));
+  nt=Math.max(6, Math.min(Math.max(6, window.innerHeight-hh-6), nt));
+  pill.style.left=nl+"px"; pill.style.top=nt+"px";
+  pill.style.bottom="auto"; pill.style.transform="none";
+}
+function palcoPillSavePos(){
+  var pill=document.getElementById("palcoPill");
+  if(!pill) return;
+  var r=pill.getBoundingClientRect();
+  var mx=Math.max(1, window.innerWidth-r.width), my=Math.max(1, window.innerHeight-r.height);
+  var fx=Math.max(0, Math.min(1, r.left/mx)), fy=Math.max(0, Math.min(1, r.top/my));
+  try{ store.set(PALCO_PILL_KEY, JSON.stringify({ fx:fx, fy:fy })); }catch(e){}
+}
+/* toque curto na pílula: PERGUNTA antes de desligar (confirmação
+   padrão do app) — o Palco só encerra se ele confirmar */
+function palcoAskStop(){
+  if(!palcoCtl.active) return;
+  openConfirm("Desligar o Modo Palco? A TV para de mostrar a letra e o código da sessão deixa de valer.", function(){ palcoStop(true); }, "Desligar");
+}
+function palcoOpenSheet(plName){
+  /* chamado do ⋮ da PLAYLIST, a sessão nasce vinculada a ela; do ⋮
+     da música, sem vínculo. Com a sessão já ativa, só mostra o estado */
+  if(!palcoCtl.active) palcoCtl.pendingPlName=plName||null;
+  var h='<h3>📺 Exibir na TV — Modo Palco</h3>';
+  if(palcoCtl.active){
+    h+='<p class="palco-note">Palco ligado'+(palcoCtl.playlistName ? ' para a playlist <strong>'+esc(palcoCtl.playlistName)+'</strong>' : '')+'. Abra qualquer música neste celular: a letra aparece na TV e acompanha a sua rolagem, como um teleprompter. Na TV vai <strong>sempre a letra limpa, sem acordes</strong> — mesmo se você estiver na visão Cifra aqui no celular. Trocar de música <strong>não</strong> precisa reconectar — a sessão fica aberta até você encerrar.</p>'
+      +'<div class="palco-codebox"><span class="palco-codelbl">Código da sessão</span><span class="palco-code">'+esc(palcoCtl.code)+'</span></div>'
+      +'<p class="palco-note">Se a TV ainda não conectou: nela, abra o Pocket (o endereço de sempre) e acrescente <strong>#palco='+esc(palcoCtl.code)+'</strong> ao fim do endereço.</p>'
+      +'<div class="ced-actions"><button class="btn gold" type="button" id="palcoKeep">Continuar cantando</button></div>'
+      +'<div class="ced-actions"><button class="btn ghost" type="button" id="palcoEnd" style="color:var(--red);">Encerrar a exibição</button></div>';
+  } else {
+    h+='<p class="palco-note">A TV mostra a letra grande, no escuro, e acompanha a rolagem deste celular — como um teleprompter. Na TV vai <strong>sempre a letra limpa, sem acordes</strong>, mesmo com o celular na visão Cifra. Conecte <strong>uma vez</strong> e troque de música à vontade: a sessão fica aberta até você encerrar.</p>'
+      +(palcoCtl.pendingPlName ? '<p class="palco-note">A sessão já nasce vinculada à playlist <strong>'+esc(palcoCtl.pendingPlName)+'</strong>: a TV fica esperando nela, e a primeira música que você abrir da lista vai pra tela.</p>' : '')
+      +'<div class="ced-actions"><button class="btn gold" type="button" id="palcoScan" style="font-weight:600;">📷 Escanear o QR da TV</button></div>'
+      +'<p class="palco-note">Na TV ou no computador, abra o Pocket (o endereço de sempre do app) e acrescente <strong>#palco</strong> ao fim do endereço — a página do Palco abre e mostra o QR e o código da sessão.</p>'
+      +'<label class="cimp-fld">Ou digite o código de 6 caracteres da TV<input id="palcoCodeInput" type="text" maxlength="6" placeholder="Ex.: K7M2PX" autocomplete="off" style="text-transform:uppercase;"></label>'
+      +'<div class="ced-actions"><button class="btn" type="button" id="palcoConnect">Conectar com o código</button>'
+      +'<button class="btn ghost" type="button" id="palcoGen">Gerar código aqui</button></div>'
+      +'<p class="palco-note">“Gerar código aqui” cria a sessão neste celular e mostra o código para conectar a TV.</p>';
+  }
+  sheet.innerHTML=h;
+  overlay.classList.add("show");
+  var q=function(id){ return document.getElementById(id); };
+  if(palcoCtl.active){
+    q("palcoKeep").addEventListener("click", closeSheet);
+    q("palcoEnd").addEventListener("click", function(){ palcoStop(true); closeSheet(); });
+  } else {
+    q("palcoScan").addEventListener("click", function(){ closeSheet(); palcoScanStart(); });
+    q("palcoConnect").addEventListener("click", function(){
+      var v=(q("palcoCodeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+      if(v.length!==6){ toast("Digite o código de 6 caracteres que aparece na TV", true); return; }
+      closeSheet(); palcoStart(v);
+    });
+    q("palcoGen").addEventListener("click", function(){ palcoStart(palcoGenCode()); });
+  }
+}
+
+/* ---------- leitor de QR: a câmera DENTRO do app ---------- */
+var palcoScan={ stream:null, raf:0, on:false };
+function palcoScanMsg(t){ var m=document.getElementById("scanMsg"); if(m) m.textContent=t; }
+function palcoScanStart(){
+  var ov=document.getElementById("scanOverlay");
+  if(!ov) return;
+  ov.hidden=false; palcoScan.on=true;
+  palcoScanMsg("Abrindo a câmera…");
+  palcoLoadLib("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js", "jsQR").then(function(ok){
+    if(!palcoScan.on) return;
+    if(!ok){ palcoScanMsg("Não consegui carregar o leitor de QR. Toque em “Digitar o código” e use o código de 6 caracteres da TV."); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      palcoScanMsg("Este navegador não abre a câmera aqui dentro. Toque em “Digitar o código” e use o código de 6 caracteres da TV.");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }).then(function(stream){
+      if(!palcoScan.on){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+      palcoScan.stream=stream;
+      var v=document.getElementById("scanVideo");
+      v.srcObject=stream;
+      var pr=v.play(); if(pr && pr.catch) pr.catch(function(){});
+      palcoScanMsg("Aponte a câmera para o QR que aparece na TV");
+      palcoScanLoop();
+    }).catch(function(err){
+      if(!palcoScan.on) return;
+      if(err && (err.name==="NotAllowedError" || err.name==="SecurityError"))
+        palcoScanMsg("Câmera não permitida. Libere a câmera nas permissões do navegador para este site — ou toque em “Digitar o código” e use o código de 6 caracteres da TV.");
+      else
+        palcoScanMsg("Não consegui abrir a câmera. Toque em “Digitar o código” e use o código de 6 caracteres da TV.");
+    });
+  });
+}
+function palcoScanLoop(){
+  if(!palcoScan.on) return;
+  var v=document.getElementById("scanVideo");
+  if(v && v.readyState>=2 && window.jsQR && v.videoWidth){
+    var cv=document.getElementById("scanCanvas"), w=v.videoWidth, hh=v.videoHeight;
+    cv.width=w; cv.height=hh;
+    var ctx=cv.getContext("2d", { willReadFrequently:true });
+    ctx.drawImage(v, 0, 0, w, hh);
+    try{
+      var img=ctx.getImageData(0, 0, w, hh);
+      var res=window.jsQR(img.data, w, hh, { inversionAttempts:"dontInvert" });
+      if(res && res.data){
+        var m=/#palco=([A-Za-z0-9]{6})/.exec(res.data) || /^([A-Za-z0-9]{6})$/.exec((res.data||"").trim());
+        if(m){ palcoScanStop(); palcoStart(m[1].toUpperCase()); return; }
+      }
+    }catch(e){}
+  }
+  palcoScan.raf=requestAnimationFrame(palcoScanLoop);
+}
+function palcoScanStop(){
+  palcoScan.on=false;
+  if(palcoScan.raf) cancelAnimationFrame(palcoScan.raf);
+  palcoScan.raf=0;
+  if(palcoScan.stream){ palcoScan.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); palcoScan.stream=null; }
+  var v=document.getElementById("scanVideo");
+  if(v){ try{ v.pause(); }catch(e){} v.srcObject=null; }
+  var ov=document.getElementById("scanOverlay");
+  if(ov) ov.hidden=true;
+}
+
+/* ---------- lado da TV (a página do palco) ---------- */
+function palcoDefaultFont(){
+  var f=Math.round((window.innerHeight||800)*0.075);
+  return Math.max(30, Math.min(76, f));
+}
+/* ---------- letra LIMPA do palco ----------
+   Na TV vai só a letra que se canta: nada de acordes, nada de
+   [Intro]/[Primeira Parte]/[Refrão], nada de "Tom:", "Intro:" ou
+   linhas de progressão entre parênteses (pedido do Daniel,
+   25/12/2026). O celular já manda a letra limpa (ver
+   palcoPayload); a limpeza aqui é a rede de segurança — vale
+   para sessões antigas e para qualquer letra que traga marcação
+   de cifra misturada. Se a letra vier vazia e só houver cifra,
+   a letra é EXTRAÍDA da cifra: caem as linhas só de acordes e os
+   cabeçalhos de seção, e das linhas cantadas saem os ____ de
+   sustentação e a "/" de compasso no fim. */
+/* acorde no padrão brasileiro: raiz A–G (+# ou b), sufixo menor/
+   maior em qualquer ordem com os números (Bm7, G7M, D7M(6/9),
+   A7M, F#4, E7(4)…), extensão entre parênteses e baixo opcional
+   (/A, /C#, /G#). Palavra cantada NÃO passa: depois da raiz só
+   entram os caracteres de sufixo de acorde — "Aleluia", "Deus" e
+   "Amém" continuam letra, nunca acorde. */
+var PALCO_CHORD_RE=/^[A-G](#|b)?(m|M|maj|min|dim|aug|sus|add|°|ø)?[0-9]*((M|maj|min|m)?[0-9]*)*(\([^)]*\))?(\/[A-G](#|b)?(m|M)?[0-9]*(\([^)]*\))?)?$/;
+function palcoIsChordToken(tok){
+  if(!tok) return false;
+  if(tok==="|" || tok==="(" || tok===")" || tok==="·") return true;
+  var t=tok.replace(/^\(+/, "").replace(/\)+$/, "").replace(/,+$/, "");
+  if(!t) return true;
+  return PALCO_CHORD_RE.test(t);
+}
+function palcoIsChordLine(line){
+  var t=(line||"").trim();
+  if(!t) return false;
+  if(t==="/" || t==="|") return true;
+  /* o motor de acordes do próprio app (o mesmo da visão Cifra)
+     reconhece a linha só de acordes com precisão — ele é a
+     primeira opinião; o reconhecedor local cobre o resto */
+  if(typeof cfIsChordLine==="function" && cfIsChordLine(t)) return true;
+  if(/^[A-Ga-g]\|/.test(t) || (t.indexOf("|")>=0 && /-{3,}/.test(t))) return true; /* tablatura: E|----- B|----- */
+  if(/^\(.*\)$/.test(t)){
+    var inner=t.slice(1, -1).trim();
+    if(!inner) return true;
+    return inner.split(/\s+/).every(palcoIsChordToken);
+  }
+  return t.split(/\s+/).every(palcoIsChordToken);
+}
+function palcoIsSectionLine(line){
+  var t=(line||"").trim();
+  if(!t) return false;
+  var msec=/^\[[^\]]*\]\s*(.*)$/.exec(t);                    /* [Intro], [Primeira Parte], [Intro] Bm7 G7M */
+  if(msec){ var rest=msec[1].trim(); if(!rest || palcoIsChordLine(rest)) return true; }
+  if(/^(intro|introdu[cç][aã]o|final|ponte|interl[uú]dio)\s*:/i.test(t)) return true;
+  if(/^tom\s*:/i.test(t)) return true;
+  if(/^capo(traste)?\s*:/i.test(t)) return true;
+  if(/^parte\s+\d+\s+de\s+\d+$/i.test(t)) return true;       /* "Parte 3 de 3" das cifras com tablatura */
+  if(/^(intro|introdu[cç][aã]o|primeira parte|segunda parte|terceira parte|quarta parte|quinta parte|pr[ée]-refr[ãa]o|refr[ãa]o|ponte|final)$/i.test(t)) return true; /* marcador sozinho na linha, sem colchetes */
+  return false;
+}
+function palcoCleanLyricText(text, fromCifra){
+  var lines=String(text||"").replace(/\r\n/g, "\n").split("\n"), out=[];
+  lines.forEach(function(raw){
+    var line=raw.replace(/\s+$/, "");
+    var t=line.trim();
+    if(palcoIsSectionLine(t) || palcoIsChordLine(t)) return; /* some sem virar quebra de estrofe: as linhas em branco do texto é que separam as estrofes */
+    line=line.replace(/^\s*\[[^\]]*\]\s*/, "");              /* [Refrão] colado no começo da linha cantada */
+    /* os ____ de sustentação e a "/" de compasso são resto de
+       cifra em QUALQUER origem do texto (a letra contaminada de
+       "Minha Essência" os traz no meio das palavras) — letra de
+       verdade nunca os tem, então a limpeza vale nos dois modos */
+    line=line.replace(/_+/g, "");                            /* arrependi____dos → arrependidos; na__da → nada */
+    line=line.replace(/\s+\/\s*$/, "");                      /* "/" de compasso no fim da linha */
+    if(fromCifra){
+      line=line.replace(/^\s+/, "");
+    }
+    out.push(line.replace(/\s+$/, ""));
+  });
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function palcoStageLyric(d){
+  var lyr=palcoCleanLyricText((d && d.lyric) || "", false);
+  if(lyr) return lyr;
+  if(d && d.cifra) return palcoCleanLyricText(d.cifra, true);
+  return "";
+}
+/* FILTRO DE EXIBIÇÃO DA LETRA (correção do Daniel, 25/12/2026):
+   a letra de algumas músicas chega CONTAMINADA de cifra — foi o
+   caso de "Minha Essência" (Thiago Brado), cuja letra traz
+   [Intro], [Primeira Parte] e linhas de acordes dentro do texto.
+   A exibição no modo Letra (e o que o celular manda ao Palco)
+   passa SEMPRE por esta limpeza: o dado salvo não é tocado, mas
+   na tela só aparece a letra que se canta. "Minha Essência"
+   ganhou também a letra limpa embutida como exceção
+   (EMBEDDED_TRACKS), então ela nem depende mais do texto
+   contaminado que vinha de fora. */
+function letraLimpaParaExibir(text){
+  return palcoCleanLyricText(text || "", false);
+}
+function openPalco(code){
+  code=(code||"").toUpperCase();
+  if(palcoView && palcoView.unsub){ try{ palcoView.unsub(); }catch(e){} }
+  if(palcoView && palcoView.raf) cancelAnimationFrame(palcoView.raf);
+  palcoView={ code:code, status:"loading", data:null, unsub:null, raf:0,
+    fontPx:palcoDefaultFont(), lastKey:"", targetY:0, glideOn:false,
+    lastTs:0, velFrac:0, panelH:1, fracAt:0 };
+  document.body.classList.add("palco-on");
+  document.documentElement.classList.add("palco-on");
+  palcoToolsSync();
+  go({name:"palco"});
+  loadFirebaseCifra().then(function(db){
+    if(!palcoView || palcoView.code!==code) return;
+    var ref=db.collection("shares").doc(palcoDocId(code));
+    palcoView.unsub=ref.onSnapshot(function(snap){
+      if(!palcoView || palcoView.code!==code) return;
+      if(!snap.exists){ palcoView.status="pairing"; palcoView.data=null; renderPalco(); return; }
+      var d=snap.data()||{};
+      if(!d.palco){ palcoView.status="pairing"; palcoView.data=null; renderPalco(); return; }
+      palcoView.data=d;
+      if(d.state==="ended"){ palcoView.status="ended"; renderPalco(); return; }
+      if(d.state==="live"){
+        var key=(d.songKey||"")+"|"+(d.tab||"");
+        palcoView.status="live";
+        if(key!==palcoView.lastKey){ palcoView.lastKey=key; renderPalco(); }
+        else palcoStageTarget();
+      } else { palcoView.status="wait"; renderPalco(); }
+    }, function(){
+      if(palcoView && palcoView.code===code){ palcoView.status="neterr"; renderPalco(); }
+    });
+  }).catch(function(){
+    if(palcoView && palcoView.code===code){ palcoView.status="neterr"; renderPalco(); }
+  });
+}
+function renderPalco(){
+  var pv=palcoView;
+  if(!pv){ view={name:"buscar"}; render(); return; }
+  document.body.classList.add("palco-on");
+  document.documentElement.classList.add("palco-on");
+  var h="";
+  if(pv.status==="loading"){
+    h='<div class="palco-center"><div class="palco-big">📺</div><p>Conectando ao Palco…</p></div>';
+  } else if(pv.status==="neterr"){
+    h='<div class="palco-center"><div class="palco-big">📺</div><p>Não consegui conectar agora.<br>Confira a internet deste aparelho e recarregue a página.</p></div>';
+  } else if(pv.status==="pairing"){
+    h='<div class="palco-center">'
+      +'<div class="palco-testseal">Modo Palco — versão de teste</div>'
+      +'<div class="palco-kicker">Pocket Palco</div>'
+      +'<h1 class="palco-h">A letra vai aparecer aqui</h1>'
+      +'<p class="palco-sub">No celular, abra uma música e toque em <strong>⋮ → Exibir na TV</strong>,<br>depois escaneie este QR:</p>'
+      +'<div class="palco-qr" id="palcoQr" aria-label="QR Code da sessão do Palco"></div>'
+      +'<p class="palco-sub">ou conecte digitando o código</p>'
+      +'<div class="palco-codebig">'+esc(pv.code)+'</div>'
+      +'</div>';
+  } else if(pv.status==="ended"){
+    h='<div class="palco-center"><div class="palco-big">📺</div><p>A exibição foi encerrada no celular.</p>'
+      +'<p><button class="btn gold" type="button" id="palcoNew" style="font-size:17px;padding:12px 22px;">Começar uma nova sessão</button></p></div>';
+  } else if(pv.status==="wait"){
+    var dw=pv.data||{};
+    if(dw.playlistName){
+      h='<div class="palco-center"><div class="palco-kicker">Playlist</div>'
+        +'<h1 class="palco-h">'+esc(dw.playlistName)+'</h1>'
+        +'<p class="palco-sub">Palco conectado ✔ — aguardando a primeira música:<br>abra uma música da lista no celular e ela aparece aqui.</p>'
+        +'<p class="palco-sub">Sessão '+esc(pv.code)+'</p></div>';
+    } else {
+      h='<div class="palco-center"><div class="palco-big">🎵</div><p>Palco conectado ✔</p>'
+        +'<p class="palco-sub">Abra uma música no celular — a letra aparece aqui<br>e acompanha a rolagem, como um teleprompter.</p>'
+        +'<p class="palco-sub">Sessão '+esc(pv.code)+'</p></div>';
+    }
+  } else if(pv.status==="live"){
+    var d=pv.data||{};
+    h='<div class="palco-head">'
+      /* no palco o fundo é SEMPRE escuro: usa a paleta de momentos do
+         tema escuro (a do tema claro some sobre o #16120c) */
+      +(d.momento ? '<span class="palco-mom" style="color:'+(MOMENT_COLORS_DARK[d.momento]||"#eec96f")+'">'+esc(d.momento)+'</span>' : "")
+      +'<div class="palco-title">'+esc(d.title||"")+'</div>'
+      +'<div class="palco-artist">'+esc(d.artist||"")+'</div></div>';
+    /* SEMPRE a letra limpa em estrofes — a cifra NUNCA vai para a
+       TV, nem quando o celular está na visão Cifra (a sessão nova
+       nem a transporta; sessões antigas caem na limpeza de
+       palcoStageLyric, que extrai a letra da cifra se preciso) */
+    var stageLyric=palcoStageLyric(d);
+    var st=stanzasOf(stageLyric), refs={};
+    try{ refs=refrainSet(st); }catch(e){ refs={}; }
+    h+='<div id="palcoPanel" class="palco-lyric" style="font-size:'+pv.fontPx+'px">';
+    st.forEach(function(p, i){
+      h+='<div class="palco-stanza'+(refs[norm(p)] ? " refrao" : "")+'" data-i="'+i+'"><p>'+esc(p)+'</p></div>';
+    });
+    h+='</div>';
+    h+='<div class="palco-foot">Pocket Palco · sessão '+esc(pv.code)+'</div>';
+  }
+  main.innerHTML=h;
+  if(pv.status==="pairing") palcoDrawQr();
+  if(pv.status==="ended"){
+    var nb=document.getElementById("palcoNew");
+    if(nb) nb.addEventListener("click", function(){
+      var c=palcoGenCode();
+      try{ history.replaceState(null, "", location.pathname+location.search+"#palco="+c); }catch(e){}
+      openPalco(c);
+    });
+  }
+  if(pv.status==="live"){
+    palcoStageTarget();
+  }
+}
+function palcoDrawQr(){
+  if(!palcoView) return;
+  /* o QR carrega SÓ o código da sessão: quem lê é o scanner do
+     próprio app ("Escanear o QR da TV"), então nenhum endereço
+     precisa ser montado ou exibido */
+  var link=palcoView.code;
+  palcoLoadLib("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js", "QRCode").then(function(ok){
+    var box=document.getElementById("palcoQr");
+    if(!box) return;
+    if(!ok || !window.QRCode){ box.style.display="none"; return; }
+    box.innerHTML="";
+    try{ new window.QRCode(box, { text:link, width:232, height:232, correctLevel:window.QRCode.CorrectLevel.M }); }
+    catch(e){ box.style.display="none"; }
+  });
+}
+function palcoStageTarget(){
+  var pv=palcoView; if(!pv || !pv.data) return;
+  var panel=document.getElementById("palcoPanel"); if(!panel) return;
+  var top=panel.getBoundingClientRect().top+(window.scrollY||0), hh=panel.offsetHeight||1;
+  pv.panelH=hh;
+  pv.targetY=Math.max(0, top+(pv.data.frac||0)*hh-window.innerHeight*0.32);
+  /* velocidade publicada pelo celular (fração/segundo): é o que
+     mantém a TV deslizando entre uma atualização e outra */
+  pv.velFrac=(typeof pv.data.vel==="number" && isFinite(pv.data.vel)) ? pv.data.vel : 0;
+  pv.fracAt=pv.data.fracAt||pv.data.updatedAt||Date.now();
+  palcoGlideStart();
+}
+function palcoGlideStart(){
+  var pv=palcoView;
+  if(!pv || pv.glideOn) return;
+  pv.glideOn=true; pv.lastTs=0;
+  var step=function(ts){
+    if(!palcoView || palcoView!==pv || view.name!=="palco" || pv.status!=="live"){ pv.glideOn=false; return; }
+    /* dt REAL entre quadros (limitado): todo o deslize é calculado
+       por tempo decorrido, nunca por "tanto por quadro" — por isso
+       ele fica igual em TV de 30 Hz, celular de 60/120 Hz etc. */
+    if(!pv.lastTs) pv.lastTs=ts;
+    var dt=Math.min(0.05, Math.max(0, (ts-pv.lastTs)/1000));
+    pv.lastTs=ts;
+    /* EXTRAPOLAÇÃO: entre uma atualização do Firestore e outra, o
+       alvo continua andando na velocidade que o celular publicou —
+       é isto que acaba com o andar-aos-trancos. Se a atualização
+       atrasar demais (>2,5 s sem fração nova), a velocidade cai a
+       zero: melhor a TV esperar do que fugir para longe da música */
+    var vel=pv.velFrac||0;
+    if(vel && Date.now()-(pv.fracAt||0)>2500) vel=0;
+    if(vel && dt) pv.targetY+=(vel*(pv.panelH||1))*dt;
+    var maxY=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+    if(pv.targetY<0) pv.targetY=0;
+    if(pv.targetY>maxY) pv.targetY=maxY;
+    /* aproximação exponencial com constante de tempo (~110 ms):
+       corre rápido quando está longe, pousa macio quando chega —
+       sem o pulso do fator fixo por quadro do desenho antigo */
+    var cur=window.scrollY||0, diff=pv.targetY-cur;
+    if(Math.abs(diff)>0.4){
+      var k=1-Math.exp(-dt/0.11);
+      window.scrollTo(0, cur+diff*k);
+    }
+    pv.raf=requestAnimationFrame(step);
+  };
+  pv.raf=requestAnimationFrame(step);
+}
+function palcoSetFont(delta){
+  if(!palcoView) return;
+  palcoView.fontPx=Math.max(26, Math.min(96, palcoView.fontPx+delta));
+  if(palcoView.status==="live") renderPalco();
+}
+function palcoToolsSync(){
+  var t=document.getElementById("palcoTools");
+  if(!palcoView){ if(t && t.parentNode) t.parentNode.removeChild(t); return; }
+  if(t) return;
+  t=document.createElement("div");
+  t.id="palcoTools"; t.className="palco-tools";
+  t.innerHTML='<button type="button" id="ptDown" aria-label="Diminuir a letra">A−</button>'
+    +'<button type="button" id="ptUp" aria-label="Aumentar a letra">A+</button>'
+    +'<button type="button" id="ptExit">Sair do Palco</button>';
+  document.body.appendChild(t);
+  document.getElementById("ptDown").addEventListener("click", function(){ palcoSetFont(-6); });
+  document.getElementById("ptUp").addEventListener("click", function(){ palcoSetFont(6); });
+  document.getElementById("ptExit").addEventListener("click", palcoExit);
+}
+function palcoExit(){
+  if(palcoView){
+    if(palcoView.unsub){ try{ palcoView.unsub(); }catch(e){} }
+    if(palcoView.raf) cancelAnimationFrame(palcoView.raf);
+  }
+  palcoView=null;
+  document.body.classList.remove("palco-on");
+  document.documentElement.classList.remove("palco-on");
+  palcoToolsSync();
+  try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  navStack=[]; view={name:"buscar"}; render(); window.scrollTo(0,0);
+}
+/* fiação dos elementos fixos do Palco (pílula do celular e leitor de QR).
+   A pílula é ARRASTÁVEL (pedido do Daniel, 25/12/2026): arrastar o dedo
+   desloca a pílula para outro ponto da tela — para ela nunca ficar em
+   cima de um comando — e a posição fica salva neste aparelho, valendo
+   para as próximas telas e sessões. O TOQUE curto (sem arrastar) abre a
+   confirmação "Desligar o Modo Palco?" (palcoAskStop): só encerra se
+   ele confirmar. As demais opções (link/código) moram no item
+   "Exibir na TV" do menu ⋮ da página da música e da playlist */
+(function(){
+  var pill=document.getElementById("palcoPill");
+  if(pill){
+    palcoPillApplyPos();
+    var drag=null, suppressClickUntil=0;
+    pill.addEventListener("pointerdown", function(e){
+      var r=pill.getBoundingClientRect();
+      drag={ id:e.pointerId, sx:e.clientX, sy:e.clientY, left:r.left, top:r.top, moved:false };
+      try{ pill.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    pill.addEventListener("pointermove", function(e){
+      if(!drag || e.pointerId!==drag.id) return;
+      var dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+      if(!drag.moved && Math.abs(dx)+Math.abs(dy)<8) return; /* folga: abaixo disso é toque, não arrasto */
+      drag.moved=true;
+      pill.classList.add("dragging");
+      var w=pill.offsetWidth, hh=pill.offsetHeight;
+      var nl=Math.max(6, Math.min(Math.max(6, window.innerWidth-w-6), drag.left+dx));
+      var nt=Math.max(6, Math.min(Math.max(6, window.innerHeight-hh-6), drag.top+dy));
+      pill.style.left=nl+"px"; pill.style.top=nt+"px";
+      pill.style.bottom="auto"; pill.style.transform="none";
+      if(e.cancelable) e.preventDefault();
+    });
+    pill.addEventListener("pointerup", function(e){
+      if(!drag || e.pointerId!==drag.id) return;
+      var wasDrag=drag.moved;
+      drag=null;
+      pill.classList.remove("dragging");
+      suppressClickUntil=Date.now()+500; /* o clique sintético pós-toque não repete a ação */
+      if(wasDrag) palcoPillSavePos();
+      else palcoAskStop();
+    });
+    pill.addEventListener("pointercancel", function(e){
+      if(drag && e.pointerId===drag.id){ drag=null; pill.classList.remove("dragging"); }
+    });
+    /* caminho de reserva (navegador sem Pointer Events): o clique
+       comum abre a mesma confirmação de desligar */
+    pill.addEventListener("click", function(){
+      if(Date.now()<suppressClickUntil) return;
+      palcoAskStop();
+    });
+    /* virar a tela / mudar o tamanho da janela: a pílula se recoloca
+       no ponto salvo, sempre inteira dentro da tela */
+    window.addEventListener("resize", function(){ palcoPillApplyPos(); });
+  }
+  var sc=document.getElementById("scanClose");
+  if(sc) sc.addEventListener("click", palcoScanStop);
+  var st=document.getElementById("scanType");
+  if(st) st.addEventListener("click", function(){ palcoScanStop(); palcoOpenSheet(); });
+})();
+
 /* ---------- MISSA COMPLETA: playlist fixa semeada da lista da Missa ----------
    Criada uma única vez, ao abrir o app, somente se ainda não existir uma
    playlist com esse nome na biblioteca deste aparelho. Nunca apaga, sobrescreve
@@ -11224,6 +12133,21 @@ try{
 try{
   var cfLinkM=/#cifra=([\w-]{10,})/.exec(location.hash||"");
   if(cfLinkM && !/#share=/.test(location.hash||"")) openCifraRecebida(cfLinkM[1]);
+}catch(e){}
+/* abertura da página do PALCO (#palco=CÓDIGO, ou #palco sozinho):
+   é a tela da TV/projetor — com código, escuta a sessão daquele
+   código; sem código, gera um código novo, mostra o QR dele e
+   espera o celular escanear. Fica por último, depois de #share= e
+   #cifra=, e dentro de try/catch como os demais: qualquer falha
+   aqui NÃO pode quebrar a abertura normal do app */
+try{
+  var pkM=/#palco=([A-Za-z0-9]{6})/.exec(location.hash||"");
+  if(pkM) openPalco(pkM[1].toUpperCase());
+  else if(/#palco/.test(location.hash||"")){
+    var pkCode=palcoGenCode();
+    try{ history.replaceState(null, "", location.pathname+location.search+"#palco="+pkCode); }catch(e){}
+    openPalco(pkCode);
+  }
 }catch(e){}
 </script>
 <script>
