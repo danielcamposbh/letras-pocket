@@ -482,6 +482,33 @@
      em dourado e com destaque, sem brigar com a leitura */
   .ld-vn{ font-size:16px; font-weight:800; color:#c9920e; }
   body.legend .ld-vn{ color:#eec96f; }
+  /* aclamação ao Evangelho DENTRO do cartão do Evangelho (pedido do
+     Daniel, 28/12/2026): bloco próprio logo depois da etiqueta
+     EVANGELHO e antes da proclamação, separado por uma linhazinha —
+     refrão em negrito dourado (o mesmo destaque do refrão do Salmo),
+     versículo no tamanho da leitura e a referência bíblica discreta */
+  .ld-acl{ border-bottom:1px solid var(--line); padding:0 0 11px; margin:0 0 11px; }
+  .ld-acl-ref{ font-size:20px; font-weight:800; color:#c9920e; line-height:1.5; margin:0 0 3px; }
+  body.legend .ld-acl-ref{ color:#eec96f; }
+  .ld-acl-text{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
+  .ld-acl-bibref{ font-size:13.5px; color:var(--muted); margin:3px 0 0; }
+  /* fileira do título da Leitura do dia com o botão da autorolagem
+     0,5× no canto direito (pedido do Daniel, 28/12/2026): pílula
+     discreta na mesma linguagem da pílula de velocidade das músicas
+     (pequena, totalmente arredondada, dourada); rolando, ganha o
+     fundinho claro dos botões ativos */
+  .ld-headrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .ld-scrollbtn{
+    display:inline-flex; align-items:center; gap:6px; flex:none;
+    background:var(--card); border:1.5px solid var(--line2); border-radius:999px;
+    color:var(--gold); padding:7px 13px; min-height:0;
+    font-size:14px; font-weight:700; line-height:1; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ld-scrollbtn svg{ width:12px; height:12px; flex:none; }
+  .ld-scrollbtn.playing{ background:#f7ead0; border-color:var(--gold); }
+  body.legend .ld-scrollbtn{ background:#221b10; border-color:#3d3420; color:#eec96f; }
+  body.legend .ld-scrollbtn.playing{ background:#2a2110; border-color:var(--gold2); }
   .ld-saint-card{
     background:var(--card2); border:1.5px solid var(--gold2); border-radius:14px;
     padding:15px 16px 13px; margin:0 0 12px;
@@ -7167,11 +7194,87 @@ function ldWriteCache(key, data){
   ldCache={key:key, data:data};
   try{ localStorage.setItem("ldCacheV2", JSON.stringify(ldCache)); }catch(e){}
 }
+/* ---------- autorolagem 0,5× da página de leituras (pedido do
+   Daniel, 28/12/2026) ----------
+   Botãozinho na linha do título "Leitura do dia", no canto direito:
+   uma pílula dourada discreta com o play e "0,5×" — a MESMA
+   velocidade inicial e a mesma base de ritmo (SCROLL_BASE) da
+   rolagem das músicas. Tocar começa a descer a PÁGINA INTEIRA das
+   leituras; tocar de novo pausa; ARRASTAR a página pausa também, e
+   a rodinha do mouse idem — as regras da música. Chegar ao fim da
+   página para sozinho. Sair da página encerra em silêncio (o tick
+   confere a tela e o botão a cada quadro). */
+var ldScroll={ playing:false, raf:0, last:0 };
+function ldScrollSyncUI(){
+  var btn=document.getElementById("ldScrollBtn");
+  if(!btn) return;
+  btn.innerHTML=(ldScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY)+"<span>0,5×</span>";
+  btn.classList.toggle("playing", ldScroll.playing);
+  btn.setAttribute("aria-label", ldScroll.playing?"Pausar rolagem automática das leituras":"Tocar rolagem automática das leituras");
+}
+function ldScrollTick(ts){
+  if(!ldScroll.playing) return;
+  /* saiu da página de leituras (a tela ou o botão sumiram): encerra */
+  if(view.name!=="leituradia" || !document.getElementById("ldScrollBtn")){
+    ldScroll.playing=false; ldScroll.last=0; return;
+  }
+  if(ldScroll.last){
+    var dt=(ts-ldScroll.last)/1000;
+    if(dt>0.1) dt=0.1;
+    if(dt>0) window.scrollBy(0, SCROLL_SPEEDS[0]*SCROLL_BASE*dt);
+  }
+  ldScroll.last=ts;
+  var doc=document.documentElement;
+  if(window.innerHeight+window.scrollY>=doc.scrollHeight-2){ ldScrollStop("end"); return; }
+  ldScroll.raf=requestAnimationFrame(ldScrollTick);
+}
+function ldScrollStart(){
+  var doc=document.documentElement;
+  if(doc.scrollHeight-window.innerHeight<40){
+    toast("As leituras já cabem inteiras na tela 🙂");
+    return;
+  }
+  if(ldScroll.playing) return;
+  ldScroll.playing=true; ldScroll.last=0;
+  ldScrollSyncUI();
+  ldScroll.raf=requestAnimationFrame(ldScrollTick);
+}
+function ldScrollStop(reason){
+  if(ldScroll.raf) cancelAnimationFrame(ldScroll.raf);
+  ldScroll.raf=0; ldScroll.last=0;
+  var was=ldScroll.playing;
+  ldScroll.playing=false;
+  ldScrollSyncUI();
+  if(was && reason==="end") toast("Fim das leituras — a rolagem parou");
+}
+function ldScrollToggle(){ if(ldScroll.playing) ldScrollStop("btn"); else ldScrollStart(); }
+/* arrastar a página de leituras pausa a rolagem: é o usuário assumindo
+   o controle na mão (só movimento além de 10px conta; o toque parado
+   continua abrindo/fechando os cartões, como sempre) */
+function ldScrollWatchDrag(el){
+  if(!el) return;
+  var sx=0, sy=0, tracking=false;
+  el.addEventListener("pointerdown", function(e){ tracking=true; sx=e.clientX; sy=e.clientY; });
+  el.addEventListener("pointermove", function(e){
+    if(!tracking || !ldScroll.playing) return;
+    if(Math.abs(e.clientY-sy)>10 || Math.abs(e.clientX-sx)>10){ tracking=false; ldScrollStop("drag"); }
+  });
+  el.addEventListener("pointerup", function(){ tracking=false; });
+  el.addEventListener("pointercancel", function(){ tracking=false; });
+}
+/* a rodinha do mouse também é o usuário assumindo o controle */
+window.addEventListener("wheel", function(){ if(ldScroll.playing) ldScrollStop("drag"); }, { passive:true });
 function renderLeituraDia(){
   var now=new Date(), key=ldDateKey(now);
-  main.innerHTML='<h1 class="pagetitle">📖 Leitura do dia</h1>'
+  ldScrollStop();
+  main.innerHTML='<div class="ld-headrow"><h1 class="pagetitle">📖 Leitura do dia</h1>'
+    +'<button class="ld-scrollbtn" type="button" id="ldScrollBtn" aria-label="Tocar rolagem automática das leituras"></button></div>'
     +'<p class="pagesub" style="margin-bottom:6px;">'+esc(ldDateLong(now))+'</p>'
     +'<div id="ldBody"><div class="status">Carregando as leituras de hoje…</div></div>';
+  ldScrollSyncUI();
+  document.getElementById("ldScrollBtn").addEventListener("click", function(){ ldScrollToggle(); });
+  /* arrastar as leituras com o dedo pausa a rolagem, como na música */
+  ldScrollWatchDrag(document.getElementById("ldBody"));
   var cached=ldReadCache(key);
   if(cached){ ldRender(key, now, cached); return; }
   var url="https://liturgia.up.railway.app/v2/?dia="+now.getDate()+"&mes="+(now.getMonth()+1)+"&ano="+now.getFullYear();
@@ -7259,10 +7362,13 @@ function ldSalmoFullHtml(item){
   }
   return out.join("");
 }
-function ldCard(label, item, hint, isSalmo){
+function ldCard(label, item, hint, isSalmo, aclSlot){
   if(!item) return "";
   var more="👆 Toque para ler "+hint;
   var h='<div class="ld-card" data-ld-toggle="1" data-ld-more="'+more+'"><div class="ld-label">'+label+'</div>';
+  /* só o cartão do Evangelho: o vão onde a aclamação entra (preenchido
+     por ldRenderAclamacao quando o texto do dia chega) */
+  if(aclSlot) h+='<div id="ldAcl"></div>';
   if(item.titulo) h+='<div class="ld-title">'+esc(item.titulo)+'</div>';
   h+='<div class="ld-ref">'+esc(item.referencia||"")+'</div>';
   if(item.refrao) h+='<div class="ld-refrao"><b>Refrão:</b> '+esc(item.refrao)+'</div>';
@@ -7283,7 +7389,7 @@ function ldRender(key, now, data){
   h+=ldCard("PRIMEIRA LEITURA", ldFirst(L.primeiraLeitura), "a leitura inteira");
   h+=ldCard("SALMO RESPONSORIAL", ldFirst(L.salmo), "o salmo inteiro", true);
   if(L.segundaLeitura && L.segundaLeitura.length) h+=ldCard("SEGUNDA LEITURA", ldFirst(L.segundaLeitura), "a leitura inteira");
-  h+=ldCard("EVANGELHO", ldFirst(L.evangelho), "o evangelho inteiro");
+  h+=ldCard("EVANGELHO", ldFirst(L.evangelho), "o evangelho inteiro", false, true);
   h+='<div id="ldSaint"></div>';
   h+='<p class="pagesub" style="margin-top:24px;">Textos da Liturgia Diária (Edições CNBB).</p>';
   body.innerHTML=h;
@@ -7296,6 +7402,21 @@ function ldRender(key, now, data){
       var open=this.classList.toggle("ld-open");
       var hintEl=this.querySelector(".ld-hint");
       if(hintEl) hintEl.textContent=open?"👆 Toque para fechar":this.getAttribute("data-ld-more");
+    });
+  }
+  /* aclamação ao Evangelho: mora dentro do cartão do Evangelho, antes
+     do texto dele. Já salva no cache do dia, entra na hora; senão é
+     buscada em segundo plano e completa o cartão quando chegar —
+     falha não gruda no cache (a próxima abertura tenta de novo) */
+  if(data.aclamacao!==undefined){
+    ldRenderAclamacao(data.aclamacao);
+  }else{
+    ldFetchAclamacao(now).then(function(acl){
+      if(acl){
+        data.aclamacao=acl;
+        ldWriteCache(key, data);
+      }
+      if(view.name==="leituradia" && ldDateKey(new Date())===key) ldRenderAclamacao(acl);
     });
   }
   if(data.santo!==undefined){ ldRenderSaint(data.santo); return; }
@@ -7321,6 +7442,48 @@ function ldRenderSaint(santo){
   if(santo.historia) h+='<p class="ld-saint-hist">'+esc(santo.historia)+'</p>';
   h+='</div>';
   box.innerHTML=h;
+}
+/* aclamação ao Evangelho dentro do cartão do Evangelho (pedido do
+   Daniel, 28/12/2026): refrão em negrito dourado, versículo do dia e,
+   quando a API traz, a referência bíblica discreta. Na Quaresma o
+   refrão já vem sem Aleluia nos dados — é só mostrar como veio. */
+function ldRenderAclamacao(acl){
+  var box=document.getElementById("ldAcl");
+  if(!box) return;
+  if(!acl || (!acl.refrao && !acl.texto)){ box.innerHTML=""; return; }
+  var h='<div class="ld-acl"><div class="ld-label">ACLAMAÇÃO AO EVANGELHO</div>';
+  if(acl.refrao) h+='<p class="ld-acl-ref">'+esc(acl.refrao)+'</p>';
+  if(acl.texto) h+='<p class="ld-acl-text">'+esc(acl.texto)+'</p>';
+  if(acl.referencia) h+='<div class="ld-acl-bibref">'+esc(acl.referencia)+'</div>';
+  h+='</div>';
+  box.innerHTML=h;
+}
+/* a aclamação NÃO vem na v2 que alimenta as leituras: ela é buscada
+   na v3 da mesma API pública, que organiza o dia em celebrações com
+   leituras tipadas — vale a entrada tipo "aclamacao" da celebração
+   principal. Qualquer falha vira null (o cartão segue sem o bloco). */
+function ldFetchAclamacao(now){
+  var url="https://liturgia.up.railway.app/v3/?dia="+now.getDate()+"&mes="+(now.getMonth()+1)+"&ano="+now.getFullYear();
+  return ldFetchRetry(url).then(function(r){
+    if(!r.ok) return null;
+    return r.json();
+  }).then(function(j){
+    var cs=(j && j.celebracoes)||[], cel=null, i;
+    for(i=0;i<cs.length;i++){ if(cs[i] && cs[i].principal){ cel=cs[i]; break; } }
+    if(!cel) cel=cs[0]||null;
+    if(!cel || !cel.leituras) return null;
+    for(i=0;i<cel.leituras.length;i++){
+      var l=cel.leituras[i];
+      if(l && l.tipo==="aclamacao" && l.opcoes && l.opcoes.length){
+        var o=l.opcoes[0];
+        if(o && (o.refrao || o.texto)){
+          return { refrao:o.refrao||"", texto:o.texto||"", referencia:o.referencia||"" };
+        }
+        return null;
+      }
+    }
+    return null;
+  }).catch(function(){ return null; });
 }
 /* Santo do dia no Evangelizo: a resposta é HTML com um link por santo;
    vale só a PRIMEIRA entrada — nome antes da primeira vírgula e o
