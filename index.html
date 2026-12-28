@@ -494,21 +494,24 @@
   .ld-acl-bibref{ font-size:13.5px; color:var(--muted); margin:3px 0 0; }
   /* fileira do título das páginas de leituras (Leitura do dia e
      Leituras da playlist) com o botão da rolagem no canto direito:
-     pílula discreta na mesma linguagem da pílula de velocidade das
-     músicas (pequena, totalmente arredondada, dourada), mostrando o
-     play/pausa e a velocidade atual; rolando, ganha o fundinho claro
-     dos botões ativos — e a pílula flutuante de velocidade
-     (.scrollstrip, a mesma das músicas) aparece no canto inferior
-     direito enquanto a página desce */
+     PADRONIZADO com o play da página da música (pedido do Daniel,
+     28/12/2026) — a MESMA caixinha do trio coração/listinha/play
+     (.icobtn.boxed): 44×44px, cantos de 12px, fundo de cartão e
+     borda do tema, só com o ▶ DOURADO dentro (sem fundo dourado
+     cheio e SEM a velocidade escrita no botão); rolando, vira
+     pausa e ganha o fundinho claro de ativo, igual ao das
+     letras/cifras. A velocidade vive só na pílula flutuante de
+     velocidade (.scrollstrip, a mesma das músicas), que aparece
+     no canto inferior direito enquanto a página desce */
   .ld-headrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .ld-scrollbtn{
-    display:inline-flex; align-items:center; gap:6px; flex:none;
-    background:var(--card); border:1.5px solid var(--line2); border-radius:999px;
-    color:var(--gold); padding:7px 13px; min-height:0;
-    font-size:14px; font-weight:700; line-height:1; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; flex:none;
+    width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    color:var(--gold); line-height:1; cursor:pointer;
     -webkit-tap-highlight-color:transparent;
   }
-  .ld-scrollbtn svg{ width:12px; height:12px; flex:none; }
+  .ld-scrollbtn svg{ width:24px; height:24px; display:block; flex:none; }
   .ld-scrollbtn.playing{ background:#f7ead0; border-color:var(--gold); }
   body.legend .ld-scrollbtn{ background:#221b10; border-color:#3d3420; color:#eec96f; }
   body.legend .ld-scrollbtn.playing{ background:#2a2110; border-color:var(--gold2); }
@@ -7381,7 +7384,7 @@ function ldScrollSyncUI(){
   var label=scrollFmt(SCROLL_SPEEDS[ldScroll.idx]);
   var btn=ldScrollFirst(LD_SCROLL_BTNS);
   if(btn){
-    btn.innerHTML=(ldScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY)+"<span>"+label+"</span>";
+    btn.innerHTML=ldScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY;
     btn.classList.toggle("playing", ldScroll.playing);
     btn.setAttribute("aria-label", ldScroll.playing?"Pausar rolagem automática das leituras":"Tocar rolagem automática das leituras");
     btn.setAttribute("aria-expanded", ldScroll.playing?"true":"false");
