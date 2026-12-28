@@ -492,11 +492,14 @@
   body.legend .ld-acl-ref{ color:#eec96f; }
   .ld-acl-text{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
   .ld-acl-bibref{ font-size:13.5px; color:var(--muted); margin:3px 0 0; }
-  /* fileira do título da Leitura do dia com o botão da autorolagem
-     0,5× no canto direito (pedido do Daniel, 28/12/2026): pílula
-     discreta na mesma linguagem da pílula de velocidade das músicas
-     (pequena, totalmente arredondada, dourada); rolando, ganha o
-     fundinho claro dos botões ativos */
+  /* fileira do título das páginas de leituras (Leitura do dia e
+     Leituras da playlist) com o botão da rolagem no canto direito:
+     pílula discreta na mesma linguagem da pílula de velocidade das
+     músicas (pequena, totalmente arredondada, dourada), mostrando o
+     play/pausa e a velocidade atual; rolando, ganha o fundinho claro
+     dos botões ativos — e a pílula flutuante de velocidade
+     (.scrollstrip, a mesma das músicas) aparece no canto inferior
+     direito enquanto a página desce */
   .ld-headrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .ld-scrollbtn{
     display:inline-flex; align-items:center; gap:6px; flex:none;
@@ -7105,22 +7108,179 @@ document.addEventListener("click", function(e){
     }
   });
 });
-/* ---------- LEITURAS DO DOMINGO (da playlist de domingo) ---------- */
+/* ---------- LEITURAS DO DOMINGO (da playlist de domingo) ----------
+   Desde 28/12/2026 (pedido do Daniel), esta vista tem a MESMA
+   organização visual da tela Leitura do Dia: os mesmos cartões
+   (.ld-card, que abrem ao toque mostrando o texto completo), a mesma
+   tipografia (texto em 20px peso 600, números de versículo dourados
+   em sobrescrito via ldVerseHtml), o refrão do Salmo escrito por
+   extenso em negrito dourado depois de cada estrofe, a Aclamação
+   DENTRO do cartão do Evangelho (antes do texto dele) e o mesmo
+   sistema de rolagem das leituras (botão play/pausa no título +
+   pílula flutuante de velocidade — ver ldScroll). O item "Aclamação"
+   como MÚSICA da playlist NÃO muda: ele segue na lista como sempre;
+   o texto dele é só LIDO daqui para compor o bloco dentro do
+   Evangelho, como na Leitura do Dia. */
+/* aclamação desta playlist para o bloco dentro do Evangelho: vem do
+   item de texto embutido da Aclamação guardado na própria playlist
+   (ou, sem letra salva no item, da semente do dia); a letra tem o
+   formato refrão / versículo / refrão — vale refrão + versículo, no
+   mesmo desenho do ldRenderAclamacao. Sem texto em lugar nenhum, o
+   cartão do Evangelho sai sem o bloco (nada é inventado) */
+function plAclamacao(pl){
+  var songs=(pl.songs||[]).concat(pl.myExtras||[]), found=null, i;
+  for(i=0;i<songs.length;i++){
+    var s=songs[i];
+    if(s && isAclamacaoItem(s.title, s.artist, s.momento, s.plMomento)){ found=s; break; }
+  }
+  if(!found) return null;
+  var lyric=String(found.lyric||"").replace(/\s+$/,"").trim() || dayTextSeedLyric(found.title);
+  if(!lyric) return null;
+  var raw=String(lyric).replace(/\\n/g,"\n").split(/\n\n+/), parts=[];
+  for(i=0;i<raw.length;i++){ var p=raw[i].replace(/\s+/g," ").trim(); if(p) parts.push(p); }
+  if(!parts.length) return null;
+  var refrao=parts[0], verse=parts.slice(1);
+  if(verse.length && norm(verse[verse.length-1])===norm(refrao)) verse=verse.slice(0,-1);
+  var referencia="", tm=String(found.title||"").match(/[—–-]\s*(.+)$/);
+  if(tm) referencia=tm[1].trim();
+  return { refrao:refrao, texto:verse.join(" "), referencia:referencia };
+}
+/* bloco da aclamação dentro do cartão do Evangelho: o MESMO HTML que
+   o ldRenderAclamacao monta na Leitura do Dia (.ld-acl) */
+function plAclHtml(acl){
+  var h='<div class="ld-acl"><div class="ld-label">ACLAMAÇÃO AO EVANGELHO</div>';
+  if(acl.refrao) h+='<p class="ld-acl-ref">'+esc(acl.refrao)+'</p>';
+  if(acl.texto) h+='<p class="ld-acl-text">'+esc(acl.texto)+'</p>';
+  if(acl.referencia) h+='<div class="ld-acl-bibref">'+esc(acl.referencia)+'</div>';
+  h+='</div>';
+  return h;
+}
+/* números de versículo dos textos guardados das playlists, no mesmo
+   destaque da Leitura do Dia (<sup> dourado .ld-vn): aqui os números
+   vêm SEPARADOS da palavra seguinte por um espaço ("26 o anjo...",
+   "47 e se alegrou..."), às vezes com a letrinha colada ("2a", "14a",
+   "3b") — o ldVerseHtml da API só pega o número colado na palavra,
+   por isso esta vista tem a sua versão, que aceita os dois formatos.
+   Nos textos das leituras todo número solto é número de versículo */
+function plVerseHtml(texto){
+  var t=String(texto||"");
+  var re=/(^|[\s“"'(])(\d{1,3}[a-z]?)(?=(?:\s+)?[A-Za-zÀ-ÖØ-öø-ÿ“"])/g;
+  var out="", last=0, m;
+  while((m=re.exec(t))!==null){
+    out+=esc(t.slice(last,m.index))+esc(m[1])+'<sup class="ld-vn">'+m[2]+'</sup>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(t.slice(last));
+}
+/* texto completo de uma leitura da playlist em parágrafos, no padrão
+   da Leitura do Dia (.ld-full): cada parágrafo (separado por linha em
+   branco) vira um <p>, com as quebras simples de dentro dele juntas
+   num texto corrido e os números de versículo dourados */
+function plFullHtml(texto){
+  var parts=String(texto||"").replace(/\\n/g,"\n").split(/\n\n+/), ps=[];
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i].replace(/\s+/g," ").trim();
+    if(p) ps.push('<p>'+plVerseHtml(p)+'</p>');
+  }
+  return ps.join("");
+}
+/* texto completo do SALMO da playlist, no padrão da Leitura do Dia:
+   o refrão escrito por extenso, em negrito dourado (.ld-salmo-ref),
+   no início e depois de CADA estrofe — aqui a estrofe é o parágrafo
+   (as linhas de dentro dela se juntam num texto corrido) e o "R."
+   solto no fim de cada estrofe some, substituído pelo refrão
+   escrito, como faz o ldSalmoFullHtml com o texto da API */
+function plSalmoFullHtml(texto, refrao){
+  var ref=ldSalmoRefText(refrao||"");
+  var parts=String(texto||"").replace(/\\n/g,"\n").split(/\n\n+/), out=[];
+  if(!ref) return plFullHtml(texto);
+  var refN=ldSalmoNorm(ref), refHtml='<p class="ld-salmo-ref">'+esc(ref)+'</p>', lastWasRef=false;
+  function pushRef(){ out.push(refHtml); lastWasRef=true; }
+  pushRef(); /* refrão no início */
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i].replace(/\s+/g," ").trim();
+    if(!p) continue;
+    var core=p.replace(/\s*R\.\s*$/,"").trim();
+    if(!core) continue; /* parágrafo que era só o marcador */
+    if(ldSalmoNorm(core)===refN){
+      /* o refrão já veio escrito como parágrafo próprio (a primeira
+         linha "R. ..." dos textos guardados): fica ele, sem repetir */
+      if(!lastWasRef) pushRef();
+      continue;
+    }
+    out.push('<p>'+plVerseHtml(core)+'</p>');
+    lastWasRef=false;
+    pushRef(); /* refrão depois de cada estrofe */
+  }
+  return out.join("");
+}
+/* um cartão de leitura da playlist, gêmeo do ldCard da Leitura do
+   Dia: mesma etiqueta em caixa alta, mesmo título discreto, mesma
+   referência em negrito, mesmo incipit fechado e o texto completo ao
+   abrir — e, no Evangelho, o bloco da aclamação logo depois da
+   etiqueta, antes da proclamação. Os campos guardados da playlist
+   (label/intro/ref/text) são traduzidos para o desenho do cartão:
+   no Salmo, o intro "Refrão: ..." vira o campo do refrão (sem
+   duplicar como título) e, sem ele, o refrão é lido da primeira
+   linha "R. ..." do próprio texto */
+function plReadingCard(r, acl){
+  var isSalmo=/salmo/i.test(r.label||""), isEvang=/evangelho/i.test(r.label||"");
+  var item={ titulo:"", referencia:r.ref||"", refrao:"", texto:r.text||"" };
+  var intro=String(r.intro||"").trim();
+  if(isSalmo){
+    var mIntro=intro.match(/^Refr[aã]o\s*:\s*(.+)$/i);
+    if(mIntro) item.refrao=ldSalmoRefText(mIntro[1]);
+    else item.titulo=intro;
+    if(!item.refrao){
+      var firstP=(String(r.text||"").replace(/\\n/g,"\n").split(/\n+/)[0]||"").replace(/\s+/g," ").trim();
+      if(/^R[.:]\s/.test(firstP)) item.refrao=ldSalmoRefText(firstP);
+    }
+  } else {
+    item.titulo=intro;
+  }
+  var hint=isSalmo?"o salmo inteiro":(isEvang?"o evangelho inteiro":"a leitura inteira");
+  var more="👆 Toque para ler "+hint;
+  var h='<div class="ld-card" data-ld-toggle="1" data-ld-more="'+more+'"><div class="ld-label">'+esc(String(r.label||"").toUpperCase())+'</div>';
+  if(isEvang && acl) h+=plAclHtml(acl);
+  if(item.titulo) h+='<div class="ld-title">'+esc(item.titulo)+'</div>';
+  h+='<div class="ld-ref">'+esc(item.referencia)+'</div>';
+  if(item.refrao) h+='<div class="ld-refrao"><b>Refrão:</b> '+esc(item.refrao)+'</div>';
+  h+='<p class="ld-incipit">'+plVerseHtml(ldIncipit(item.texto))+'</p>';
+  h+='<div class="ld-full">'+(isSalmo?plSalmoFullHtml(item.texto, item.refrao):plFullHtml(item.texto))+'</div>';
+  h+='<p class="ld-hint">'+more+'</p></div>';
+  return h;
+}
 function renderLeituras(id){
   var pl=findPlaylist(id);
   if(!pl || !isSundayPlaylist(pl)){ view={name:"playlists"}; render(); return; }
-  var h='<div class="songhead"><div class="st">'+esc(pl.readingsLabel||"Leituras do domingo")+'</div>'
-    +'<div class="sa">'+esc(pl.name)+' · '+esc(fmtSundayDate(pl.sundayDate))+'</div></div>';
-  pl.readings.forEach(function(r){
-    h+='<h2 class="sec">'+esc(r.label)+'</h2>'
-      +'<p class="pagesub" style="margin:0 0 6px;">'+esc(r.intro||"")+(r.intro?" — ":"")+'<b>'+esc(r.ref)+'</b></p>'
-      +'<div class="readingtext">'+esc(r.text)+'</div>';
-  });
+  ldScrollStop();
+  var acl=plAclamacao(pl);
+  var h='<div class="ld-headrow"><h1 class="pagetitle">'+esc(pl.readingsTitle||pl.readingsLabel||"Leituras do domingo")+'</h1>'
+    +'<button class="ld-scrollbtn" type="button" id="plScrollBtn" aria-label="Tocar rolagem automática das leituras" aria-expanded="false" aria-controls="plScrollStrip"></button></div>'
+    +'<p class="pagesub" style="margin-bottom:6px;">'+esc(pl.name)+' · '+esc(fmtSundayDate(pl.sundayDate))+'</p>'
+    +'<div id="plReadingsBody">';
+  pl.readings.forEach(function(r){ h+=plReadingCard(r, acl); });
+  h+='</div>';
   if(pl.readingsUrl){
     h+='<p class="pagesub" style="margin-top:24px;">Textos da Liturgia Diária (Edições CNBB). '
       +'<a href="'+esc(pl.readingsUrl)+'" target="_blank" rel="noopener">Ver a liturgia completa '+(pl.readingsLabel?"desta festa":"deste domingo")+' ›</a></p>';
   }
+  h+=ldScrollStripHtml("plScrollStrip","plSpDown","plSpVal","plSpUp");
   main.innerHTML=h;
+  ldScrollSyncUI();
+  document.getElementById("plScrollBtn").addEventListener("click", function(){ ldScrollToggle(); });
+  ldScrollWireStrip("plSpDown","plSpUp");
+  /* arrastar as leituras com o dedo pausa a rolagem, como na música */
+  ldScrollWatchDrag(document.getElementById("plReadingsBody"));
+  /* cada cartão abre e fecha ao toque, como na Leitura do Dia */
+  var toggles=main.querySelectorAll("[data-ld-toggle]");
+  for(var ti=0; ti<toggles.length; ti++){
+    toggles[ti].addEventListener("click", function(){
+      var open=this.classList.toggle("ld-open");
+      var hintEl=this.querySelector(".ld-hint");
+      if(hintEl) hintEl.textContent=open?"👆 Toque para fechar":this.getAttribute("data-ld-more");
+    });
+  }
 }
 
 /* ---------- LEITURA DO DIA ----------
@@ -7194,34 +7354,77 @@ function ldWriteCache(key, data){
   ldCache={key:key, data:data};
   try{ localStorage.setItem("ldCacheV2", JSON.stringify(ldCache)); }catch(e){}
 }
-/* ---------- autorolagem 0,5× da página de leituras (pedido do
-   Daniel, 28/12/2026) ----------
-   Botãozinho na linha do título "Leitura do dia", no canto direito:
-   uma pílula dourada discreta com o play e "0,5×" — a MESMA
-   velocidade inicial e a mesma base de ritmo (SCROLL_BASE) da
-   rolagem das músicas. Tocar começa a descer a PÁGINA INTEIRA das
-   leituras; tocar de novo pausa; ARRASTAR a página pausa também, e
-   a rodinha do mouse idem — as regras da música. Chegar ao fim da
-   página para sozinho. Sair da página encerra em silêncio (o tick
-   confere a tela e o botão a cada quadro). */
-var ldScroll={ playing:false, raf:0, last:0 };
+/* ---------- rolagem das páginas de leituras: o SISTEMA COMPLETO
+   das músicas (pedido do Daniel, 28/12/2026) ----------
+   Vale nas DUAS páginas de leituras — a Leitura do Dia e as Leituras
+   dentro das playlists de domingo/festa. O botão na linha do título
+   continua sendo o play/pausa (pílula dourada com o ícone e a
+   velocidade atual), mas agora, enquanto rola, aparece a PÍLULA
+   FLUTUANTE de velocidade no canto inferior direito da área de
+   leitura (.scrollstrip, a mesma das músicas): −, o valor e +, com
+   as velocidades de 0,5× a 3× da tabela SCROLL_SPEEDS — começa em
+   0,5× e usa a mesma base de ritmo (SCROLL_BASE). Pausar — no botão
+   ou ARRASTANDO a página — recolhe a pílula; a rodinha do mouse
+   pausa também; chegar ao fim da página para sozinho. Sair da
+   página encerra em silêncio (o tick confere a tela e o botão a
+   cada quadro). A velocidade escolhida é lembrada entre as duas
+   páginas de leituras, só na memória da sessão. */
+var ldScroll={ playing:false, raf:0, last:0, idx:0 };
+/* as duas páginas de leituras usam ids próprios para o botão, a
+   pílula e o valor; só uma delas existe por vez no DOM */
+var LD_SCROLL_BTNS=["ldScrollBtn","plScrollBtn"], LD_SCROLL_STRIPS=["ldScrollStrip","plScrollStrip"], LD_SCROLL_VALS=["ldSpVal","plSpVal"];
+function ldScrollFirst(ids){
+  for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el) return el; }
+  return null;
+}
 function ldScrollSyncUI(){
-  var btn=document.getElementById("ldScrollBtn");
-  if(!btn) return;
-  btn.innerHTML=(ldScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY)+"<span>0,5×</span>";
-  btn.classList.toggle("playing", ldScroll.playing);
-  btn.setAttribute("aria-label", ldScroll.playing?"Pausar rolagem automática das leituras":"Tocar rolagem automática das leituras");
+  var label=scrollFmt(SCROLL_SPEEDS[ldScroll.idx]);
+  var btn=ldScrollFirst(LD_SCROLL_BTNS);
+  if(btn){
+    btn.innerHTML=(ldScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY)+"<span>"+label+"</span>";
+    btn.classList.toggle("playing", ldScroll.playing);
+    btn.setAttribute("aria-label", ldScroll.playing?"Pausar rolagem automática das leituras":"Tocar rolagem automática das leituras");
+    btn.setAttribute("aria-expanded", ldScroll.playing?"true":"false");
+  }
+  var strip=ldScrollFirst(LD_SCROLL_STRIPS);
+  if(strip){
+    strip.classList.toggle("open", ldScroll.playing);
+    strip.setAttribute("aria-hidden", ldScroll.playing?"false":"true");
+  }
+  var val=ldScrollFirst(LD_SCROLL_VALS);
+  if(val) val.textContent=label;
+}
+function ldScrollStep(dir){
+  var n=ldScroll.idx+dir;
+  if(n<0) n=0;
+  if(n>SCROLL_SPEEDS.length-1) n=SCROLL_SPEEDS.length-1;
+  ldScroll.idx=n;
+  ldScrollSyncUI();
+}
+/* a pílula flutuante de velocidade das leituras: o MESMO desenho da
+   pílula das músicas (.scrollstrip), com os ids da página atual */
+function ldScrollStripHtml(stripId, downId, valId, upId){
+  return '<div class="scrollstrip" id="'+stripId+'" aria-hidden="true">'
+    +'<button type="button" class="ss-btn" id="'+downId+'" aria-label="Diminuir velocidade">−</button>'
+    +'<span class="ss-val" id="'+valId+'">0,5×</span>'
+    +'<button type="button" class="ss-btn" id="'+upId+'" aria-label="Aumentar velocidade">+</button>'
+    +'</div>';
+}
+function ldScrollWireStrip(downId, upId){
+  var d=document.getElementById(downId), u=document.getElementById(upId);
+  if(d) d.addEventListener("click", function(){ ldScrollStep(-1); });
+  if(u) u.addEventListener("click", function(){ ldScrollStep(1); });
 }
 function ldScrollTick(ts){
   if(!ldScroll.playing) return;
-  /* saiu da página de leituras (a tela ou o botão sumiram): encerra */
-  if(view.name!=="leituradia" || !document.getElementById("ldScrollBtn")){
+  /* saiu das páginas de leituras (a tela ou o botão sumiram): encerra */
+  if((view.name!=="leituradia" && view.name!=="leituras") || !ldScrollFirst(LD_SCROLL_BTNS)){
     ldScroll.playing=false; ldScroll.last=0; return;
   }
   if(ldScroll.last){
     var dt=(ts-ldScroll.last)/1000;
     if(dt>0.1) dt=0.1;
-    if(dt>0) window.scrollBy(0, SCROLL_SPEEDS[0]*SCROLL_BASE*dt);
+    if(dt>0) window.scrollBy(0, SCROLL_SPEEDS[ldScroll.idx]*SCROLL_BASE*dt);
   }
   ldScroll.last=ts;
   var doc=document.documentElement;
@@ -7268,11 +7471,13 @@ function renderLeituraDia(){
   var now=new Date(), key=ldDateKey(now);
   ldScrollStop();
   main.innerHTML='<div class="ld-headrow"><h1 class="pagetitle">📖 Leitura do dia</h1>'
-    +'<button class="ld-scrollbtn" type="button" id="ldScrollBtn" aria-label="Tocar rolagem automática das leituras"></button></div>'
+    +'<button class="ld-scrollbtn" type="button" id="ldScrollBtn" aria-label="Tocar rolagem automática das leituras" aria-expanded="false" aria-controls="ldScrollStrip"></button></div>'
     +'<p class="pagesub" style="margin-bottom:6px;">'+esc(ldDateLong(now))+'</p>'
-    +'<div id="ldBody"><div class="status">Carregando as leituras de hoje…</div></div>';
+    +'<div id="ldBody"><div class="status">Carregando as leituras de hoje…</div></div>'
+    +ldScrollStripHtml("ldScrollStrip","ldSpDown","ldSpVal","ldSpUp");
   ldScrollSyncUI();
   document.getElementById("ldScrollBtn").addEventListener("click", function(){ ldScrollToggle(); });
+  ldScrollWireStrip("ldSpDown","ldSpUp");
   /* arrastar as leituras com o dedo pausa a rolagem, como na música */
   ldScrollWatchDrag(document.getElementById("ldBody"));
   var cached=ldReadCache(key);
