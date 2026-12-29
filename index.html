@@ -523,6 +523,124 @@
   .ld-saint-qual{ font-size:13.5px; color:var(--muted); margin:0 0 7px; }
   .ld-saint-hist{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
 
+  /* ---------- página Liturgia Diária (folheto completo da Missa) ----------
+     TESTE-LITURGIA-29-12: a tela nova que embute o Pocket Folheto
+     (versão oficial aprovada pelo Daniel) DENTRO do Pocket Letras.
+     Todas as regras vivem sob .lf-root e usam as variáveis do tema
+     do Pocket — então a tela acompanha o Modo legenda sozinha.
+     Tipografia de leitura no padrão do Pocket: 20px peso 600
+     (--lf-fs, ajustável na barrinha A−/A+ da própria tela) e
+     versículos sobrescritos em dourado. */
+  .lf-root{ --lf-fs:1.25rem; --lf-soft:#f7ead0; --lf-refrain:#f8eed3;
+    --lf-shadow:0 1px 3px rgba(90,70,20,.10), 0 8px 24px rgba(90,70,20,.06); }
+  body.legend .lf-root{ --lf-soft:#2a2110; --lf-refrain:#241b0d;
+    --lf-shadow:0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3); }
+  .lf-root .dayhead{ padding:14px 0 6px; text-align:center; }
+  .lf-root .cross{ color:var(--gold); font-size:1.5rem; line-height:1; }
+  .lf-root .weekday{ margin-top:10px; font-size:.84rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); }
+  .lf-root .dateline{ font-size:1.3rem; font-weight:600; margin-top:2px; }
+  .lf-root .liturgia{ font-size:clamp(1.55rem,6vw,2.15rem); font-weight:700; line-height:1.18; margin:10px auto 0; max-width:24ch; }
+  .lf-root .chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .lf-root .chip{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 13px; font-size:.85rem; font-weight:600; color:var(--muted); }
+  .lf-root .dot{ width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.25); flex:none; }
+  .lf-root .daynav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 4px; }
+  .lf-root .daynav button{
+    display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card);
+    color:var(--text); border-radius:999px; padding:8px 16px; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; min-height:2.5rem;
+  }
+  .lf-root .daynav button:active{ transform:scale(.97); }
+  .lf-root .daynav .today-link{ border-color:transparent; background:transparent; color:var(--orange-d); text-decoration:underline; text-underline-offset:3px; }
+  .lf-root .readbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 16px; padding:10px 14px; background:var(--card2); border:1px solid var(--line); border-radius:14px; }
+  .lf-root .readbar span{ font-size:.88rem; font-weight:600; color:var(--muted); }
+  .lf-root .readbar .btns{ display:flex; gap:8px; }
+  .lf-root .readbar button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-size:1.05rem; font-weight:700; cursor:pointer; }
+  .lf-root .readbar button small{ font-size:.72rem; }
+  .lf-root .notice{ display:none; border:1px solid var(--gold); background:var(--lf-soft); color:var(--text); border-radius:12px; padding:12px 16px; font-size:.93rem; line-height:1.5; margin-bottom:14px; }
+  .lf-root .notice.show{ display:block; }
+  /* trilha da Missa: fixa no topo, logo abaixo do cabeçalho do app
+     (o top exato é medido e posto pelo JS ao abrir a tela) */
+  .lf-root .trail{ position:sticky; top:96px; z-index:15; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 10px 10px; margin:0 0 14px; box-shadow:var(--lf-shadow); }
+  .lf-root .trail-track{ display:flex; justify-content:space-between; position:relative; }
+  .lf-root .trail-track::before{ content:""; position:absolute; top:17px; left:10%; right:10%; height:4px; background:var(--line); border-radius:99px; }
+  .lf-root .trail-step{ flex:1; text-align:center; position:relative; z-index:1; background:none; border:0; cursor:pointer; padding:0; font:inherit; min-height:3.2rem; }
+  .lf-root .trail-step i{ display:flex; align-items:center; justify-content:center; width:34px; height:34px; margin:0 auto; border-radius:50%; background:var(--card); border:3px solid var(--line); font-style:normal; font-size:.95rem; font-weight:700; color:var(--muted); }
+  .lf-root .trail-step.done i{ background:var(--lf-soft); border-color:var(--gold); color:var(--orange-d); }
+  .lf-root .trail-step.active i{ background:var(--gold); border-color:var(--orange-d); color:#fff; box-shadow:0 0 0 5px var(--lf-soft); }
+  .lf-root .trail-step span{ display:block; font-size:.68rem; font-weight:700; margin-top:5px; line-height:1.1; color:var(--muted); }
+  .lf-root .trail-step.active span{ color:var(--text); font-size:.74rem; }
+  .lf-root .trail-now{ text-align:center; font-size:.86rem; color:var(--muted); margin-top:6px; }
+  .lf-root .trail-now strong{ color:var(--orange-d); }
+  /* seções do folheto: cartões sanfona na ordem da Missa */
+  .lf-root .sec{ background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--lf-shadow); margin-bottom:14px; overflow:hidden; scroll-margin-top:150px; }
+  .lf-root .sec-head{ width:100%; display:flex; align-items:center; gap:12px; background:none; border:0; padding:16px 18px; cursor:pointer; text-align:left; font:inherit; color:var(--text); min-height:3.4rem; }
+  .lf-root .sec-num{ flex:none; width:30px; height:30px; border-radius:50%; background:var(--lf-soft); color:var(--orange-d); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1rem; }
+  .lf-root .sec-titles{ flex:1; min-width:0; }
+  .lf-root .sec-title{ font-size:1.2rem; font-weight:700; line-height:1.2; }
+  .lf-root .sec-ref{ font-size:.86rem; color:var(--muted); margin-top:1px; }
+  .lf-root .chev{ flex:none; color:var(--gold); transition:transform .25s ease; font-size:1rem; }
+  .lf-root .sec.open .chev{ transform:rotate(180deg); }
+  .lf-root .sec-body{ display:none; padding:2px 20px 20px 60px; }
+  .lf-root .sec.open .sec-body{ display:block; }
+  @media (max-width:520px){ .lf-root .sec-body{ padding-left:20px; } }
+  @media (prefers-reduced-motion: reduce){ .lf-root .chev{ transition:none; } }
+  .lf-root .lit-text{ font-size:var(--lf-fs); font-weight:600; line-height:1.65; }
+  .lf-root .lit-text p{ margin:0 0 .8em; }
+  .lf-root .lit-text p:last-child{ margin-bottom:0; }
+  .lf-root .lit-text sup{ font-size:calc(var(--lf-fs) * .8); color:var(--gold); font-weight:800; margin-right:.15em; }
+  .lf-root .lit-text .refrain-line{ font-weight:800; color:var(--gold); }
+  .lf-root .reading-title{ font-style:italic; color:var(--muted); font-size:calc(var(--lf-fs) * .94); margin-bottom:.6em; }
+  .lf-root .refrain{ background:var(--lf-refrain); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
+  .lf-root .refrain .r-label{ font-size:.76rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--orange-d); margin-bottom:4px; }
+  .lf-root .refrain .r-text{ font-size:calc(var(--lf-fs) * 1.04); font-weight:600; line-height:1.45; }
+  .lf-root .aclam{ border:1px dashed var(--gold); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
+  .lf-root .aclam .r-label{ font-size:.76rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--orange-d); margin-bottom:4px; }
+  .lf-root .aclam .r-text{ font-size:var(--lf-fs); line-height:1.5; }
+  .lf-root .amen{ font-weight:800; color:var(--orange-d); }
+  .lf-root .empty-note{ color:var(--muted); font-size:.95rem; }
+  .lf-root .marker{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:.88rem; font-weight:600; letter-spacing:.04em; margin:2px 4px 14px; }
+  .lf-root .marker::before, .lf-root .marker::after{ content:""; flex:1; border-top:1px dashed var(--line); }
+  .lf-root .fala{ margin:0 0 .8em; }
+  .lf-root .quem{ font-size:.76rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--orange-d); display:block; margin-bottom:2px; }
+  .lf-root .consagracao{ font-weight:800; letter-spacing:.02em; color:var(--text); margin:0 0 .8em; }
+  /* seletor da Oração Eucarística: bolinhas I·II·III·IV lado a lado,
+     compactas no topo da seção, a II marcada por padrão */
+  .lf-root .oe-opts{ display:flex; flex-direction:row; justify-content:space-between; gap:6px; margin:6px 0 12px; }
+  .lf-root .oe-opt{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; min-height:76px; padding:10px 2px 8px; border-radius:16px; background:transparent; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .lf-root .oe-opt input{ position:absolute; opacity:0; width:1px; height:1px; min-height:0; margin:0; }
+  .lf-root .oe-opt:focus-within{ outline:2px solid var(--gold); outline-offset:2px; }
+  .lf-root .oe-dot{ flex:none; width:30px; height:30px; border-radius:50%; border:3.5px solid var(--gold); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:.92rem; font-weight:700; letter-spacing:-.03em; color:var(--orange-d); transition:background .15s ease, color .15s ease, transform .15s ease; }
+  .lf-root .oe-opt:active .oe-dot{ transform:scale(.93); }
+  .lf-root .oe-opt.sel .oe-dot{ background:var(--gold); border-color:var(--orange-d); color:#fff; box-shadow:0 0 0 5px var(--lf-soft); }
+  .lf-root .oe-ball-cap{ font-size:.78rem; font-weight:700; color:var(--muted); letter-spacing:.02em; }
+  .lf-root .oe-opt.sel .oe-ball-cap{ color:var(--orange-d); }
+  .lf-root .oe-chosen{ background:var(--lf-soft); border:1px solid var(--gold); border-radius:14px; padding:12px 15px; margin-bottom:16px; }
+  .lf-root .oe-chosen strong{ display:block; font-size:1.2rem; font-weight:700; line-height:1.25; color:var(--text); }
+  .lf-root .oe-chosen span{ display:block; font-size:.92rem; color:var(--muted); line-height:1.4; margin-top:2px; }
+  .lf-root .pick-label{ display:block; font-size:.85rem; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .lf-root .pick-select{ width:100%; font:inherit; font-size:1rem; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); margin-bottom:14px; min-height:2.75rem; }
+  .lf-root .note-small{ font-size:.88rem; color:var(--muted); line-height:1.5; margin:0 0 12px; }
+  .lf-root .cred-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .lf-root .cred-btns button{ border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:8px 16px; font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; min-height:2.5rem; }
+  .lf-root .cred-btns button.active{ background:var(--gold); border-color:var(--gold); color:#fff; }
+  .lf-root .resp{ color:var(--orange-d); font-weight:600; }
+  .lf-root .info-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--lf-shadow); padding:20px; margin-bottom:14px; }
+  .lf-root .info-card h2{ font-size:1.3rem; margin:0 0 8px; font-weight:700; }
+  .lf-root .info-card p{ font-size:.98rem; line-height:1.55; color:var(--text); }
+  .lf-root .tag{ display:inline-block; font-size:.74rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--orange-d); background:var(--lf-soft); border-radius:999px; padding:4px 10px; margin-bottom:10px; }
+  .lf-root .santo-nome{ font-size:1.3rem; font-weight:700; line-height:1.3; }
+  .lf-root .santo-grau{ color:var(--muted); font-size:.92rem; margin-top:2px; }
+  .lf-root .lf-credit{ text-align:center; color:var(--muted); font-size:.85rem; line-height:1.6; margin:14px auto 4px; max-width:56ch; }
+  /* no Modo legenda, o dourado do texto de leitura é o claro do tema */
+  body.legend .lf-root .lit-text sup,
+  body.legend .lf-root .lit-text .refrain-line,
+  body.legend .lf-root .quem,
+  body.legend .lf-root .refrain .r-label,
+  body.legend .lf-root .aclam .r-label,
+  body.legend .lf-root .amen,
+  body.legend .lf-root .resp,
+  body.legend .lf-root .trail-now strong,
+  body.legend .lf-root .daynav .today-link{ color:#eec96f; }
+
   /* ---------- página Sobre ---------- */
   .about-body{ max-width:560px; }
   .about-body p{ font-size:16px; line-height:1.65; margin:0 0 16px; }
@@ -3646,7 +3764,7 @@ var uidC=Date.now();
 function uid(){ return "id"+(++uidC)+Math.floor(Math.random()*1e6); }
 
 /* ---------- estado de navegação ---------- */
-var view={ name:"buscar" };           // buscar | favoritos | playlists | playlist | musica | missa
+var view={ name:"buscar" };           // buscar | favoritos | playlists | playlist | musica | missa | leituradia | liturgia
 var navStack=[];
 var searchState={ q:"", results:null, checked:{}, msg:"" };
 var currentSong=null;                  // {key,title,artist,lyric,lrclibId,known}
@@ -3998,7 +4116,7 @@ function setTabs(){
        vista por baixo não muda, então o mapa não vale nesse momento */
     b.classList.toggle("on", tunerOpen ? b.getAttribute("data-tab")==="afinador" : b.getAttribute("data-tab")===map[view.name]);
   });
-  var showBack = view.name==="musica"||view.name==="playlist"||view.name==="leituras"||view.name==="compartilhada"||view.name==="sobre"||view.name==="leituradia"||view.name==="ajuda";
+  var showBack = view.name==="musica"||view.name==="playlist"||view.name==="leituras"||view.name==="compartilhada"||view.name==="sobre"||view.name==="leituradia"||view.name==="liturgia"||view.name==="ajuda";
   topbar.classList.toggle("backmode", showBack);
   /* a pílula da luazinha do cabeçalho só existe na aba inicial (Buscar):
      em Favoritos, Playlists e Missa (e em qualquer outra tela) a
@@ -4924,6 +5042,7 @@ function render(){
   else if(view.name==="ajuda") renderAjuda();
   else if(view.name==="sobre") renderSobre();
   else if(view.name==="leituradia") renderLeituraDia();
+  else if(view.name==="liturgia") renderLiturgia();
 }
 
 /* ---------- BUSCAR ---------- */
@@ -5453,7 +5572,13 @@ function renderBuscar(){
       +'<p>Bem-vindo(a) ao Pocket Letras! Ele nasceu pra ajudar quem canta na Missa, no grupo de oração ou no sofá de casa. Este app está <strong>em desenvolvimento</strong> — pode ter um errinho ou outro, mas a gente segue melhorando, um refrão de cada vez. <strong>Use, desfrute e cante junto!</strong></p>'
       +'<div class="home-about-btns"><button class="btn gold send-mini" type="button" id="homeSend">Enviar sugestão</button>'
       +'<button class="btn gold send-mini" type="button" id="homeShare">Compartilhar o app</button>'
-      +'<span style="flex-basis:100%;text-align:center;"><button class="btn gold send-mini" type="button" id="homeLeitura">📖 Leitura do dia</button></span></div>'
+      /* TESTE-LITURGIA-29-12: o botão virou "Liturgia Diária" e abre o
+         folheto completo da Missa (view "liturgia"). Para reverter ao
+         comportamento anterior, troque o texto de volta para
+         "📖 Leitura do dia" aqui e o destino do clique, logo abaixo
+         em renderBuscar, para {name:"leituradia"} — a tela antiga
+         segue intacta neste arquivo. */
+      +'<span style="flex-basis:100%;text-align:center;"><button class="btn gold send-mini" type="button" id="homeLeitura">📖 Liturgia Diária</button></span></div>'
       +'<button class="home-about-more" type="button" id="aboutLink">Ler a descrição completa ›</button>'
       +'<button class="home-about-more" type="button" id="helpLink">Como usar o Pocket ›</button>'
       +'</div>'
@@ -5501,7 +5626,10 @@ function renderBuscar(){
   var hsh=document.getElementById("homeShare");
   if(hsh) hsh.addEventListener("click", shareApp);
   var hld=document.getElementById("homeLeitura");
-  if(hld) hld.addEventListener("click", function(){ go({name:"leituradia"}); });
+  /* TESTE-LITURGIA-29-12: destino trocado de "leituradia" para
+     "liturgia" (folheto completo). Reversão: voltar para
+     go({name:"leituradia"}) e o texto do botão para "📖 Leitura do dia". */
+  if(hld) hld.addEventListener("click", function(){ go({name:"liturgia"}); });
   var hi=document.getElementById("hdrInput");
   if(hi && document.activeElement!==hi && hi.value!==searchState.q) hi.value=searchState.q;
   main.querySelectorAll("[data-go]").forEach(function(b){
@@ -5639,7 +5767,7 @@ function renderAjuda(){
       +'<p>Ela é uma lista <strong>fixa</strong>: não pode ser apagada nem renomeada, e o app restaura qualquer música que faltar. Mas você pode adicionar músicas <strong>suas</strong> em cada momento, pelo <strong>+</strong> — elas ficam marcadas como “Adicionada por você”.</p>')
     + sec('📖 Listas de domingo, festas e Leituras',
       '<p>Perto de cada domingo e festa, chega uma lista prontinha com as músicas da celebração — sempre com o <strong>Salmo</strong> e a <strong>Aclamação</strong> do dia. Dentro da lista, o <strong>⋮ Mais</strong> tem o botão <strong>Leituras do domingo</strong>.</p>'
-      +'<p>E a <strong>Leitura do dia</strong> de hoje fica no cartão “Sobre este app”, na tela inicial.</p>')
+      +'<p>E a <strong>Liturgia Diária</strong> de hoje, com o folheto completo da Missa, fica no cartão “Sobre este app”, na tela inicial.</p>')
     + sec('✨ Visual novo',
       '<ul><li><strong>Barras flutuantes de vidro fosco:</strong> o topo e a barra inferior flutuam sobre o conteúdo, com cantos bem arredondados, sombras suaves e recolhimento suave ao rolar.</li>'
       +'<li>O selinho <strong>BETA</strong> dourado ao lado da marca avisa que esse visual está em fase de experiência.</li>'
@@ -7787,6 +7915,803 @@ function ldSaintHistoryOld(q){
     return chain;
   }).catch(function(){ return ""; });
 }
+
+/* ================================================================
+   LITURGIA DIÁRIA — TESTE-LITURGIA-29-12
+   Teste pedido pelo Daniel em 28/12/2026 para a Missa de 29/12: o
+   botão da home que abria a "Leitura do Dia" passou a se chamar
+   "Liturgia Diária" e abre ESTA tela — o folheto completo da Missa
+   do Pocket Folheto (versão oficial aprovada por ele) EMBUTIDO aqui
+   dentro do Pocket Letras: mesma API (liturgia.up.railway.app/v3),
+   textos fixos do Missal, trilha da Missa, bolinhas da Oração
+   Eucarística I·II·III·IV lado a lado (II padrão) e a escolha
+   lembrada na sessão.
+   REVERSÃO: a tela antiga da Leitura do Dia (renderLeituraDia e
+   toda a família ld*) segue INTACTA neste arquivo — para voltar,
+   basta reapontar o botão #homeLeitura para {name:"leituradia"} e
+   restaurar o texto "📖 Leitura do dia" (ver TESTE-LITURGIA-29-12
+   em renderBuscar). As leituras DENTRO das playlists não mudaram.
+   O módulo abaixo é o script do Pocket Folheto adaptado: vive numa
+   IIFE (FolhetoLiturgia), com ids prefixados "lf-" e CSS próprio
+   sob .lf-root, para não colidir com o resto do Pocket.
+   ================================================================ */
+function renderLiturgia(){ FolhetoLiturgia.open(); }
+var FolhetoLiturgia = (function(){
+var DATA = {"2026-12-26": {"data": "26/12/2026", "celebracoes": [{"id": "santo-estevao-protomartir-festa", "liturgia": "Santo Estêvão, protomártir, Festa", "cor": "Vermelho", "principal": true, "oracoes": {"coleta": "Senhor, concedei-nos imitar o que celebramos, para aprendermos a amar até os inimigos, pois festejamos o martírio de Santo Estêvão, que soube orar por seus perseguidores. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Senhor, ao celebrarmos hoje a gloriosa comemoração do mártir Santo Estevão, pedimos que vos sejam agradáveis as oferendas de nossa devoção. Por Cristo, nosso Senhor.", "comunhao": "Nós vos damos graças, Senhor, pela abundância da vossa misericórdia para conosco, pois nos salvais pelo nascimento do vosso Filho e nos alegrais com a celebração do mártir Santo Estêvão. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Abriram-se as portas do céu para Santo Estêvão, que foi o primeiro dos mártires e por isso, coroado, triunfa no céu.", "comunhao": "Apedrejavam Estêvão, que exclamava: Senhor Jesus, acolhe o meu espírito. (Cf. At 7, 59)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "At 6, 8-10; 7, 54-59", "titulo": "Leitura dos Atos dos Apóstolos", "texto": "8Naqueles dias, Estêvão, cheio de graça e poder, fazia prodígios e grandes sinais entre o povo. 9Mas alguns membros da chamada Sinagoga dos Libertos, junto com cirenenses e alexandrinos, e alguns da Cilícia e da Ásia, começaram a discutir com Estêvão. 10Porém, não conseguiam resistir à sabedoria e ao Espírito com que ele falava. 7, 54Ao ouvir essas palavras, eles ficaram enfurecidos e rangeram os dentes contra Estêvão. 55Estêvão, cheio do Espírito Santo, olhou para o céu e viu a glória de Deus e Jesus, de pé, à direita de Deus. 56E disse: “Estou vendo o céu aberto, e o Filho do Homem, de pé, à direita de Deus”. 57Mas eles, dando grandes gritos e, tapando os ouvidos, avançaram todos juntos contra Estêvão; 58arrastaram-no para fora da cidade e começaram a apedrejá-lo. As testemunhas deixaram suas vestes aos pés de um jovem, chamado Saulo. 59Enquanto o apedrejavam, Estêvão clamou dizendo: “Senhor Jesus, acolhe o meu espírito”."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 30(31)", "refrao": "Em vossas mãos, Senhor, entrego o meu espírito.", "texto": "— Sede uma rocha protetora para mim, um abrigo bem seguro que me salve! Sim, sois vós a minha rocha e fortaleza; por vossa honra orientai-me e conduzi-me! \n— Em vossas mãos, Senhor, entrego o meu espírito, porque vós me salvareis, ó Deus fiel. Vosso amor me faz saltar de alegria, pois olhastes para as minhas aflições. \n— Eu entrego em vossas mãos o meu destino; libertai-me do inimigo e do opressor! Mostrai serena a vossa face ao vosso servo, e salvai-me pela vossa compaixão!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Sl 117(118),26a.27a", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Bendito o que vem em nome do Senhor. Nosso Deus é o Senhor, ele é a nossa luz."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mt 10, 17-22", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Mateus", "texto": "Naquele tempo, disse Jesus aos seus apóstolos: 17“Cuidado com os homens, porque eles vos entregarão aos tribunais e vos açoitarão nas suas sinagogas. 18Vós sereis levados diante de governadores e reis, por minha causa, para dar testemunho diante deles e das nações. 19Quando vos entregarem, não fiqueis preocupados como falar ou o que dizer. Então naquele momento vos será indicado o que deveis dizer. 20Com efeito, não sereis vós que havereis de falar, mas sim o Espírito do vosso Pai é que falará através de vós. 21O irmão entregará à morte o próprio irmão; o pai entregará o filho; os filhos se levantarão contra seus pais, e os matarão. 22Vós sereis odiados por todos, por causa do meu nome. Mas quem perseverar até o fim, esse será salvo."}]}]}]}, "2026-12-27": {"data": "27/12/2026", "celebracoes": [{"id": "sagrada-familia-de-jesus-maria-e-jose-festa", "liturgia": "Sagrada Família de Jesus, Maria e José, Festa", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, que nos destes os luminosos exemplos da Sagrada Família, concedei que, imitando-a em suas virtudes familiares e em seu espírito de caridade, possamos gozar um dia dos prêmios eternos nas alegrias da vossa casa. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Senhor, nós vos oferecemos este sacrifício de reconciliação, e vos suplicamos, pela intercessão da Virgem Mãe de Deus e de São José, que firmeis nossas famílias na vossa graça, conservando-as na vossa paz. Por Cristo, nosso Senhor.", "comunhao": "Concedei-nos, ó Pai de clemência, que, refeitos com o vosso sacramento, imitemos continuamente a Sagrada Família e, após as dificuldades desta vida, possamos conviver eternamente com ela no céu. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Os pastores foram às pressas e encontraram Maria e José e o recém-nascido deitado na manjedoura. (Cf. Lc 2,16)", "comunhao": "Nosso Deus foi visto na terra e com os homens conviveu. (Cf. Br 3,38)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "Eclo 3, 3-7. 14-17a", "titulo": "Leitura do Livro do Eclesiástico", "texto": "Deus honra o pai nos filhos e confirma, sobre eles, a autoridade da mãe. 4Quem honra o seu pai, alcança o perdão dos pecados; evita cometê-los e será ouvido na oração quotidiana. 5Quem respeita a sua mãe é como alguém que ajunta tesouros. 6Quem honra o seu pai, terá alegria com seus próprios filhos; e, no dia em que orar, será atendido. 7Quem respeita o seu pai, terá vida longa, e quem obedece ao pai é o consolo da sua mãe. 14Meu filho, ampara o teu pai na velhice e não lhe causes desgosto enquanto ele vive. 15Mesmo que ele esteja perdendo a lucidez, procura ser compreensivo para com ele; não o humilhes, em nenhum dos dias de sua vida: a caridade feita ao teu pai não será esquecida, 16mas servirá para reparar os teus pecados 17ae, na justiça, será para tua edificação."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 127(128)", "refrao": "Felizes os que temem o Senhor e trilham seus caminhos! ", "texto": "— Feliz és tu se temes o Senhor e trilhas seus caminhos! Do trabalho de tuas mãos hás de viver, serás feliz, tudo irá bem!\n— A tua esposa é uma videira bem fecunda no coração da tua casa; os teus filhos são rebentos de oliveira ao redor de tua mesa.\n— Será assim abençoado todo homem que teme o Senhor. O Senhor te abençoe de Sião, cada dia de tua vida."}]}, {"ordem": 3, "tipo": "leitura", "rotulo": "Segunda Leitura", "opcoes": [{"referencia": "Cl 3, 12-21", "titulo": "Leitura da Carta de São Paulo aos Colossenses", "texto": "Irmãos: 12Vós sois amados por Deus, sois os seus santos eleitos. Por isso, revesti-vos de sincera misericórdia, bondade, humildade, mansidão e paciência, 13suportando-vos uns aos outros e perdoando-vos mutuamente, se um tiver queixa contra o outro. Como o Senhor vos perdoou, assim perdoai vós também. 14Mas, sobretudo, amai-vos uns aos outros, pois o amor é o vínculo da perfeição. 15Que a paz de Cristo reine em vossos corações, à qual fostes chamados como membros de um só corpo. E sede agradecidos. 16Que a palavra de Cristo, com toda a sua riqueza, habite em vós. Ensinai e admoestai-vos uns aos outros com toda a sabedoria. Do fundo dos vossos corações, cantai a Deus salmos, hinos e cânticos espirituais, em ação de graças. 17Tudo o que fizerdes, em palavras ou obras, seja feito em nome do Senhor Jesus Cristo. Por meio dele dai graças a Deus, o Pai. 18Esposas, sede solícitas para com vossos maridos, como convém, no Senhor. 19Maridos, amai vossas esposas e não sejais grosseiros com elas. 20Filhos, obedecei em tudo aos vossos pais, pois isso é bom e correto no Senhor. 21Pais, não intimideis os vossos filhos, para que eles não desanimem."}]}, {"ordem": 4, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Cl 3,15a.16a", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Que a paz de Cristo reine em vossos corações e ricamente habite em vós sua palavra!"}]}, {"ordem": 5, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Lc 2, 22-40 (Mais longo)", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Lucas", "texto": "22Quando se completaram os dias para a purificação da mãe e do filho, conforme a lei de Moisés, Maria e José levaram Jesus a Jerusalém, a fim de apresentá-lo ao Senhor. 23Conforme está escrito na lei do Senhor: “Todo primogênito do sexo masculino deve ser consagrado ao Senhor”.\n24Foram também oferecer o sacrifício — um par de rolas ou dois pombinhos — como está ordenado na Lei do Senhor. 25Em Jerusalém, havia um homem chamado Simeão, o qual era justo e piedoso, e esperava a consolação do povo de Israel. O Espírito Santo estava com ele 26e lhe havia anunciado que não morreria antes de ver o Messias que vem do Senhor.\n27Movido pelo Espírito, Simeão veio ao Templo. Quando os pais trouxeram o menino Jesus para cumprir o que a Lei ordenava, 28Simeão tomou o menino nos braços e bendisse a Deus: 29“Agora, Senhor, conforme a tua promessa, podes deixar teu servo partir em paz; 30porque meus olhos viram a tua salvação, 31que preparaste diante de todos os povos: 32luz para iluminar as nações e glória do teu povo Israel”.\n33O pai e a mãe de Jesus estavam admirados com o que diziam a respeito dele. 34Simeão os abençoou e disse a Maria, a mãe de Jesus: “Este menino vai ser causa tanto de queda como de reerguimento para muitos em Israel. Ele será um sinal de contradição. 35Assim serão revelados os pensamentos de muitos corações. Quanto a ti, uma espada te traspassará a alma”.\n36Havia também uma profetisa, chamada Ana, filha de Fanuel, da tribo de Aser. Era de idade muito avançada; quando jovem, tinha sido casada e vivera sete anos com o marido. 37Depois ficara viúva, e agora já estava com oitenta e quatro anos. Não saía do Templo, dia e noite servindo a Deus com jejuns e orações. 38Ana chegou nesse momento e pôs-se a louvar a Deus e a falar do menino a todos os que esperavam a libertação de Jerusalém.\n39Depois de cumprirem tudo, conforme a Lei do Senhor, voltaram à Galileia, para Nazaré, sua cidade. 40O menino crescia e tornava-se forte, cheio de sabedoria; e a graça de Deus estava com ele."}, {"referencia": "Lc 2, 22.39-40 (Mais breve)", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Lucas", "texto": "22Quando se completaram os dias para a purificação da mãe e do filho, conforme a lei de Moisés, Maria e José levaram Jesus a Jerusalém, a fim de apresentá-lo ao Senhor. 39Depois de cumprirem tudo, conforme a Lei do Senhor, voltaram à Galileia, para Nazaré, sua cidade. 40O menino crescia e tornava-se forte, cheio de sabedoria; e a graça de Deus estava com ele."}]}]}]}, "2026-12-28": {"data": "28/12/2026", "celebracoes": [{"id": "os-santos-inocentes-martires-festa", "liturgia": "Os Santos Inocentes, mártires, Festa", "cor": "Vermelho", "principal": true, "oracoes": {"coleta": "Ó Deus, hoje os mártires Inocentes proclamaram o vosso louvor, não por palavras, mas pela morte; concedei que também nossa vida testemunhe a fé que nossos lábios professam. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Aceitai, Senhor, nós vos pedimos, os dons da devoção dos vossos fiéis, e purificai os que, com piedade, servem aos vossos mistérios, pelos quais são salvos também os que não vos conhecem. Por Cristo, nosso Senhor.", "comunhao": "Concedei, Senhor, a plenitude da salvação aos fiéis que se alimentaram dos vossos mistérios na festa dos que, ainda sem falar, professaram a fé e foram glorificados pela graça do nascimento do vosso Filho. Que vive e reina pelos séculos dos séculos.", "extras": []}, "antifonas": {"entrada": "Inocentes, as crianças foram mortas por causa de Cristo, seguem o Cordeiro sem mancha, e cantam sem cessar: Glória a vós, Senhor!", "comunhao": "Estes são os que foram resgatados do meio da humanidade como primeira oferta a Deus e ao Cordeiro. Eles seguem o Cordeiro aonde quer que vá. (Cf. Ap 14, 4)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 1, 5–2, 2", "titulo": "Leitura da Primeira Carta de São João", "texto": "5Caríssimos, a mensagem, que ouvimos de Jesus Cristo e vos anunciamos, é esta: Deus é luz e nele não há trevas. 6Se dissermos que estamos em comunhão com ele, mas andamos nas trevas, estamos mentindo e não nos guiamos pela verdade. 7Mas, se andamos na luz, como ele está na luz, então estamos em comunhão uns com os outros, e o sangue de seu Filho Jesus nos purifica de todo pecado. 8Se dissermos que não temos pecado, estamo-nos enganando a nós mesmos, e a verdade não está dentro de nós. 9Se reconhecermos nossos pecados, então Deus se mostra fiel e justo, para nos perdoar os pecados e nos purificar de toda culpa. 10Se dissermos que nunca pecamos, fazemos dele um mentiroso e sua palavra não está dentro de nós. 2, 1Meus filhinhos, escrevo isto para que não pequeis. No entanto, se alguém pecar, temos junto do Pai um Defensor: Jesus Cristo, o Justo. 2Ele é a vítima de expiação pelos nossos pecados, e não só pelos nossos, mas também pelos pecados do mundo inteiro."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 123(124)", "refrao": "Nossa alma como um pássaro escapou do laço que lhe armara o caçador.", "texto": "— Se o Senhor não estivesse ao nosso lado, quando os homens investiram contra nós, com certeza nos teriam devorado no furor de sua ira contra nós.\n— Então as águas nos teriam submergido, a correnteza nos teria arrastado, e então, por sobre nós teriam passado essas águas sempre mais impetuosas.\n— O laço arrebentou-se de repente, e assim nós conseguimos libertar-nos. O nosso auxílio está no nome do Senhor, do Senhor que fez o céu e fez a terra!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": null, "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "A vós, ó Deus, louvamos, a vós, Senhor, cantamos; vos louva o exército dos vossos santos mártires!"}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mt 2, 13-18", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Mateus", "texto": "13Depois que os magos partiram, o Anjo do Senhor apareceu em sonho a José e lhe disse: “Levanta-te, pega o menino e sua mãe e foge para o Egito! Fica lá até que eu te avise! Porque Herodes vai procurar o menino para matá-lo”. 14José levantou-se de noite, pegou o menino e sua mãe, e partiu para o Egito. 15Ali ficou até a morte de Herodes, para se cumprir o que o Senhor havia dito pelo profeta: “Do Egito chamei o meu Filho”. 16Quando Herodes percebeu que os magos o haviam enganado, ficou muito furioso. Mandou matar todos os meninos de Belém e de todo o território vizinho, de dois anos para baixo, exatamente conforme o tempo indicado pelos magos. 17Então se cumpriu o que foi dito pelo profeta Jeremias: 18“Ouviu-se um grito em Ramá, choro e grande lamento: é Raquel que chora seus filhos, e não quer ser consolada, porque eles não existem mais”."}]}]}]}, "2026-12-29": {"data": "29/12/2026", "celebracoes": [{"id": "5-dia-na-oitava-de-natal", "liturgia": "5º Dia na Oitava de Natal", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus invisível e todo-poderoso, que dissipastes as trevas do mundo com a vinda da vossa luz, volvei para nós o vosso olhar sereno, a f im de que proclamemos dignamente a maravilha do nascimento do vosso Filho Unigênito. Ele, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Aceitai, Senhor, as nossas oferendas nesta admirável troca de dons, para que, oferecendo-vos o que nos destes, mereçamos acolher-vos em nós. Por Cristo, nosso Senhor.", "comunhao": "Nós vos pedimos, ó Deus todo-poderoso, que a nossa vida seja sempre sustentada pela força dos vossos santos mistérios. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Pois Deus amou tanto o mundo, que deu o seu Filho Unigênito, para que não morra todo o que nele crer, mas tenha a vida eterna. (Cf. Jo 3,16)", "comunhao": "Pela bondade e compaixão de nosso Deus, que sobre nós fará brilhar o Sol nascente. (Cf Lc 1,78)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2,3-11", "titulo": "Leitura da primeira carta de são João", "texto": "Caríssimos, 3para saber que conhecemos Jesus, vejamos se guardamos os seus mandamentos. 4Quem diz: “Eu conheço a Deus”, mas não guarda os seus mandamentos, é mentiroso, e a verdade não está nele. 5Naquele, porém, que guarda a sua palavra, o amor de Deus é plenamente realizado. O critério para saber se estamos com Jesus é este: 6quem diz que permanece nele deve também proceder como ele procedeu. 7Caríssimos, não vos comunico um mandamento novo, mas um mandamento antigo, que recebestes desde o início; este mandamento antigo é a palavra que ouvistes. 8No entanto, o que vos escrevo é um mandamento novo – que é verdadeiro nele e em vós –, pois que as trevas passam e já brilha a luz verdadeira. 9Aquele que diz estar na luz, mas odeia o seu irmão, ainda está nas trevas. 10O que ama o seu irmão permanece na luz e não corre perigo de tropeçar. 11Mas o que odeia o seu irmão está nas trevas, caminha nas trevas e não sabe aonde vai, porque as trevas ofuscaram os seus olhos."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 95(96)", "refrao": "O céu se rejubile e exulte a terra!", "texto": "– Cantai ao Senhor Deus um canto novo, cantai ao Senhor Deus, ó terra inteira! Cantai e bendizei seu santo nome!\n– Dia após dia anunciai sua salvação, manifestai a sua glória entre as nações e, entre os povos do universo, seus prodígios!\n– Foi o Senhor e nosso Deus quem fez os céus: diante dele vão a glória e a majestade, e o seu templo, que beleza e esplendor!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Lc 2,32", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Sois a luz que brilhará para os gentios e para a glória de Israel, o vosso povo."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Lc 2,22-35", "titulo": "Proclamação do evangelho de Jesus Cristo segundo Lucas", "texto": "22Quando se completaram os dias para a purificação da mãe e do filho, conforme a lei de Moisés, Maria e José levaram Jesus a Jerusalém a fim de apresentá-lo ao Senhor. 23Conforme está escrito na lei do Senhor: “Todo primogênito do sexo masculino deve ser consagrado ao Senhor”. 24Foram também oferecer o sacrifício – um par de rolas ou dois pombinhos –, como está ordenado na lei do Senhor. 25Em Jerusalém havia um homem chamado Simeão, o qual era justo e piedoso e esperava a consolação do povo de Israel. O Espírito Santo estava com ele 26e lhe havia anunciado que não morreria antes de ver o Messias que vem do Senhor. 27Movido pelo Espírito, Simeão veio ao templo. Quando os pais trouxeram o menino Jesus para cumprir o que a lei ordenava, 28Simeão tomou o menino nos braços e bendisse a Deus: 29“Agora, Senhor, conforme a tua promessa, podes deixar teu servo partir em paz; 30porque meus olhos viram a tua salvação, 31que preparaste diante de todos os povos: 32luz para iluminar as nações e glória do teu povo Israel”. 33O pai e a mãe de Jesus estavam admirados com o que diziam a respeito dele. 34Simeão os abençoou e disse a Maria, a mãe de Jesus: “Este menino vai ser causa tanto de queda como de reerguimento para muitos em Israel. Ele será um sinal de contradição. 35Assim serão revelados os pensamentos de muitos corações. Quanto a ti, uma espada te traspassará a alma”."}]}]}, {"id": "sao-tomas-becket-bispo-e-martir-comemoracao-facultativa", "liturgia": "São Tomás Becket, bispo e mártir. Comemoração Facultativa", "cor": "Branco", "principal": false, "oracoes": {"coleta": "Ó Deus, destes ao mártir São Tomás Becket oferecer, com grandeza de alma, a vida pela justiça; concedei-nos, por sua intercessão, doar a vida por Cristo neste mundo, para que possamos encontrá-la no céu. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Aceitai, Senhor, as nossas oferendas nesta admirável troca de dons, para que, oferecendo-vos o que nos destes, mereçamos acolher-vos em nós. Por Cristo, nosso Senhor.", "comunhao": "Nós vos pedimos, ó Deus todo-poderoso, que a nossa vida seja sempre sustentada pela força dos vossos santos mistérios. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Pois Deus amou tanto o mundo, que deu o seu Filho Unigênito, para que não morra todo o que nele crer, mas tenha a vida eterna. (Cf. Jo 3,16)", "comunhao": "Pela bondade e compaixão de nosso Deus, que sobre nós fará brilhar o Sol nascente. (Cf Lc 1,78)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2,3-11", "titulo": "Leitura da primeira carta de são João", "texto": "Caríssimos, 3para saber que conhecemos Jesus, vejamos se guardamos os seus mandamentos. 4Quem diz: “Eu conheço a Deus”, mas não guarda os seus mandamentos, é mentiroso, e a verdade não está nele. 5Naquele, porém, que guarda a sua palavra, o amor de Deus é plenamente realizado. O critério para saber se estamos com Jesus é este: 6quem diz que permanece nele deve também proceder como ele procedeu. 7Caríssimos, não vos comunico um mandamento novo, mas um mandamento antigo, que recebestes desde o início; este mandamento antigo é a palavra que ouvistes. 8No entanto, o que vos escrevo é um mandamento novo – que é verdadeiro nele e em vós –, pois que as trevas passam e já brilha a luz verdadeira. 9Aquele que diz estar na luz, mas odeia o seu irmão, ainda está nas trevas. 10O que ama o seu irmão permanece na luz e não corre perigo de tropeçar. 11Mas o que odeia o seu irmão está nas trevas, caminha nas trevas e não sabe aonde vai, porque as trevas ofuscaram os seus olhos."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 95(96)", "refrao": "O céu se rejubile e exulte a terra!", "texto": "– Cantai ao Senhor Deus um canto novo, cantai ao Senhor Deus, ó terra inteira! Cantai e bendizei seu santo nome!\n– Dia após dia anunciai sua salvação, manifestai a sua glória entre as nações e, entre os povos do universo, seus prodígios!\n– Foi o Senhor e nosso Deus quem fez os céus: diante dele vão a glória e a majestade, e o seu templo, que beleza e esplendor!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Lc 2,32", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Sois a luz que brilhará para os gentios e para a glória de Israel, o vosso povo."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Lc 2,22-35", "titulo": "Proclamação do evangelho de Jesus Cristo segundo Lucas", "texto": "22Quando se completaram os dias para a purificação da mãe e do filho, conforme a lei de Moisés, Maria e José levaram Jesus a Jerusalém a fim de apresentá-lo ao Senhor. 23Conforme está escrito na lei do Senhor: “Todo primogênito do sexo masculino deve ser consagrado ao Senhor”. 24Foram também oferecer o sacrifício – um par de rolas ou dois pombinhos –, como está ordenado na lei do Senhor. 25Em Jerusalém havia um homem chamado Simeão, o qual era justo e piedoso e esperava a consolação do povo de Israel. O Espírito Santo estava com ele 26e lhe havia anunciado que não morreria antes de ver o Messias que vem do Senhor. 27Movido pelo Espírito, Simeão veio ao templo. Quando os pais trouxeram o menino Jesus para cumprir o que a lei ordenava, 28Simeão tomou o menino nos braços e bendisse a Deus: 29“Agora, Senhor, conforme a tua promessa, podes deixar teu servo partir em paz; 30porque meus olhos viram a tua salvação, 31que preparaste diante de todos os povos: 32luz para iluminar as nações e glória do teu povo Israel”. 33O pai e a mãe de Jesus estavam admirados com o que diziam a respeito dele. 34Simeão os abençoou e disse a Maria, a mãe de Jesus: “Este menino vai ser causa tanto de queda como de reerguimento para muitos em Israel. Ele será um sinal de contradição. 35Assim serão revelados os pensamentos de muitos corações. Quanto a ti, uma espada te traspassará a alma”."}]}]}]}, "2026-12-30": {"data": "30/12/2026", "celebracoes": [{"id": "6-dia-na-oitava-de-natal", "liturgia": "6º Dia na Oitava de Natal", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Concedei, ó Deus todo-poderoso, que o novo nascimento do vosso Filho em nossa carne nos liberte da antiga escravidão que nos mantém sob o jugo do pecado. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Acolhei benigno, Senhor, as oferendas do vosso povo, para que alcancemos pelos celestes sacramentos o que filialmente professamos pela fé. Por Cristo, nosso Senhor.", "comunhao": "Ó Deus, que vindes ao nosso encontro pela participação neste sacramento, realizai em nossos corações os efeitos de sua força, para que, ao recebermos o vosso dom, sejamos a ele configurados. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Quando um tranquilo silêncio envolvia todas as coisas e a noite chegava ao meio do seu curso, a vossa palavra onipotente, Senhor, desceu do céu, do vosso trono real. (Cf. Sb 18, 14-15)", "comunhao": "De sua plenitude todos nós recebemos graça por graça. (Cf. Jo 1, 16)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2, 12-17", "titulo": "Leitura da Primeira Carta de São João", "texto": "12Eu vos escrevo, filhinhos: os vossos pecados foram perdoados por meio do seu nome. 13Eu vos escrevo, pais: vós conheceis aquele que é desde o princípio. Eu vos escrevo, jovens: vós vencestes o Maligno. 14Já vos escrevi, filhinhos: vós conheceis o Pai. Já vos escrevi, jovens: vós sois fortes, a Palavra de Deus permanece em vós e vencestes o Maligno. 15Não ameis o mundo, nem o que há no mundo. Se alguém ama o mundo, não está nele o amor do Pai. 16Porque tudo o que há no mundo – as paixões da natureza, a concupiscência dos olhos e a ostentação da riqueza – não vem do Pai, mas do mundo. 17Ora, o mundo passa, e também a sua concupiscência; mas aquele que faz a vontade de Deus permanece para sempre."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 95(96)", "refrao": "O céu se rejubile e exulte a terra!", "texto": "— Ó família das nações, dai ao Senhor, ó nações, dai ao Senhor poder e glória, dai-lhe a glória que é devida ao seu nome!\n— Oferecei um sacrifício nos seus átrios, adorai-o no esplendor da santidade, terra inteira, estremecei diante dele!\n— Publicai entre as nações: “Reina o Senhor!” Ele firmou o universo inabalável, e os povos ele julga com justiça."}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": null, "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Um dia sagrado brilhou para nós: Nações, vinde todas adorar o Senhor: pois hoje desceu grande luz sobre a terra!"}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Lc 2, 36-40", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Lucas", "texto": "Naquele tempo, 36havia também uma profetisa, chamada Ana, filha de Fanuel, da tribo de Aser. Era de idade muito avançada; quando jovem, tinha sido casada e vivera sete anos com o marido. 37Depois ficara viúva, e agora já estava com oitenta e quatro anos. Não saía do Templo, dia e noite servindo a Deus com jejuns e orações. 38Ana chegou nesse momento e pôs-se a louvar a Deus e a falar do menino a todos os que esperavam a libertação de Jerusalém. 39Depois de cumprirem tudo, conforme a Lei do Senhor, voltaram à Galileia, para Nazaré, sua cidade. 40O menino crescia e tornava-se forte, cheio de sabedoria; e a graça de Deus estava com ele."}]}]}]}, "2026-12-31": {"data": "31/12/2026", "celebracoes": [{"id": "7-dia-na-oitava-de-natal", "liturgia": "7º Dia na Oitava de Natal", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Deus eterno e todo-poderoso, que estabelecestes o princípio e a perfeição de toda religião no nascimento do vosso Filho, concedei que sejamos contados entre os discípulos daquele que é a plenitude da salvação da humanidade. Ele, que é Deus, e convosco vive e reina, na unidade do Espirito Santo, por todos os séculos dos séculos.", "oferendas": "Ó Deus, fonte da verdadeira devoção e da paz, concedei que vos honremos dignamente com esta oferenda e, pela fiel participação nos sagrados mistérios, sejam reforçados os laços que nos unem. Por Cristo, nosso Senhor.", "comunhao": "Senhor, que o vosso povo, sustentado com tantas graças, possa receber hoje e sempre os dons do vosso amor, para que, confortado pelos bens transitórios, busque com mais confiança os bens eternos. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Nasceu para nos um menino, foi-nos dado um filho, ele traz aos ombros a marca da realeza; o nome que lhe foi dado é: Conselheiro admirável. (Is 9, 5)", "comunhao": "Deus enviou o seu Filho único ao mundo, para que tenhamos vida por meio dele. (1Jo 4,9)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2, 18-21", "titulo": "Leitura da Primeira Carta de São João", "texto": "18Filhinhos, esta é a última hora. Ouvistes dizer que o Anticristo virá. Com efeito, muitos anticristos já apareceram. Por isso, sabemos que chegou a última hora. 19Eles saíram do nosso meio, mas não eram dos nossos, pois se fossem realmente dos nossos, teriam permanecido conosco. Mas era necessário ficar claro que nem todos são dos nossos. 20Vós já recebestes a unção do Santo, e todos tendes conhecimento. 21Se eu vos escrevi, não é porque ignorais a verdade, mas porque a conheceis, e porque nenhuma mentira provém da verdade."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 95", "refrao": "O céu se rejubile e exulte a terra!", "texto": "— Cantai ao Senhor Deus um canto novo, cantai ao Senhor Deus, ó terra inteira! Cantai e bendizei seu santo nome! Dia após dia anunciai sua salvação.\n— O céu se rejubile e exulte a terra, aplauda o mar com o que vive em suas águas; os campos com seus frutos rejubilem e exultem as florestas e as matas\n— na presença do Senhor, pois ele vem, porque vem para julgar a terra inteira. Governará o mundo todo com justiça, e os povos julgará com lealdade."}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Jo 1,14a.12a", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "A palavra se fez carne, entre nós ela habitou; e todos os que a acolheram, de Deus filhos se tornaram."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Jo 1, 1-18", "titulo": "Início do Evangelho de Jesus Cristo ✠ segundo João", "texto": "1No princípio era a Palavra, e a Palavra estava com Deus; e a Palavra era Deus. 2No princípio, estava ela com Deus. 3Tudo foi feito por ela e sem ela nada se fez de tudo que foi feito. 4Nela estava a vida, e a vida era a luz dos homens. 5E a luz brilha nas trevas, e as trevas não conseguiram dominá-la.\n6Surgiu um homem enviado por Deus; seu nome era João. 7Ele veio como testemunha, para dar testemunho da luz, para que todos chegassem à fé por meio dele. 8Ele não era a luz, mas veio para dar testemunho da luz: 9daquele que era a luz de verdade, que, vindo ao mundo, ilumina todo ser humano.\n10A Palavra estava no mundo – e o mundo foi feito por meio dela – mas o mundo não quis conhecê-la. 11Veio para o que era seu, e os seus não a acolheram. 12Mas, a todos que a receberam, deu-lhes capacidade de se tornarem filhos de Deus, isto é, aos que acreditam em seu nome, 13pois estes não nasceram do sangue, nem da vontade da carne, nem da vontade do varão, mas de Deus mesmo.\n14E a Palavra se fez carne e habitou entre nós. E nós contemplamos a sua glória, glória que recebe do Pai como Filho unigênito, cheio de graça e de verdade. 15Dele, João dá testemunho, clamando: “Este é aquele de quem eu disse: ʽO que vem depois de mim passou à minha frente, porque ele existia antes de mimʼ”. 16De sua plenitude todos nós recebemos graça por graça. 17Pois por meio de Moisés foi dada a Lei, mas a graça e a verdade nos chegaram através de Jesus Cristo. 18A Deus, ninguém jamais viu. Mas o Unigênito de Deus, que está na intimidade do Pai, ele no-lo deu a conhecer."}]}]}, {"id": "sao-silvestre-i-papa-comemoracao-facultativa", "liturgia": "São Silvestre I, papa. Comemoração Facultativa", "cor": "Branco", "principal": false, "oracoes": {"coleta": "Senhor, auxiliai o vosso povo, que se apoia na intercessão do papa São Silvestre, para que, conduzido por vós na vida presente, mereça alcançar a felicidade da vida eterna. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Ó Deus, fonte da verdadeira devoção e da paz, concedei que vos honremos dignamente com esta oferenda e, pela fiel participação nos sagrados mistérios, sejam reforçados os laços que nos unem. Por Cristo, nosso Senhor.", "comunhao": "Senhor, que o vosso povo, sustentado com tantas graças, possa receber hoje e sempre os dons do vosso amor, para que, confortado pelos bens transitórios, busque com mais confiança os bens eternos. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Nasceu para nos um menino, foi-nos dado um filho, ele traz aos ombros a marca da realeza; o nome que lhe foi dado é: Conselheiro admirável. (Is 9, 5)", "comunhao": "Deus enviou o seu Filho único ao mundo, para que tenhamos vida por meio dele. (1Jo 4,9)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2, 18-21", "titulo": "Leitura da Primeira Carta de São João", "texto": "18Filhinhos, esta é a última hora. Ouvistes dizer que o Anticristo virá. Com efeito, muitos anticristos já apareceram. Por isso, sabemos que chegou a última hora. 19Eles saíram do nosso meio, mas não eram dos nossos, pois se fossem realmente dos nossos, teriam permanecido conosco. Mas era necessário ficar claro que nem todos são dos nossos. 20Vós já recebestes a unção do Santo, e todos tendes conhecimento. 21Se eu vos escrevi, não é porque ignorais a verdade, mas porque a conheceis, e porque nenhuma mentira provém da verdade."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 95", "refrao": "O céu se rejubile e exulte a terra!", "texto": "— Cantai ao Senhor Deus um canto novo, cantai ao Senhor Deus, ó terra inteira! Cantai e bendizei seu santo nome! Dia após dia anunciai sua salvação.\n— O céu se rejubile e exulte a terra, aplauda o mar com o que vive em suas águas; os campos com seus frutos rejubilem e exultem as florestas e as matas\n— na presença do Senhor, pois ele vem, porque vem para julgar a terra inteira. Governará o mundo todo com justiça, e os povos julgará com lealdade."}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Jo 1,14a.12a", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "A palavra se fez carne, entre nós ela habitou; e todos os que a acolheram, de Deus filhos se tornaram."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Jo 1, 1-18", "titulo": "Início do Evangelho de Jesus Cristo ✠ segundo João", "texto": "1No princípio era a Palavra, e a Palavra estava com Deus; e a Palavra era Deus. 2No princípio, estava ela com Deus. 3Tudo foi feito por ela e sem ela nada se fez de tudo que foi feito. 4Nela estava a vida, e a vida era a luz dos homens. 5E a luz brilha nas trevas, e as trevas não conseguiram dominá-la.\n6Surgiu um homem enviado por Deus; seu nome era João. 7Ele veio como testemunha, para dar testemunho da luz, para que todos chegassem à fé por meio dele. 8Ele não era a luz, mas veio para dar testemunho da luz: 9daquele que era a luz de verdade, que, vindo ao mundo, ilumina todo ser humano.\n10A Palavra estava no mundo – e o mundo foi feito por meio dela – mas o mundo não quis conhecê-la. 11Veio para o que era seu, e os seus não a acolheram. 12Mas, a todos que a receberam, deu-lhes capacidade de se tornarem filhos de Deus, isto é, aos que acreditam em seu nome, 13pois estes não nasceram do sangue, nem da vontade da carne, nem da vontade do varão, mas de Deus mesmo.\n14E a Palavra se fez carne e habitou entre nós. E nós contemplamos a sua glória, glória que recebe do Pai como Filho unigênito, cheio de graça e de verdade. 15Dele, João dá testemunho, clamando: “Este é aquele de quem eu disse: ʽO que vem depois de mim passou à minha frente, porque ele existia antes de mimʼ”. 16De sua plenitude todos nós recebemos graça por graça. 17Pois por meio de Moisés foi dada a Lei, mas a graça e a verdade nos chegaram através de Jesus Cristo. 18A Deus, ninguém jamais viu. Mas o Unigênito de Deus, que está na intimidade do Pai, ele no-lo deu a conhecer."}]}]}]}, "2027-01-01": {"data": "01/01/2027", "celebracoes": [{"id": "santa-maria-mae-de-deus-solenidade", "liturgia": "Santa Maria, Mãe de Deus, Solenidade", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, que pela virgindade fecunda de Maria destes à humanidade o dom da salvação eterna, dai-nos contar sempre com a intercessão daquela que nos trouxe o autor da vida, Jesus Cristo. Ele, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos do séculos.", "oferendas": "Ó Deus, sois o início e o fim de tudo o que é bom, concedei que, na solenidade da Santa Mãe de Deus, possamos gloriar-nos com as primícias da vossa graça, e alegrar-nos com a sua plenitude. Por Cristo, nosso Senhor.", "comunhao": "Senhor, cheios de júbilo, recebemos os sacramentos celestes; concedei que eles nos sejam úteis para a vida eterna, a nós que nos gloriamos em proclamar a Virgem Maria Mãe de Deus e Mãe da Igreja. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Hoje a luz brilhará sobre nós, porque nasceu para nós o Senhor; ele será chamado Admirável, Deus, Príncipe da paz, Pai do mundo novo, o seu reino não terá fim. (Cf. Is 9, 2. 6; Lc 1, 33)", "comunhao": "Jesus Cristo é o mesmo ontem e hoje e por toda a eternidade. (Hb 13, 8)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "Nm 6, 22-27", "titulo": "Leitura do Livro dos Números", "texto": "O Senhor falou a Moisés, dizendo: 23“Fala a Aarão e a seus filhos: Ao abençoar os filhos de Israel, dizei-lhes: 24‘O Senhor te abençoe e te guarde! 25O Senhor faça brilhar sobre ti a sua face, e se compadeça de ti! 26O Senhor volte para ti o seu rosto e te dê a paz!’ 27Assim invocarão o meu nome sobre os filhos de Israel, e eu os abençoarei”."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 66", "refrao": "Que Deus nos dê a sua graça e sua bênção.", "texto": "— Que Deus nos dê a sua graça e sua bênção, e sua face resplandeça sobre nós! Que na terra se conheça o seu caminho e a sua salvação por entre os povos.\n— Exulte de alegria a terra inteira, pois julgais o universo com justiça; os povos governais com retidão, e guiais, em toda a terra, as nações.\n— Que as nações vos glorifiquem, ó Senhor, que todas as nações vos glorifiquem! Que o Senhor e nosso Deus nos abençoe, e o respeitem os confins de toda a terra"}]}, {"ordem": 3, "tipo": "leitura", "rotulo": "Segunda Leitura", "opcoes": [{"referencia": "Gl 4, 4-7", "titulo": "Leitura da Carta de São Paulo aos Gálatas", "texto": "Irmãos: 4Quando se completou o tempo previsto, Deus enviou o seu Filho, nascido de uma mulher, nascido sujeito à Lei, 5a fim de resgatar os que eram sujeitos à Lei e para que todos recebêssemos a filiação adotiva. 6E porque sois filhos, Deus enviou aos nossos corações o Espírito do seu Filho, que clama: Abá — ó Pai! 7Assim, já não és escravo, mas filho; e, se és filho, és também herdeiro: tudo isso por graça de Deus."}]}, {"ordem": 4, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Hb 1,1-2", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "De muitos modos, Deus outrora nos falou pelos profetas; nestes tempos derradeiros, nos falou pelo seu Filho."}]}, {"ordem": 5, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Lc 2, 16-21", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Lucas", "texto": "Naquele tempo, 16os pastores foram às pressas a Belém e encontraram Maria e José, e o recém-nascido deitado na manjedoura.17Tendo-o visto, contaram o que lhes fora dito sobre o menino. 18E todos os que ouviram os pastores ficaram maravilhados com aquilo que contavam.19Quanto a Maria, guardava todos esses fatos e meditava sobre eles em seu coração.20Os pastores voltaram, glorificando e louvando a Deus por tudo que tinham visto e ouvido, conforme lhes tinha sido dito. 21Quando se completaram os oito dias para a circuncisão do menino, deram-lhe o nome de Jesus, como fora chamado pelo anjo antes de ser concebido."}]}]}]}, "2027-01-02": {"data": "02/01/2027", "celebracoes": [{"id": "santos-basilio-magno-e-gregorio-nazianzeno-bispos-e-doutores-da-igreja-memoria", "liturgia": "Santos Basílio Magno e Gregório Nazianzeno, bispos e doutores da Igreja, Memória", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, que vos dignastes iluminar vossa Igreja com o exemplo e a doutrina dos santos bispos Basílio e Gregório, concedei, nós vos pedimos, que aprendamos humildemente vossa verdade e a pratiquemos com fidelidade e amor. Por Nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Senhor, nós vos pedimos, aceitai esta oblação do vosso povo e fazei frutificar para nossa eterna salvação o sacrifício que, na memória dos Santos Basílio e Gregório, oferecemos para a vossa glória. Por Cristo, nosso Senhor.", "comunhao": "Deus todo-poderoso, a mesa celestial revigore e aumente as forças do alto para podermos guardar íntegro o dom da fé e progredir no caminho da salvação que estes santos nos mostraram. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Proclamem os povos a sabedoria dos santos e a Igreja celebre os seus louvores; seus nomes viverão pelos séculos dos séculos. (Cf. Eclo 44, 15. 14)", "comunhao": "Nós anunciamos Cristo crucificado, poder e sabedoria de Deus. (Cf. 1Cor 1, 23-24)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 2, 22-28", "titulo": "Leitura da Primeira Carta de São João", "texto": "Caríssimos: 22quem é mentiroso, senão aquele que nega que Jesus é o Cristo? O Anticristo é aquele que nega o Pai e o Filho. 23Todo aquele que nega o Filho também não possui o Pai. Quem confessa o Filho possui também o Pai. 24Permaneça dentro de vós aquilo que ouvistes desde o princípio. Se o que ouvistes desde o princípio permanecer em vós, permanecereis com o Filho e com o Pai. 25E esta é a promessa que ele nos fez: a vida eterna. 26Escrevo isto a respeito dos que procuram desencaminhar-vos. 27Quanto a vós mesmos, a unção que recebestes da parte de Jesus permanece convosco, e não tendes necessidade de que alguém vos ensine. A sua unção vos ensina tudo, e ela é verdadeira e não mentirosa. Por isso, conforme a unção de Jesus vos ensinou, permanecei nele. 28Então, agora, filhinhos, permanecei nele. Assim poderemos ter plena confiança, quando ele se manifestar, e não seremos vergonhosamente afastados dele, quando da sua vinda."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 97", "refrao": "Os confins do universo contemplaram a salvação do nosso Deus.", "texto": "— Cantai ao Senhor Deus um canto novo, porque ele fez prodígios! Sua mão e o seu braço forte e santo alcançaram-lhe a vitória.\n— O Senhor fez conhecer a salvação, e às nações, sua justiça; recordou o seu amor sempre fiel pela casa de Israel.\n— Os confins do universo contemplaram a salvação do nosso Deus. Aclamai o Senhor Deus, ó terra inteira, alegrai-vos e exultai"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Hb 1,1-2", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Depois de ter falado, no passado, aos nossos pais pelos profetas muitas vezes, em nossos dias Deus falou-nos por seu Filho."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Jo 1, 19-28", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo João", "texto": "19Este foi o testemunho de João quando os judeus enviaram de Jerusalém sacerdotes e levitas para perguntar: “Quem és tu?” 20João confessou e não negou. Confessou: “Eu não sou o Messias”. 21Eles perguntaram: “Quem és, então? És tu Elias?” João respondeu: “Não sou”. Eles perguntaram: “És o profeta?” Ele respondeu: “Não”. 22Perguntaram então: “Quem és, afinal? Temos que levar uma resposta para aqueles que nos enviaram. O que dizes de ti mesmo?” 23João declarou: “Eu sou a voz que grita no deserto: ‘Aplainai o caminho do Senhor’ – conforme disse o profeta Isaías”. 24Ora, os que tinham sido enviados pertenciam aos fariseus 25e perguntaram: “Por que então andas batizando se não és o Messias, nem Elias, nem o profeta?” 26João respondeu: “Eu batizo com água; mas no meio de vós está aquele que vós não conheceis 27e que vem depois de mim. Eu não mereço desamarrar a correia de suas sandálias”. 28Isso aconteceu em Betânia além do Jordão, onde João estava batizando."}]}]}]}, "2027-01-03": {"data": "03/01/2027", "celebracoes": [{"id": "epifania-do-senhor-solenidade", "liturgia": "Epifania do Senhor, Solenidade", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, que hoje revelastes o vosso Filho Unigênito às nações, guiando-as pela estrela, concedei benigno a nós que já vos conhecemos pela fé, sermos conduzidos à contemplação da vossa face no céu. Por Nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Ó Senhor, olhai com bondade as oferendas da vossa Igreja, que não mais vos apresenta ouro, incenso e mirra, mas o próprio Jesus Cristo que nestes dons se manifesta, se imolada e se dá em alimento. Ele, que vive e reina pelos séculos dos séculos.", "comunhao": "Ó Senhor, guiai-nos sempre e por toda parte com a vossa luz celeste, para que possamos contemplar com olhar puro e viver com amor sincero o mistério de que nos destes participar. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Eis que vem o Senhor dos senhores, em suas mãos, o reino, o poder e o império. (Cf. Ml 3, 1; 1Cr 29, 12)", "comunhao": "Vimos sua estrela no Oriente, e viemos com presentes adorar o Senhor. (Cf. Mt 2, 2)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "Is 60, 1-6", "titulo": "Leitura do Livro do Profeta Isaías", "texto": "Levanta-te, acende as luzes, Jerusalém, porque chegou a tua luz, apareceu sobre ti a glória do Senhor. 2Eis que está a terra envolvida em trevas, e nuvens escuras cobrem os povos; mas sobre ti apareceu o Senhor, e sua glória já se manifesta sobre ti. 3Os povos caminham à tua luz e os reis ao clarão de tua aurora. 4Levanta os olhos ao redor e vê: todos se reuniram e vieram a ti; teus filhos vêm chegando de longe com tuas filhas, carregadas nos braços. 5Ao vê-los, ficarás radiante, com o coração vibrando e batendo forte, pois com eles virão as riquezas de além-mar e mostrarão o poderio de suas nações; 6será uma inundação de camelos e dromedários de Madiã e Efa a te cobrir; virão todos os de Sabá, trazendo ouro e incenso e proclamando a glória do Senhor."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 71", "refrao": "As nações de toda a terra hão de adorar-vos, ó Senhor!", "texto": "— Dai ao Rei vossos poderes, Senhor Deus, vossa justiça ao descendente da realeza! Com justiça ele governe o vosso povo, com equidade ele julgue os vossos pobres.\n— Nos seus dias a justiça florirá e grande paz, até que a lua perca o brilho! De mar a mar estenderá o seu domínio, e desde o rio até os confins de toda a terra!\n— Os reis de Társis e das ilhas hão de vir e oferecer-lhe seus presentes e seus dons; e também os reis de Seba e de Sabá hão de trazer-lhe oferendas e tributos. Os reis de toda a terra hão de adorá-lo, e todas as nações hão de servi-lo.\n— Libertará o indigente que suplica, e o pobre ao qual ninguém quer ajudar. Terá pena do indigente e do infeliz, e a vida dos humildes salvará"}]}, {"ordem": 3, "tipo": "leitura", "rotulo": "Segunda Leitura", "opcoes": [{"referencia": "Ef 3, 2-3a. 5-6", "titulo": "Leitura da Carta de São Paulo aos Efésios", "texto": "Irmãos: 2Se ao menos soubésseis da graça que Deus me concedeu para realizar o seu plano a vosso respeito, 3ae como, por revelação, tive conhecimento do mistério. 5Este mistério, Deus não o fez conhecer aos homens das gerações passadas, mas acaba de o revelar agora, pelo Espírito, aos seus santos apóstolos e profetas: 6os pagãos são admitidos à mesma herança, são membros do mesmo corpo, são associados à mesma promessa em Jesus Cristo, por meio do Evangelho."}]}, {"ordem": 4, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Mt 2,2", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Vimos sua estrela no Oriente e viemos adorar o Senhor."}]}, {"ordem": 5, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mt 2, 1-12", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Mateus", "texto": "Tendo nascido Jesus na cidade de Belém, na Judeia, no tempo do rei Herodes, eis que alguns magos do Oriente chegaram a Jerusalém, 2perguntando: “Onde está o rei dos judeus, que acaba de nascer? Nós vimos a sua estrela no Oriente e viemos adorá-lo”.3Ao saber disso, o rei Herodes ficou perturbado, assim como toda a cidade de Jerusalém.4Reunindo todos os sumos sacerdotes e os mestres da Lei, perguntava-lhes onde o Messias deveria nascer. 5Eles responderam: “Em Belém, na Judeia, pois assim foi escrito pelo profeta: 6‘E tu, Belém, terra de Judá, de modo algum és a menor entre as principais cidades de Judá, porque de ti sairá um chefe que vai ser o pastor de Israel, o meu povo’”.7Então Herodes chamou em segredo os magos e procurou saber deles cuidadosamente quando a estrela tinha aparecido. 8Depois os enviou a Belém, dizendo: “Ide e procurai obter informações exatas sobre o menino. E, quando o encontrardes, avisai-me, para que também eu vá adorá-lo”.9Depois que ouviram o rei, eles partiram. E a estrela, que tinham visto no Oriente, ia adiante deles, até parar sobre o lugar onde estava o menino.10Ao verem de novo a estrela, os magos sentiram uma alegria muito grande.11Quando entraram na casa, viram o menino com Maria, sua mãe. Ajoelharam-se diante dele, e o adoraram. Depois abriram seus cofres e lhe ofereceram presentes: ouro, incenso e mirra.12Avisados em sonho para não voltarem a Herodes, retornaram para a sua terra, seguindo outro caminho."}]}]}]}, "2027-01-04": {"data": "04/01/2027", "celebracoes": [{"id": "2-feira-do-tempo-do-natal-depois-da-epifania", "liturgia": "2ª feira do Tempo do Natal depois da Epifania", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, o vosso Verbo et3rno ornou a face do céu e assumiu da Virgem Maria a fragilidade da nossa carne. Nós vos pedimos: aquele que, como esplendor da verdade, apareceu entre nós, manifeste a plenitude do seu poder para a redenção do mundo. Ele, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos do séculos.", "oferendas": "Aceitai, Senhor, as nossas oferendas, nesta admirável troca de dons, para que oferecendo-vos o que nos destes, mereçamos acolher-vos em nós. Por Cristo, nosso Senhor.", "comunhao": "Nós vos pedimos, ó Deus todo-poderoso, que a nossa vida seja sempre sustentada pela força dos vossos santos mistérios. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Raiou para nós um dia de bênção; vinde, nações, e adorai o Senhor, porque grande luz desceu sobre a terra!", "comunhao": "Contemplemos a sua glória, glória que recebe do Pai como Filho unigênito, cheio de graça e de verdade. (Cf. Jo 1, 14)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 3, 22-4, 6", "titulo": "Leitura da Primeira Carta de São João", "texto": "Caríssimos: 22qualquer coisa que pedimos recebemos dele, porque guardamos os seus mandamentos e fazemos o que é do seu agrado. 23Este é o seu mandamento: que creiamos no nome do seu Filho, Jesus Cristo, e nos amemos uns aos outros, de acordo com o mandamento que ele nos deu. 24Quem guarda os seus mandamentos permanece com Deus e Deus permanece com ele. Que ele permanece conosco, sabemo-lo pelo Espírito que ele nos deu.4, 1Caríssimos, não acrediteis em qualquer espírito, mas examinai os espíritos para ver se são de Deus, pois muitos falsos profetas vieram ao mundo. 2Este é o critério para saber se uma inspiração vem de Deus: todo espírito que leva a professar que Jesus Cristo veio na carne é de Deus; 3e todo espírito que não professa a fé em Jesus não é de Deus; é o espírito do Anticristo. Ouvistes dizer que o Anticristo virá; pois bem, ele já está no mundo. 4Filhinhos, vós sois de Deus e vós vencestes o Anticristo. Pois convosco está quem é maior do que aquele que está no mundo. 5Os vossos adversários são do mundo; por isso, agem conforme o mundo, e o mundo lhes presta ouvidos. 6Nós somos de Deus. Quem conhece a Deus, escuta-nos; quem não é de Deus não nos escuta. Nisto reconhecemos o espírito da verdade e o espírito do erro."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 2, 7-8. 10-11", "refrao": "Eu te darei por tua herança os povos todos.", "texto": "— O decreto do Senhor promulgarei, foi assim que me falou o Senhor Deus: “Tu és meu Filho, e eu hoje te gerei!” Podes pedir-me, e em resposta eu te darei por tua herança os povos todos e as nações, e há de ser a terra inteira o teu domínio\n— E agora, poderosos, entendei; soberanos, aprendei esta lição: Com temor servi a Deus, rendei-lhe glória e prestai-lhe homenagem com respeito!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Mt 4,23", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Jesus pregava a Boa-Nova, o Reino anunciando, e curava toda espécie de doenças entre o povo."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mt 4, 12-17. 23-25", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Mateus", "texto": "Naquele tempo, 12ao saber que João tinha sido preso, Jesus voltou para a Galileia. 13Deixou Nazaré e foi morar em Cafarnaum, que fica às margens do mar da Galileia, 14no território de Zabulon e Neftali, para se cumprir o que foi dito pelo profeta Isaías: 15“Terra de Zabulon, terra de Neftali, caminho do mar, região do outro lado do rio Jordão, Galileia dos pagãos! 16O povo que vivia nas trevas viu uma grande luz; e para os que viviam na região escura da morte brilhou uma luz”.\n17Daí em diante, Jesus começou a pregar, dizendo: “Convertei-vos, porque o Reino dos Céus está próximo”. 23Jesus andava por toda a Galileia, ensinando em suas sinagogas, pregando o Evangelho do Reino e curando todo tipo de doença e enfermidade do povo. 24E sua fama espalhou-se por toda a Síria. Levavam-lhe todos os doentes, que sofriam diversas enfermidades e tormentos: endemoninhados, epiléticos e paralíticos. E Jesus os curava. 25Numerosas multidões o seguiam, vindas da Galileia, da Decápole, de Jerusalém, da Judeia, e da região além do Jordão."}]}]}]}, "2027-01-05": {"data": "05/01/2027", "celebracoes": [{"id": "3-feira-do-tempo-do-natal-depois-da-epifania", "liturgia": "3ª feira do Tempo do Natal depois da Epifania", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, cujo Filho Unigênito se manifestou na realidade da nossa carne, concedei-nos que, reconhecendo-o exteriormente semelhante a nós, sejamos interiormente renovados por Ele, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Acolhei benigno, Senhor, nós vos pedimos, as oferendas do vosso povo, para que alcancemos pelos celestes sacramentos o que professamos filialmente pela fé. Por Cristo, nosso Senhor.", "comunhao": "Ó Deus, que vindes ao nosso encontro pela participação neste sacramento, realizai em nossos corações os efeitos de sua força, para que, ao recebermos o vosso dom, sejamos a ele configurados. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "Bendito aquele que vem em nome do Senhor: Deus é Senhor, ele nos iluminou. (Sl 117, 26s)", "comunhao": "Pelo imenso amor com que nos amou, Deus mandou-nos o seu Filho em carne semelhante à do pecado e por causa do pecado. (Ef 2, 4; Rm 8, 3)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 4, 7-10", "titulo": "Leitura da Primeira Carta de São João", "texto": "7Caríssimos, amemo-nos uns aos outros, porque o amor vem de Deus e todo aquele que ama nasceu de Deus e conhece Deus. 8Quem não ama, não chegou a conhecer Deus, pois Deus é amor. 9Foi assim que o amor de Deus se manifestou entre nós: Deus enviou o seu Filho único ao mundo, para que tenhamos vida por meio dele. 10Nisto consiste o amor: não fomos nós que amamos a Deus, mas foi ele que nos amou e enviou o seu Filho como vítima de reparação pelos nossos pecados."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 71(72)", "refrao": "Os reis de toda a terra hão de adorar-vos, ó Senhor!", "texto": "— Dai ao Rei vossos poderes, Senhor Deus, vossa justiça ao descendente da realeza! Com justiça ele governe o vosso povo, com equidade ele julgue os vossos pobres.\n— Das montanhas venha a paz a todo o povo, e desça das colinas a justiça! Este Rei defenderá os que são pobres, os filhos dos humildes salvará.\n— Nos seus dias a justiça florirá e grande paz, até que a lua perca o brilho! De mar a mar estenderá o seu domínio, e desde o rio até os confins de toda a terra!"}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "Lc 4,18", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "O Espírito do Senhor repousa sobre mim e enviou-me a anunciar aos pobres o Evangelho."}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mc 6, 34-44", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Marcos", "texto": "Naquele tempo, 34Jesus viu uma numerosa multidão e teve compaixão, porque eram como ovelhas sem pastor. Começou, pois, a ensinar-lhes muitas coisas. 35Quando estava ficando tarde, os discípulos chegaram perto de Jesus e disseram: “Este lugar é deserto e já é tarde. 36Despede o povo, para que possa ir aos campos e povoados vizinhos comprar alguma coisa para comer”. 37Mas, Jesus respondeu: “Dai-lhes vós mesmos de comer”. Os discípulos perguntaram: “Queres que gastemos duzentos denários para comprar pão e dar-lhes de comer?” 38Jesus perguntou: “Quantos pães tendes? Ide ver”. Eles foram e responderam: “Cinco pães e dois peixes”. 39Então Jesus mandou que todos se sentassem na grama verde, formando grupos. 40E todos se sentaram, formando grupos de cem e de cinquenta pessoas. 41Depois Jesus pegou os cinco pães e os dois peixes, ergueu os olhos para o céu, pronunciou a bênção, partiu os pães e ia dando aos discípulos, para que os distribuíssem. Dividiu entre todos também os dois peixes. 42Todos comeram, ficaram satisfeitos, 43e recolheram doze cestos cheios de pedaços de pão e também dos peixes. 44O número dos que comeram os pães era de cinco mil homens."}]}]}]}, "2027-01-06": {"data": "06/01/2027", "celebracoes": [{"id": "4-feira-do-tempo-do-natal-depois-da-epifania", "liturgia": "4ª feira do Tempo do Natal depois da Epifania", "cor": "Branco", "principal": true, "oracoes": {"coleta": "Ó Deus, luz de todas as nações, concedei aos povos da terra viver em perene paz, e infundi em nossos corações aquela luz admirável que fizestes brilhar nos corações dos nossos pais. Por Nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.", "oferendas": "Ó Deus, fonte da verdadeira devoção e da paz, concedei que vos honremos dignamente com esta oferenda e, pela fiel participação nos sagrados mistérios, sejam reforçados os laços que nos unem. Por Cristo, nosso Senhor.", "comunhao": "Senhor, que o vosso povo, sustentado com tantas graças, possa receber hoje e sempre os dons do vosso amor, para que, confortado pelos bens transitórios, busque com mais confiança os bens eternos. Por Cristo, nosso Senhor.", "extras": []}, "antifonas": {"entrada": "O povo que andava na escuridão viu uma grande luz; para os que habitavam nas sombras da morte, uma luz resplandeceu. (Is 9, 2)", "comunhao": "A vida, que estava no Pai, manifestou-se e apareceu a nós. (Cf. 1Jo 1, 2)"}, "leituras": [{"ordem": 1, "tipo": "leitura", "rotulo": "Primeira Leitura", "opcoes": [{"referencia": "1Jo 4, 11-18", "titulo": "Leitura da Primeira Carta de São João", "texto": "11Caríssimos, se Deus nos amou assim, nós também devemos amar-nos uns aos outros. 12Ninguém jamais viu a Deus. Se nos amamos uns aos outros, Deus permanece conosco e seu amor é plenamente realizado entre nós. 13A prova de que permanecemos com ele, e ele conosco, é que ele nos deu o seu Espírito. 14E nós vimos, e damos testemunho, que o Pai enviou o seu Filho como Salvador do mundo. 15Todo aquele que proclama que Jesus é o Filho de Deus, Deus permanece com ele, e ele com Deus. 16E nós conhecemos o amor que Deus tem para conosco, e acreditamos nele. Deus é amor: quem permanece no amor, permanece com Deus, e Deus permanece com ele. 17Nisto se realiza plenamente o seu amor para conosco: em nós termos plena confiança no dia do julgamento, porque, tal como Jesus, nós somos neste mundo. 18No amor não há temor. Ao contrário, o perfeito amor lança fora o temor, pois o temor implica castigo, e aquele que teme não chegou à perfeição do amor."}]}, {"ordem": 2, "tipo": "salmo", "rotulo": "Salmo Responsorial", "opcoes": [{"referencia": "Sl 71(72)", "refrao": "As nações de toda a terra, hão de adorar-vos, ó Senhor!", "texto": "— Dai ao Rei vossos poderes, Senhor Deus, vossa justiça ao descendente da realeza! Com justiça ele governe o vosso povo, com equidade ele julgue os vossos pobres.\n— Os reis de Társis e das ilhas hão de vir e oferecer-lhe seus presentes e seus dons; e também os reis de Seba e de Sabá hão de trazer-lhe oferendas e tributos. Os reis de toda a terra hão de adorá-lo, e de todas as nações hão de servi-lo.\n— Libertará o indigente que suplica, e o pobre ao qual ninguém quer ajudar. Terá pena do indigente e do infeliz, e a vida dos humildes salvará."}]}, {"ordem": 3, "tipo": "aclamacao", "rotulo": "Aclamação ao Evangelho", "opcoes": [{"referencia": "1Tm 3,16", "refrao": "Aleluia, Aleluia, Aleluia.", "texto": "Louvai o Senhor Jesus, todos os povos, aceito pela fé no mundo inteiro!"}]}, {"ordem": 4, "tipo": "evangelho", "rotulo": "Evangelho", "opcoes": [{"referencia": "Mc 6, 45-52", "titulo": "Proclamação do Evangelho de Jesus Cristo ✠ segundo Marcos", "texto": "Depois de saciar os cinco mil homens, 45Jesus obrigou os discípulos a entrarem na barca e irem na frente para Betsaida, na outra margem, enquanto ele despedia a multidão. 46Logo depois de se despedir deles, subiu ao monte para rezar.\n47Ao anoitecer, a barca estava no meio do mar e Jesus sozinho em terra. 48Ele viu os discípulos cansados de remar, porque o vento era contrário. Então, pelas três da madrugada, Jesus foi até eles andando sobre as águas, e queria passar na frente deles.\n49Quando os discípulos o viram andando sobre o mar, pensaram que era um fantasma e começaram a gritar. 50Com efeito, todos o tinham visto e ficaram assustados. Mas Jesus logo falou: “Coragem, sou eu! Não tenhais medo!” 51Então subiu com eles na barca. E o vento cessou. Mas os discípulos ficaram ainda mais espantados, 52porque não tinham compreendido nada a respeito dos pães. O coração deles estava endurecido."}]}]}]}};
+var TODAY_KEY = toKey(new Date()); /* data do aparelho */
+var currentKey = TODAY_KEY;
+var currentData = null;
+var fsLevel = 2; /* 0..4 */
+var FS_VALUES = ["1.06rem","1.16rem","1.25rem","1.38rem","1.52rem"];
+
+var WEEKDAYS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var CORES = {"Branco":"#f5f0e6","Vermelho":"#b02a20","Verde":"#2e7d32","Roxo":"#6a3fa0","Rosa":"#e58bb1","Preto":"#2b2b2b","Dourado":"#c9a227"};
+
+function parseKey(key){
+  var p = key.split("-");
+  return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+}
+function toKey(d){
+  function z(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+}
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function verseFmt(t){
+  /* A fonte cola o número do versículo na palavra ("5Caríssimos"): vira sobrescrito. */
+  return esc(t).replace(/(\d+)(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ“])/g, "<sup>$1</sup> ");
+}
+function paras(texto){
+  if(!texto) return "";
+  var parts = String(texto).split(/\n+/);
+  var out = "";
+  for(var i=0;i<parts.length;i++){
+    var t = parts[i].trim();
+    if(t) out += "<p>"+verseFmt(t)+"</p>";
+  }
+  return out;
+}
+function salmoHTML(salmo){
+  /* Igual ao Pocket: o refrão se repete em negrito dourado após CADA estrofe. */
+  var out = "";
+  var refrao = salmo.refrao || "";
+  if(refrao) out += '<div class="refrain"><div class="r-label">Refrão</div><div class="r-text">'+esc(refrao)+'</div></div>';
+  var parts = String(salmo.texto || "").split(/\n+/);
+  var verses = "";
+  for(var i=0;i<parts.length;i++){
+    var t = parts[i].trim();
+    if(!t) continue;
+    verses += "<p>"+verseFmt(t)+"</p>";
+    if(refrao) verses += '<p class="refrain-line">'+esc(refrao)+"</p>";
+  }
+  out += '<div class="lit-text">'+verses+"</div>";
+  return out;
+}
+function principal(data){
+  var cels = data.celebracoes || [];
+  for(var i=0;i<cels.length;i++){ if(cels[i].principal) return cels[i]; }
+  return cels[0] || {};
+}
+function leituraDe(cel, tipo){
+  var ls = cel.leituras || [];
+  for(var i=0;i<ls.length;i++){ if(ls[i].tipo===tipo) return ls[i]; }
+  return null;
+}
+function primeiraOpcao(l){ return (l && l.opcoes && l.opcoes[0]) || null; }
+
+var secId = 0;
+function makeSection(num, title, ref, bodyHTML, openByDefault, part){
+  secId++;
+  var id = "lf-secbody-"+secId;
+  var anchor = "";
+  if(title==="Santo") anchor = "santo";
+  else if(title==="Oração Eucarística") anchor = "oe";
+  else if(title==="Antífona da Comunhão") anchor = "comunhao";
+  else if(title==="Pai-Nosso") anchor = "painosso";
+  return '<section class="sec'+(openByDefault?" open":"")+'"'
+    + (part ? ' data-part="'+part+'"' : '')
+    + (anchor ? ' data-anchor="'+anchor+'"' : '')
+    + '>'
+    + '<button class="sec-head" type="button" aria-expanded="'+(openByDefault?"true":"false")+'" data-target="'+id+'">'
+    + '<span class="sec-num">'+num+'</span>'
+    + '<span class="sec-titles"><span class="sec-title">'+esc(title)+'</span>'
+    + (ref ? '<span class="sec-ref" style="display:block">'+esc(ref)+'</span>' : '')
+    + '</span><span class="chev" aria-hidden="true">▾</span></button>'
+    + '<div class="sec-body" id="'+id+'">'+bodyHTML+'</div></section>';
+}
+
+/* ---------- textos fixos do Missal Romano (3ª edição, Edições CNBB) ---------- */
+var SANTO_TEXTO = "Santo, Santo, Santo, Senhor, Deus do universo! O céu e a terra proclamam a vossa glória. Hosana nas alturas! Bendito o que vem em nome do Senhor! Hosana nas alturas!";
+var DIALOGO_PREFACIO = '<p class="fala"><span class="quem">Presidente</span>O Senhor esteja convosco.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Ele está no meio de nós.</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>Corações ao alto.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>O nosso coração está em Deus.</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>Demos graças ao Senhor, nosso Deus.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>É nosso dever e nossa salvação.</p>';
+
+var PREFACIOS = [
+  { id:"advento1", nome:"Prefácio do Advento I", sub:"As duas vindas de Cristo", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso, por Cristo, Senhor nosso. Revestido de nossa fragilidade, ele veio a primeira vez para realizar seu eterno plano de amor e abri-nos o caminho da salvação. Revestido de sua glória, ele virá uma segunda vez para conceder-nos em plenitude os bens prometidos que hoje vigilantes esperamos. Por isso, com os Anjos e Arcanjos, os Tronos e as Dominações e todos os coros celestes entoamos o hino da vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"natal1", nome:"Prefácio do Natal I", sub:"Cristo, luz", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso. No mistério da encarnação de vosso Filho, nova luz da vossa glória brilhou para nós. E, reconhecendo a Jesus como Deus visível a nossos olhos, aprendemos a amar nele a divindade que não vemos. Por isso, com os Anjos e Arcanjos, os Tronos e as Dominações e todos os coros celestes entoamos o hino da vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"natal3", nome:"Prefácio do Natal III", sub:"Intercâmbio no mistério da Encarnação do Verbo", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso, por Cristo, Senhor nosso. Por ele, resplandece hoje o admirável intercâmbio que nos dá vida nova em plenitude. Enquanto vosso Filho assume nossa fraqueza, a natureza humana recebe uma incomparável dignidade: ao tornar-se um de nós, ele nos torna eternos. Por isso, unidos aos coros angélicos, nós vos louvamos e, com alegria, cantamos (dizemos) a uma só voz:" },
+  { id:"quaresma1", nome:"Prefácio da Quaresma I", sub:"O sentido espiritual da Quaresma", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso, por Cristo, Senhor nosso. Todos os anos concedeis a vossos fiéis a graça de se prepararem para celebrar os sacramentos pascais, na alegria de um coração purificado, para que, dedicando-se mais intensamente à oração e às obras de caridade e celebrando os mistérios pelos quais renasceram, alcancem a plenitude da filiação divina. Por isso, com os Anjos e Arcanjos, os Tronos e as Dominações e todos os coros celestes entoamos o hino da vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"pascoa1", nome:"Prefácio da Páscoa I", sub:"O mistério pascal", texto:"Na verdade, é digno e justo, é nosso dever e salvação proclamar a vossa glória, ó Pai, em todo tempo, mas, com maior júbilo, louvar-vos neste tempo, porque Cristo, nossa Páscoa, foi imolado. É ele o verdadeiro Cordeiro, que tirou o pecado do mundo; morrendo, destruiu a nossa morte e, ressurgindo, restaurou a vida. Por isso, transbordando de alegria pascal, exulta a criação por toda a terra; também as Virtudes celestes e as Potestades angélicas proclamam um hino à vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"domtc1", nome:"Prefácio dos Domingos do Tempo Comum I", sub:"O mistério pascal e o povo de Deus", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso, por Cristo, Senhor nosso. Por seu mistério pascal ele realizou a obra admirável de nos chamar do pecado e da escravidão da morte à glória de sermos agora raça escolhida, sacerdócio régio, nação santa e povo que vos pertence, para anunciarmos por toda parte os vossos grandes feitos, ó Pai, que nos chamastes das trevas à vossa luz maravilhosa. Por isso, com os Anjos e Arcanjos, os Tronos e as Dominações e todos os coros celestes entoamos o hino da vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"comum1", nome:"Prefácio Comum I", sub:"A restauração universal em Cristo", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso, por Cristo, Senhor nosso. Nele quisestes renovar todas as coisas, e a nós destes participar da sua plenitude. Sendo de condição divina, despojou-se da sua glória e, pelo sangue derramado na cruz, trouxe a paz ao mundo inteiro; exaltado acima de todas as criaturas, tornou-se a fonte da salvação eterna para aqueles que lhe obedecem. Por isso, com os Anjos e Arcanjos, os Tronos e as Dominações e todos os coros celestes, entoamos o hino da vossa glória, cantando (dizendo) a uma só voz:" },
+  { id:"comum4", nome:"Prefácio Comum IV", sub:"O louvor, dom de Deus", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso. Ainda que nossos louvores não vos sejam necessários, vós nos concedeis o dom de vos louvar. Nossos hinos de louvor não acrescentam nada à vossa infinita grandeza, mas nos ajudam a alcançar a salvação, por Cristo, Senhor nosso. Por isso, associados aos coros dos Anjos, nós vos louvamos com alegria, cantando (dizendo) a uma só voz:" },
+  { id:"comum6", nome:"Prefácio Comum VI", sub:"O mistério da salvação em Cristo · próprio da Oração Eucarística II", texto:"Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças sempre e em todo o lugar, Senhor, Pai santo, por vosso amado Filho, Jesus Cristo. Ele é a vossa Palavra, pela qual tudo criastes. Ele é o nosso Salvador e Redentor, que se encarnou pelo Espírito Santo e nasceu da Virgem Maria. Ele, para cumprir a vossa vontade e adquirir para vós um povo santo, estendeu os braços na hora da sua paixão, a fim de vencer a morte e manifestar a ressurreição. Por isso, com os Anjos e todos os Santos, proclamamos vossa glória, cantando (dizendo) a uma só voz:" }
+];
+function prefacioPorId(id){
+  for(var i=0;i<PREFACIOS.length;i++){ if(PREFACIOS[i].id===id) return PREFACIOS[i]; }
+  return PREFACIOS[6];
+}
+function prefSugerido(cel, d){
+  var t = tempoLiturgico(cel.liturgia || "");
+  if(t==="Tempo do Natal") return "natal1";
+  if(t==="Tempo do Advento") return "advento1";
+  if(t==="Tempo da Quaresma") return "quaresma1";
+  if(t==="Tempo Pascal") return "pascoa1";
+  if(d.getDay()===0) return "domtc1";
+  return "comum1";
+}
+function prefBodyHTML(id){
+  var pf = prefacioPorId(id);
+  return '<div class="lit-text">'+DIALOGO_PREFACIO+'<p class="fala"><span class="quem">Presidente</span>'+esc(pf.texto)+'</p>'
+    + '<p class="note-small">Segue o Santo, na próxima parte. A Oração Eucarística IV tem Prefácio próprio e inseparável, incluído no texto dela.</p></div>';
+}
+function prefSectionHTML(cel, d){
+  var sug = prefSugerido(cel, d);
+  var opts = "";
+  for(var i=0;i<PREFACIOS.length;i++){
+    opts += '<option value="'+PREFACIOS[i].id+'"'+(PREFACIOS[i].id===sug?" selected":"")+'>'+esc(PREFACIOS[i].nome+" — "+PREFACIOS[i].sub)+'</option>';
+  }
+  return '<p class="note-small">O folheto do dia não indica o Prefácio: quem escolhe é o celebrante, conforme o tempo e a celebração. Abaixo, o sugerido para este dia e as opções principais do Missal.</p>'
+    + '<label class="pick-label" for="lf-pref-sel">Prefácio</label>'
+    + '<select class="pick-select" id="lf-pref-sel">'+opts+'</select>'
+    + '<div id="lf-pref-body">'+prefBodyHTML(sug)+'</div>';
+}
+
+/* Aclamações após a consagração, iguais nas quatro Orações */
+var ACLAM_TRIO = [
+  ["m","Mistério da fé!"],
+  ["t","Anunciamos, Senhor, a vossa morte e proclamamos a vossa ressurreição. Vinde, Senhor Jesus!"],
+  ["m","Ou: Mistério da fé e do amor!"],
+  ["t","Todas as vezes que comemos deste pão e bebemos deste cálice, anunciamos, Senhor, a vossa morte, enquanto esperamos a vossa vinda!"],
+  ["m","Ou: Mistério da fé para a salvação do mundo!"],
+  ["t","Salvador do mundo, salvai-nos, vós que nos libertastes pela cruz e ressurreição."]
+];
+var CORPO_TXT = "TOMAI, TODOS, E COMEI: ISTO É O MEU CORPO, QUE SERÁ ENTREGUE POR VÓS.";
+var CALICE_TXT = "TOMAI, TODOS, E BEBEI: ESTE É O CÁLICE DO MEU SANGUE, O SANGUE DA NOVA E ETERNA ALIANÇA, QUE SERÁ DERRAMADO POR VÓS E POR TODOS, PARA A REMISSÃO DOS PECADOS. FAZEI ISTO EM MEMÓRIA DE MIM.";
+var DOXOLOGIA = ["p","Por Cristo, com Cristo, e em Cristo, a vós, Deus Pai todo-poderoso, na unidade do Espírito Santo, toda a honra e toda a glória, por todos os séculos dos séculos."];
+var AMEM_T = ["t","Amém!"];
+
+/* p = presidente · t = todos · c = palavras da consagração · m = Mistério da fé */
+var OES = {
+  "I": { nome:"Oração Eucarística I", sub:"Cânone Romano", antes:[
+    ["p","Pai de misericórdia, a quem sobem nossos louvores, suplicantes, vos rogamos e pedimos por Jesus Cristo, vosso Filho e Senhor nosso, que aceiteis e abençoeis ✠ estes dons, estas oferendas, este sacrifício puro e santo, que oferecemos, antes de tudo, pela vossa Igreja santa e católica: concedei-lhe paz e proteção, unindo-a num só corpo e governando-a por toda a terra, em comunhão com o vosso servo o Papa N., o nosso Bispo N., e todos os que guardam a fé católica que receberam dos Apóstolos."],
+    ["t","Abençoai nossa oferenda, ó Senhor!"],
+    ["p","Lembrai-vos, ó Pai, dos vossos filhos e filhas N. N. e de todos os que circundam este altar, dos quais conheceis a fé e a dedicação ao vosso serviço. Por eles nós vos oferecemos e também eles vos oferecem este sacrifício de louvor por si e por todos os seus, e elevam a vós as suas preces, Deus eterno, vivo e verdadeiro, para alcançar o perdão de suas faltas, a segurança em suas vidas e a salvação que esperam."],
+    ["t","Lembrai-vos, ó Pai, de vossos filhos!"],
+    ["p","Em comunhão com toda a Igreja, celebramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria, a de seu esposo São José, e também a dos Santos Apóstolos e Mártires: Pedro e Paulo, André, Tiago e João, Tomé, Tiago e Filipe, Bartolomeu e Mateus, Simão e Tadeu, Lino, Cleto, Clemente, Sisto, Cornélio e Cipriano, Lourenço e Crisógono, João e Paulo, Cosme e Damião, e todos os vossos Santos. Por seus méritos e preces concedei-nos sem cessar a vossa proteção."],
+    ["t","Em comunhão com os vossos Santos vos louvamos!"],
+    ["p","Aceitai, ó Pai, com bondade, a oblação dos vossos servos e de toda a vossa família; dai-nos sempre a vossa paz, livrai-nos da condenação eterna e acolhei-nos entre os vossos eleitos."],
+    ["p","Dignai-vos, ó Pai, aceitar, abençoar e santificar estas oferendas, recebei-as como sacrifício espiritual perfeito, a fim de que se tornem para nós o Corpo e ✠ o Sangue de vosso amado Filho, nosso Senhor Jesus Cristo."],
+    ["t","Enviai o vosso Espírito Santo!"],
+    ["p","Na véspera de sua paixão, ele tomou o pão em suas santas e veneráveis mãos, elevou os olhos ao céu, a vós, ó Pai, todo-poderoso, pronunciou a bênção de ação de graças, partiu o pão e o deu a seus discípulos, dizendo:"],
+    ["c",CORPO_TXT],
+    ["p","Do mesmo modo, ao fim da Ceia, ele tomou este precioso cálice em suas santas e veneráveis mãos, pronunciou novamente a bênção de ação de graças e o deu a seus discípulos, dizendo:"],
+    ["c",CALICE_TXT]
+  ], depois:[
+    ["p","Celebrando, pois, a memória da bem-aventurada paixão do vosso Filho, da sua ressurreição dentre os mortos e gloriosa ascensão aos céus, nós, vossos servos, e também vosso povo santo, vos oferecemos, ó Pai, dentre os bens que nos destes, o sacrifício puro, santo e imaculado, Pão santo da vida eterna e Cálice da perpétua salvação."],
+    ["p","Recebei, ó Pai, com olhar benigno, esta oferta, como recebestes os dons do justo Abel, o sacrifício de nosso patriarca Abraão e a oblação pura e santa do sumo sacerdote Melquisedeque."],
+    ["t","Aceitai, ó Senhor, a nossa oferta!"],
+    ["p","Suplicantes, vos pedimos, ó Deus onipotente, que esta nossa oferenda seja levada à vossa presença, no altar do céu, pelas mãos do vosso santo Anjo, para que todos nós, participando deste altar, pela comunhão do santíssimo Corpo e Sangue do vosso Filho, sejamos repletos de todas as graças e bênçãos do céu."],
+    ["t","O Espírito nos una num só corpo!"],
+    ["p","Lembrai-vos, ó Pai, dos vossos filhos e filhas N. N. que nos precederam com o sinal da fé e dormem o sono da paz. A eles, e a todos os que descansam no Cristo, concedei o repouso, a luz e a paz."],
+    ["t","Concedei-lhes, ó Senhor, a luz eterna!"],
+    ["p","E a todos nós pecadores, que esperamos na vossa infinita misericórdia, concedei, não por nossos méritos, mas por vossa bondade, o convívio dos Apóstolos e Mártires: João Batista e Estêvão, Matias e Barnabé, Inácio, Alexandre, Marcelino e Pedro, Felicidade e Perpétua, Águeda e Luzia, Inês, Cecília, Anastácia e de todos os vossos Santos. Por Cristo, nosso Senhor, por ele não cessais de criar e santificar, vivificar, abençoar estes bens e distribuí-los entre nós."],
+    DOXOLOGIA, AMEM_T
+  ]},
+  "II": { nome:"Oração Eucarística II", sub:"a mais breve · muito usada nos dias de semana", antes:[
+    ["p","Na verdade, ó Pai, vós sois Santo, fonte de toda santidade. Santificai, pois, estes dons, derramando sobre eles o vosso Espírito, a fim de que se tornem para nós o Corpo e ✠ o Sangue de nosso Senhor Jesus Cristo."],
+    ["t","Enviai o vosso Espírito Santo!"],
+    ["p","Estando para ser entregue e abraçando livremente a paixão, Jesus tomou o pão, pronunciou a bênção de ação de graças, partiu e o deu a seus discípulos, dizendo:"],
+    ["c",CORPO_TXT],
+    ["p","Do mesmo modo, no fim da Ceia, ele tomou o cálice em suas mãos e, dando graças novamente, o entregou a seus discípulos, dizendo:"],
+    ["c",CALICE_TXT]
+  ], depois:[
+    ["p","Celebrando, pois, o memorial da morte e ressurreição do vosso Filho, nós vos oferecemos, ó Pai, o Pão da vida e o Cálice da salvação; e vos agradecemos porque nos tornastes dignos de estar aqui na vossa presença e vos servir."],
+    ["t","Aceitai, ó Senhor, a nossa oferta!"],
+    ["p","Suplicantes, vos pedimos que, participando do Corpo e Sangue de Cristo, sejamos reunidos pelo Espírito Santo num só corpo."],
+    ["t","O Espírito nos una num só corpo!"],
+    ["p","Lembrai-vos, ó Pai, da vossa Igreja que se faz presente pelo mundo inteiro; que ela cresça na caridade, em comunhão com o papa N., com o nosso bispo N., os bispos do mundo inteiro, os presbíteros, os diáconos e todos os ministros do vosso povo."],
+    ["t","Lembrai-vos, ó Pai, da vossa Igreja!"],
+    ["p","Lembrai-vos também, na vossa misericórdia, dos nossos irmãos e irmãs que adormeceram na esperança da ressurreição e de todos os que partiram desta vida; acolhei-os junto a vós na luz da vossa face."],
+    ["t","Concedei-lhes, ó Senhor, a luz eterna!"],
+    ["p","Enfim, nós vos pedimos, tende piedade de todos nós e dai-nos participar da vida eterna, com a Virgem Maria, Mãe de Deus, São José, seu esposo, os Apóstolos, (São N., santo do dia ou padroeiro) e todos os Santos que neste mundo viveram na vossa amizade, a fim de vos louvarmos e glorificarmos por Jesus Cristo, vosso Filho."],
+    DOXOLOGIA, AMEM_T
+  ]},
+  "III": { nome:"Oração Eucarística III", sub:"muito usada nos domingos e festas", antes:[
+    ["p","Na verdade, vós sois Santo, ó Deus do universo, e tudo o que criastes proclama o vosso louvor, porque, por Jesus Cristo, vosso Filho e Senhor nosso, e pela força do Espírito Santo, dais vida e santidade a todas as coisas e não cessais de reunir para vós um povo que vos ofereça em toda parte, do nascer ao pôr do sol, um sacrifício perfeito."],
+    ["p","Por isso, ó Pai, nós vos suplicamos: santificai pelo Espírito Santo as oferendas que vos apresentamos para serem consagradas a fim de que se tornem o Corpo ✠ e o Sangue de vosso Filho, nosso Senhor Jesus Cristo, que nos mandou celebrar estes mistérios."],
+    ["t","Enviai o vosso Espírito Santo!"],
+    ["p","Na noite em que ia ser entregue, Jesus tomou o pão, pronunciou a bênção de ação de graças, partiu e o deu a seus discípulos, dizendo:"],
+    ["c",CORPO_TXT],
+    ["p","Do mesmo modo, ao fim da Ceia, ele tomou o cálice em suas mãos, pronunciou a bênção de ação de graças, e o deu a seus discípulos, dizendo:"],
+    ["c",CALICE_TXT]
+  ], depois:[
+    ["p","Celebrando agora, ó Pai, o memorial da paixão redentora do vosso Filho, da sua gloriosa ressurreição e ascensão ao céu, e enquanto esperamos sua nova vinda, nós vos oferecemos em ação de graças este sacrifício vivo e santo."],
+    ["t","Aceitai, ó Senhor, a nossa oferta!"],
+    ["p","Olhai com bondade a oblação da vossa Igreja e reconhecei nela o sacrifício que nos reconciliou convosco; concedei que, alimentando-nos com o Corpo e o Sangue do vosso Filho, repletos do Espírito Santo, nos tornemos em Cristo um só corpo e um só espírito."],
+    ["t","O Espírito nos una num só corpo!"],
+    ["p","Que o mesmo Espírito faça de nós uma eterna oferenda para alcançarmos a herança com os vossos eleitos: a santíssima Virgem Maria, Mãe de Deus, São José, seu esposo, os vossos santos Apóstolos e gloriosos Mártires, N. (santo do dia ou padroeiro) e todos os Santos, que não cessam de interceder por nós na vossa presença."],
+    ["t","Fazei de nós uma perfeita oferenda!"],
+    ["p","Nós vos suplicamos, Senhor, que este sacrifício da nossa reconciliação estenda a paz e a salvação ao mundo inteiro. Confirmai na fé e na caridade a vossa Igreja que caminha neste mundo com o vosso servo o Papa N., e o nosso Bispo N., com os bispos do mundo inteiro, os presbíteros e diáconos, os outros ministros e o povo por vós redimido. Atendei propício às preces desta família, que reunistes em vossa presença. Reconduzi a vós, Pai de misericórdia, todos os vossos filhos e filhas dispersos pelo mundo inteiro."],
+    ["t","Lembrai-vos, ó Pai, da vossa Igreja!"],
+    ["p","Acolhei com bondade no vosso reino os nossos irmãos e irmãs que partiram desta vida e todos os que morreram na vossa amizade. Unidos a eles, esperamos também nós saciar-nos eternamente da vossa glória, por Cristo, Senhor nosso. Por ele dais ao mundo todo bem e toda graça."],
+    DOXOLOGIA, AMEM_T
+  ]},
+  "IV": { nome:"Oração Eucarística IV", sub:"tem Prefácio próprio e inseparável", antes:[
+    ["p","Na verdade, ó Pai, é nosso dever dar-vos graças, é nossa salvação dar-vos glória. Só vós sois o Deus vivo e verdadeiro que existis antes de todo o tempo e permaneceis para sempre, habitando em luz inacessível. Mas, porque sois o Deus de bondade e a fonte da vida, fizestes todas as coisas para cobrir de bênçãos as vossas criaturas e a muitos alegrar com a vossa luz. Eis, pois, diante de vós os inumeráveis coros dos Anjos que dia e noite vos servem e, contemplando a glória de vossa face, vos louvam sem cessar. Com eles também nós e, por nossa voz, tudo o que criastes celebramos o vosso Nome, e exultantes de alegria, cantamos (dizemos) a uma só voz:"],
+    ["n","Segue o Santo (parte anterior). Depois, o presidente continua:"],
+    ["p","Nós proclamamos vossa grandeza, Pai santo, a sabedoria e o amor com que fizestes todas as coisas. Criastes o ser humano à vossa imagem e lhe confiastes todo o universo para que, servindo somente a vós, seu Criador, cuidasse de toda criatura. E quando pela desobediência perdeu a vossa amizade, não o abandonastes ao poder da morte. A todos, porém, socorrestes com misericórdia, para que, ao procurar-vos, vos encontrassem. Muitas vezes oferecestes aliança à família humana e a instruístes pelos profetas na esperança da salvação."],
+    ["t","A todos socorrestes com bondade!"],
+    ["p","E de tal modo, Pai santo, amastes o mundo que, chegada a plenitude dos tempos, nos enviastes vosso próprio Filho para ser o nosso Salvador. Encarnado pelo poder do Espírito Santo e nascido da Virgem Maria, Jesus viveu em tudo a condição humana, menos o pecado; anunciou aos pobres a salvação, aos oprimidos, a liberdade, aos tristes, a alegria. Para cumprir o vosso plano de amor, entregou-se à morte e, ressuscitando, destruiu a morte e renovou a vida."],
+    ["t","Por amor nos enviastes vosso Filho!"],
+    ["p","E, a fim de não mais vivermos para nós, mas para ele, que por nós morreu e ressuscitou, enviou de vós, ó Pai, como primeiro dom aos vossos fiéis, o Espírito Santo, que continua sua obra no mundo para levar à plenitude toda a santificação. Por isso, nós vos pedimos, ó Pai, que o mesmo Espírito Santo santifique estas oferendas, a fim de que se tornem o Corpo ✠ e o Sangue de Jesus Cristo, vosso Filho e Senhor nosso, para celebrarmos este grande mistério que ele nos deixou em sinal da eterna aliança."],
+    ["t","Enviai o vosso Espírito Santo!"],
+    ["p","Quando, pois, chegou a hora em que por vós, ó Pai, ia ser glorificado, tendo amado os seus que estavam no mundo, amou-os até o fim. Enquanto ceavam, Jesus tomou o pão, pronunciou a bênção de ação de graças, partiu e o deu a seus discípulos, dizendo:"],
+    ["c",CORPO_TXT],
+    ["p","Do mesmo modo, ele tomou em suas mãos o cálice com o vinho, deu-vos graças novamente e o deu a seus discípulos, dizendo:"],
+    ["c",CALICE_TXT]
+  ], depois:[
+    ["p","Celebrando, agora, ó Pai, o memorial da nossa redenção, anunciamos a morte de Cristo e sua descida entre os mortos, proclamamos a sua ressurreição e ascensão à vossa direita e, esperando a sua vinda gloriosa, nós vos oferecemos o seu Corpo e Sangue, sacrifício do vosso agrado e salvação do mundo inteiro."],
+    ["t","Aceitai, ó Senhor, a nossa oferta!"],
+    ["p","Olhai, com bondade, a oblação que destes à vossa Igreja e concedei aos que vamos participar do mesmo pão e do mesmo cálice que, reunidos pelo Espírito Santo num só corpo, nos tornemos em Cristo uma oferenda viva para o louvor da vossa glória."],
+    ["t","O Espírito nos una num só corpo!"],
+    ["p","E agora, ó Pai, lembrai-vos de todos pelos quais vos oferecemos este sacrifício: o vosso servo o Papa N., o nosso Bispo N., os bispos do mundo inteiro, os presbíteros, os diáconos, e todos os ministros da vossa Igreja, os fiéis que, ao redor deste altar, se unem à nossa oferta, o povo que vos pertence e todos aqueles que vos procuram de coração sincero."],
+    ["t","Lembrai-vos, ó Pai, da vossa Igreja!"],
+    ["p","Lembrai-vos também dos que morreram na paz do vosso Cristo e de todos os defuntos dos quais só vós conhecestes a fé."],
+    ["t","Concedei-lhes, ó Senhor, a luz eterna!"],
+    ["p","E a todos nós, vossos filhos e filhas, concedei, ó Pai de bondade, alcançar a herança eterna, com a Virgem Maria, Mãe de Deus, São José, seu esposo, os Apóstolos e todos os Santos, no vosso reino, onde, com todas as criaturas, libertas da corrupção do pecado e da morte, vos glorificaremos por Cristo, Senhor nosso, por quem dais ao mundo todo bem e toda graça."],
+    DOXOLOGIA, AMEM_T
+  ]}
+};
+function oePartesHTML(partes){
+  var out = "";
+  for(var i=0;i<partes.length;i++){
+    var tipo = partes[i][0], txt = esc(partes[i][1]);
+    if(tipo==="t") out += '<p class="fala povo"><span class="quem">Todos</span>'+txt+'</p>';
+    else if(tipo==="c") out += '<p class="consagracao">'+txt+'</p>';
+    else if(tipo==="m") out += '<p class="fala"><span class="quem">Presidente</span><em>'+txt+'</em></p>';
+    else if(tipo==="n") out += '<p class="note-small">'+txt+'</p>';
+    else out += '<p class="fala"><span class="quem">Presidente</span>'+txt+'</p>';
+  }
+  return out;
+}
+function oeBodyHTML(key){
+  var oe = OES[key] || OES["II"];
+  return '<div class="lit-text">'+oePartesHTML(oe.antes)+oePartesHTML(ACLAM_TRIO)+oePartesHTML(oe.depois)+'</div>';
+}
+var OE_ESCOLHIDA = "II";
+var OE_OPCOES = [
+  { k:"I",   nome:"Oração Eucarística I",   desc:"Cânone Romano · a mais antiga e solene" },
+  { k:"II",  nome:"Oração Eucarística II",  desc:"A mais breve · comum no dia a dia · padrão" },
+  { k:"III", nome:"Oração Eucarística III", desc:"Frequente em domingos e festas" },
+  { k:"IV",  nome:"Oração Eucarística IV",  desc:"Com Prefácio próprio · narra a história da salvação" }
+];
+function oeEscolhidaInfo(){
+  for(var i=0;i<OE_OPCOES.length;i++){ if(OE_OPCOES[i].k===OE_ESCOLHIDA) return OE_OPCOES[i]; }
+  return OE_OPCOES[1];
+}
+function oeSectionHTML(){
+  var opts = "";
+  for(var i=0;i<OE_OPCOES.length;i++){
+    var o = OE_OPCOES[i], sel = (o.k===OE_ESCOLHIDA);
+    opts += '<label class="oe-opt'+(sel?' sel':'')+'">'
+      + '<input type="radio" name="oe" value="'+o.k+'"'+(sel?' checked':'')+'>'
+      + '<span class="oe-dot" aria-hidden="true">'+o.k+'</span>'
+      + '<span class="oe-ball-cap">Oração '+o.k+'</span></label>';
+  }
+  var info = oeEscolhidaInfo();
+  return '<p class="note-small">Texto fixo do Missal Romano (3ª edição, Edições CNBB). Quem escolhe é o celebrante: toque na bolinha da Oração que ele anunciar — o texto troca na hora. A II vem marcada.</p>'
+    + '<div class="oe-opts" role="radiogroup" aria-label="Escolher a Oração Eucarística: bolinhas I, II, III e IV">'+opts+'</div>'
+    + '<div class="oe-chosen" id="lf-oe-chosen" aria-live="polite"><strong>'+info.nome+'</strong><span>'+info.desc+'</span></div>'
+    + '<div id="lf-oe-body">'+oeBodyHTML(OE_ESCOLHIDA)+'</div>';
+}
+
+var CREDO_NICENO = '<p>Creio em um só Deus, Pai todo-poderoso, criador do céu e da terra, de todas as coisas visíveis e invisíveis.</p><p>Creio em um só Senhor, Jesus Cristo, Filho Unigênito de Deus, nascido do Pai antes de todos os séculos: Deus de Deus, Luz da Luz, Deus verdadeiro de Deus verdadeiro; gerado, não criado, consubstancial ao Pai. Por ele todas as coisas foram feitas. E, por nós, homens, e para nossa salvação, desceu dos céus: e se encarnou pelo Espírito Santo, no seio da Virgem Maria, e se fez homem. Também por nós foi crucificado sob Pôncio Pilatos; padeceu e foi sepultado. Ressuscitou ao terceiro dia, conforme as Escrituras; e subiu aos céus, onde está sentado à direita do Pai. E de novo há de vir, em sua glória, para julgar os vivos e os mortos; e o seu reino não terá fim.</p><p>Creio no Espírito Santo, Senhor que dá a vida, e procede do Pai e do Filho; e com o Pai e o Filho é adorado e glorificado: ele que falou pelos profetas. Creio na Igreja, una, santa, católica e apostólica. Professo um só batismo para a remissão dos pecados. E espero a ressurreição dos mortos e a vida do mundo que há de vir. Amém.</p>';
+function credoSectionHTML(){
+  return '<div class="cred-btns" role="group" aria-label="Forma do Credo">'
+    + '<button type="button" class="cred-toggle active" data-credo="niceno">Niceno-Constantinopolitano</button>'
+    + '<button type="button" class="cred-toggle" data-credo="apost">Símbolo dos Apóstolos</button></div>'
+    + '<div class="lit-text" id="lf-credo-niceno">'+CREDO_NICENO+'</div>'
+    + '<div class="lit-text" id="lf-credo-apost" style="display:none">'+ordinarioBody("Credo")+'</div>';
+}
+var PAINOSSO_HTML = '<p class="fala povo"><span class="quem">Todos</span>Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>Livrai-nos de todos os males, ó Pai, e dai-nos hoje a vossa paz. Ajudados pela vossa misericórdia, sejamos sempre livres do pecado e protegidos de todos os perigos, enquanto, vivendo a esperança, aguardamos a vinda de Cristo Salvador.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Vosso é o reino, o poder e a glória para sempre!</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>Senhor Jesus Cristo, dissestes aos vossos Apóstolos: eu vos deixo a paz, eu vos dou a minha paz. Não olheis os nossos pecados, mas a fé que anima vossa Igreja; dai-lhe, segundo o vosso desejo, a paz e a unidade. Vós, que sois Deus, com o Pai e o Espírito Santo, por todos os séculos dos séculos.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Amém.</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>A paz do Senhor esteja sempre convosco.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Ele está no meio de nós.</p>';
+var CORDEIRO_EXTRA = '<p class="fala" style="margin-top:14px"><span class="quem">Presidente</span>Felizes os convidados para a ceia do Senhor! Eis o Cordeiro de Deus, que tira o pecado do mundo.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo.</p>';
+var RITOS_HTML = '<p class="fala"><span class="quem">Presidente</span>O Senhor esteja convosco.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Ele está no meio de nós.</p>'
+  + '<p class="fala"><span class="quem">Presidente</span>Abençoe-vos Deus todo-poderoso, Pai e Filho ✠ e Espírito Santo.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Amém.</p>'
+  + '<p class="fala"><span class="quem">Presidente ou diácono</span>Ide em paz, e o Senhor vos acompanhe.</p>'
+  + '<p class="fala povo"><span class="quem">Todos</span>Graças a Deus.</p>'
+  + '<p class="note-small">No Tempo Pascal, a despedida recebe o duplo Aleluia: “Ide em paz, e o Senhor vos acompanhe, aleluia, aleluia!” — “Graças a Deus, aleluia, aleluia!”</p>';
+var KYRIE_HTML = '<p style="margin-top:10px"><span class="resp">Senhor, tende piedade de nós.</span> Senhor, tende piedade de nós.<br><span class="resp">Cristo, tende piedade de nós.</span> Cristo, tende piedade de nós.<br><span class="resp">Senhor, tende piedade de nós.</span> Senhor, tende piedade de nós.</p>';
+
+function ordinarioBody(titulo){
+  for(var i=0;i<ORDINARIO.length;i++){ if(ORDINARIO[i].t===titulo) return ORDINARIO[i].body; }
+  return "";
+}
+function temGloria(cel, d){
+  /* Glória: domingos fora do Advento e da Quaresma, solenidades e festas.
+     Memórias, comemorações e dias de semana comuns NÃO têm Glória. */
+  var t = tempoLiturgico(cel.liturgia || "");
+  if(t==="Tempo do Advento" || t==="Tempo da Quaresma") return false;
+  if(d.getDay()===0) return true;
+  var lit = cel.liturgia || "";
+  return /\bsolenidade\b/i.test(lit) || /\bfesta\b/i.test(lit);
+}
+function ehCredo(cel, d){
+  if(d.getDay()===0) return true;
+  return /solenidade/i.test(cel.liturgia || "");
+}
+function bindFixos(){
+  var ps = document.getElementById("lf-pref-sel");
+  if(ps){ ps.addEventListener("change", function(){ document.getElementById("lf-pref-body").innerHTML = prefBodyHTML(this.value); }); }
+  var oes = document.querySelectorAll('input[name="oe"]');
+  for(var k=0;k<oes.length;k++){
+    oes[k].addEventListener("change", function(){
+      OE_ESCOLHIDA = this.value;
+      document.getElementById("lf-oe-body").innerHTML = oeBodyHTML(this.value);
+      var ch = document.getElementById("lf-oe-chosen");
+      if(ch){ var inf = oeEscolhidaInfo(); ch.innerHTML = "<strong>"+inf.nome+"</strong><span>"+inf.desc+"</span>"; }
+      var labs = document.querySelectorAll(".oe-opt");
+      for(var j=0;j<labs.length;j++){
+        labs[j].classList.toggle("sel", labs[j].querySelector('input[name="oe"]').value===this.value);
+      }
+    });
+  }
+  var btns = document.querySelectorAll(".cred-toggle");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){
+      var alvo = this.getAttribute("data-credo");
+      var all = document.querySelectorAll(".cred-toggle");
+      for(var j=0;j<all.length;j++) all[j].classList.toggle("active", all[j]===this);
+      document.getElementById("lf-credo-niceno").style.display = (alvo==="niceno") ? "" : "none";
+      document.getElementById("lf-credo-apost").style.display = (alvo==="apost") ? "" : "none";
+    });
+  }
+}
+function renderSantoDoDia(data, cel){
+  var card = document.getElementById("lf-santo-card");
+  var nomes = [];
+  var cels = data.celebracoes || [];
+  for(var i=0;i<cels.length;i++){
+    var lit = cels[i].liturgia || "";
+    if(/^(Os |As )?(Santo|Santa|Santos|Santas|São)\b/.test(lit)){
+      nomes.push(lit);
+    }
+  }
+  if(!nomes.length && cel && /^(Os |As )?(Santo|Santa|Santos|Santas|São)\b/.test(cel.liturgia || "")) nomes.push(cel.liturgia);
+  if(!nomes.length){ card.style.display = "none"; return; }
+  var principalTxt = nomes[0];
+  var partes = principalTxt.split(/[,.]/);
+  document.getElementById("lf-santo-nome").textContent = partes[0].trim();
+  var resto = nomes.length>1 ? nomes.slice(1).map(function(x){return x.split(/[,.]/)[0].trim();}).join(" · ") : "";
+  document.getElementById("lf-santo-grau").textContent = (principalTxt.slice(partes[0].length).replace(/^[,.]\s*/,"") || "") + (resto ? " · Também hoje: "+resto : "");
+  card.style.display = "";
+}
+
+function renderDay(key, data){
+  currentKey = key; currentData = data;
+  var d = parseKey(key);
+  var cel = principal(data);
+  document.getElementById("lf-h-weekday").textContent = WEEKDAYS[d.getDay()];
+  document.getElementById("lf-h-date").textContent = d.getDate()+" de "+MONTHS[d.getMonth()]+" de "+d.getFullYear();
+  document.getElementById("lf-h-liturgia").textContent = cel.liturgia || "Folheto da Missa";
+  document.getElementById("lf-h-cor").textContent = "Cor litúrgica: "+(cel.cor || "—");
+  document.getElementById("lf-h-cor-dot").style.background = CORES[cel.cor] || "#c9a227";
+  document.getElementById("lf-h-tempo").textContent = tempoLiturgico(cel.liturgia || "");
+  document.getElementById("lf-btn-today").textContent = (key===TODAY_KEY) ? "Hoje" : "Voltar para hoje";
+
+  var orac = cel.oracoes || {};
+  var antif = cel.antifonas || {};
+  var html = "";
+  var n = 0;
+
+  /* 1 Antífona de entrada */
+  if(antif.entrada){
+    n++;
+    html += makeSection(n, "Antífona de Entrada", "", '<div class="lit-text">'+paras(antif.entrada)+'</div>', true, "entrada");
+  }
+  /* Ato Penitencial */
+  n++;
+  html += makeSection(n, "Ato Penitencial", "Confesso a Deus", '<div class="lit-text">'+ordinarioBody("Ato Penitencial")+KYRIE_HTML+'</div>', false, "entrada");
+  /* Glória: só domingos (fora de Advento/Quaresma), solenidades e festas */
+  if(temGloria(cel, d)){
+    n++;
+    html += makeSection(n, "Glória", "Glória a Deus nas alturas", '<div class="lit-text">'+ordinarioBody("Glória")+'</div>', false, "entrada");
+  }
+  /* 2 Coleta */
+  if(orac.coleta){
+    n++;
+    html += makeSection(n, "Oração do Dia", "Coleta", '<div class="lit-text">'+paras(orac.coleta)+'<p class="amen">Amém.</p></div>', true, "entrada");
+  }
+  /* 3 Primeira Leitura */
+  var l1 = primeiraOpcao(leituraDe(cel,"leitura"));
+  var leituras = (cel.leituras||[]).filter(function(x){return x.tipo==="leitura";});
+  if(l1){
+    n++;
+    var b = "";
+    if(l1.titulo) b += '<div class="reading-title">'+esc(l1.titulo)+'</div>';
+    b += '<div class="lit-text">'+paras(l1.texto)+'</div>';
+    html += makeSection(n, leituras.length>1 ? "Primeira Leitura" : "Leitura", l1.referencia || "", b, true, "palavra");
+  }
+  /* Salmo */
+  var salmoL = leituraDe(cel,"salmo");
+  var salmo = primeiraOpcao(salmoL);
+  if(salmo){
+    n++;
+    var bs = salmoHTML(salmo);
+    html += makeSection(n, "Salmo Responsorial", salmo.referencia || "", bs, true, "palavra");
+  }
+  /* Segunda leitura: segunda entrada tipo leitura, se houver */
+  if(leituras.length>1){
+    var l2 = primeiraOpcao(leituras[1]);
+    if(l2){
+      n++;
+      var b2 = "";
+      if(l2.titulo) b2 += '<div class="reading-title">'+esc(l2.titulo)+'</div>';
+      b2 += '<div class="lit-text">'+paras(l2.texto)+'</div>';
+      html += makeSection(n, "Segunda Leitura", l2.referencia || "", b2, false, "palavra");
+    }
+  }
+  /* Sequência: só nos dias próprios, quando a fonte a traz */
+  var seq = primeiraOpcao(leituraDe(cel,"sequencia"));
+  if(seq){
+    n++;
+    var bq = "";
+    if(seq.titulo) bq += '<div class="reading-title">'+esc(seq.titulo)+'</div>';
+    bq += '<div class="lit-text">'+paras(seq.texto)+'</div>';
+    html += makeSection(n, "Sequência", seq.referencia || "", bq, false, "palavra");
+  }
+  /* Evangelho com aclamação dentro (na Quaresma, a fonte traz a aclamação sem Aleluia) */
+  var acl = primeiraOpcao(leituraDe(cel,"aclamacao"));
+  var ev = primeiraOpcao(leituraDe(cel,"evangelho"));
+  if(ev){
+    n++;
+    var be = "";
+    if(acl){
+      be += '<div class="aclam"><div class="r-label">Aclamação ao Evangelho</div>'
+        + (acl.refrao ? '<div class="r-text" style="font-weight:600">'+esc(acl.refrao)+'</div>' : '')
+        + '<div class="r-text">'+esc(acl.texto || "")+'</div></div>';
+    }
+    if(ev.titulo) be += '<div class="reading-title">'+esc(ev.titulo)+'</div>';
+    be += '<div class="lit-text">'+paras(ev.texto)+'</div>';
+    html += makeSection(n, "Evangelho", ev.referencia || "", be, true, "palavra");
+  }
+  /* Credo: domingos e solenidades */
+  if(ehCredo(cel, d)){
+    n++;
+    html += makeSection(n, "Credo", "Profissão de fé — aos domingos e solenidades", credoSectionHTML(), false, "palavra");
+  }
+  /* Oração dos Fiéis: sem texto fixo, só o marcador */
+  html += '<div class="marker" role="note">Oração dos Fiéis · intenções da comunidade</div>';
+  /* Oferendas */
+  if(orac.oferendas){
+    n++;
+    html += makeSection(n, "Oração sobre as Oferendas", "", '<div class="lit-text">'+paras(orac.oferendas)+'<p class="amen">Amém.</p></div>', false, "eucaristia");
+  }
+  /* Prefácio */
+  n++;
+  html += makeSection(n, "Prefácio", "Diálogo e Prefácio do tempo ou do dia", prefSectionHTML(cel, d), false, "eucaristia");
+  /* Santo */
+  n++;
+  html += makeSection(n, "Santo", "", '<div class="lit-text"><p>'+SANTO_TEXTO+'</p></div>', false, "eucaristia");
+  /* Oração Eucarística */
+  n++;
+  html += makeSection(n, "Oração Eucarística", "Bolinhas I · II · III · IV — a II vem selecionada", oeSectionHTML(), true, "eucaristia");
+  /* Pai-Nosso e rito da paz */
+  n++;
+  html += makeSection(n, "Pai-Nosso", "Rito da Comunhão", '<div class="lit-text">'+PAINOSSO_HTML+'</div>', false, "comunhao");
+  /* Cordeiro de Deus */
+  n++;
+  html += makeSection(n, "Cordeiro de Deus", "", '<div class="lit-text">'+ordinarioBody("Cordeiro de Deus")+CORDEIRO_EXTRA+'</div>', false, "comunhao");
+  /* Antífona da Comunhão */
+  if(antif.comunhao){
+    n++;
+    html += makeSection(n, "Antífona da Comunhão", "", '<div class="lit-text">'+paras(antif.comunhao)+'</div>', false, "comunhao");
+  }
+  /* Oração depois da Comunhão */
+  if(orac.comunhao){
+    n++;
+    html += makeSection(n, "Oração depois da Comunhão", "", '<div class="lit-text">'+paras(orac.comunhao)+'<p class="amen">Amém.</p></div>', false, "comunhao");
+  }
+  /* Ritos Finais */
+  n++;
+  html += makeSection(n, "Ritos Finais", "Bênção e despedida", '<div class="lit-text">'+RITOS_HTML+'</div>', false, "envio");
+  document.getElementById("lf-sections").innerHTML = html || '<p class="empty-note">Não foi possível carregar o folheto deste dia.</p>';
+  bindSections();
+  bindFixos();
+
+  /* Celebração do dia */
+  var ct = cel.liturgia ? ("Hoje a Igreja celebra: "+cel.liturgia+".") : "";
+  if(cel.cor) ct += " Cor litúrgica: "+cel.cor.toLowerCase()+".";
+  document.getElementById("lf-celeb-text").textContent = ct;
+  var extras = (data.celebracoes||[]).filter(function(c){return c!==cel;});
+  var exEl = document.getElementById("lf-celeb-extra");
+  if(extras.length){
+    exEl.innerHTML = "Também neste dia: " + extras.map(function(c){return esc(c.liturgia);}).join(" · ");
+    exEl.style.display = "";
+  } else { exEl.style.display = "none"; }
+
+  resetTrailFocus();
+  renderSantoDoDia(data, cel);
+  document.getElementById("lf-loaded-at").textContent = d.getDate()+" de "+MONTHS[d.getMonth()]+" de "+d.getFullYear();
+  window.scrollTo(0,0);
+}
+
+function tempoLiturgico(lit){
+  var s = lit.toLowerCase();
+  if(s.indexOf("advento")>=0) return "Tempo do Advento";
+  if(s.indexOf("quaresma")>=0 || s.indexOf("cinzas")>=0) return "Tempo da Quaresma";
+  if(s.indexOf("páscoa")>=0 || s.indexOf("pascal")>=0 || s.indexOf("ressurreição")>=0) return "Tempo Pascal";
+  if(s.indexOf("natal")>=0 || s.indexOf("sagrada família")>=0 || s.indexOf("inocentes")>=0 || s.indexOf("estêvão")>=0 || s.indexOf("mãe de deus")>=0 || s.indexOf("epifania")>=0 || s.indexOf("basílio")>=0) return "Tempo do Natal";
+  if(s.indexOf("tempo comum")>=0) return "Tempo Comum";
+  return "Liturgia do dia";
+}
+
+function bindSections(){
+  var heads = document.querySelectorAll(".sec-head");
+  for(var i=0;i<heads.length;i++){
+    if(heads[i].getAttribute("data-bound")) continue;
+    heads[i].setAttribute("data-bound","1");
+    heads[i].addEventListener("click", function(){
+      var sec = this.parentElement;
+      var open = sec.classList.toggle("open");
+      this.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+}
+
+/* ---------- navegação entre dias ---------- */
+function showNotice(msg){
+  var el = document.getElementById("lf-load-notice");
+  if(msg){ el.textContent = msg; el.classList.add("show"); }
+  else { el.textContent = ""; el.classList.remove("show"); }
+}
+function loadDay(key){
+  if(DATA[key]){ showNotice(""); renderDay(key, DATA[key]); return; }
+  /* Fora do pacote embutido: busca na fonte, na hora. */
+  showNotice("Buscando o folheto de "+key.split("-").reverse().join("/")+" na fonte…");
+  var p = key.split("-");
+  var url = "https://liturgia.up.railway.app/v3/?dia="+parseInt(p[2],10)+"&mes="+parseInt(p[1],10)+"&ano="+p[0];
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(json){
+    DATA[key] = json;
+    showNotice("");
+    renderDay(key, json);
+  }).catch(function(){
+    showNotice("Não consegui buscar esse dia agora (sem conexão com a fonte). Os dias de 26/12/2026 a 06/01/2027 continuam disponíveis no Calendário.");
+  });
+}
+function shiftDay(delta){
+  var d = parseKey(currentKey);
+  d.setDate(d.getDate()+delta);
+  loadDay(toKey(d));
+}
+
+/* ---------- tamanho da letra ---------- */
+function applyFs(){
+  var lfr=document.getElementById("lf-root"); if(lfr) lfr.style.setProperty("--lf-fs", FS_VALUES[fsLevel]);
+}
+
+/* ---------- abas ---------- */
+
+/* ---------- calendário ---------- */
+
+/* ---------- ordinário da missa ---------- */
+var ORDINARIO = [
+  { t:"Ato Penitencial", r:"Confesso a Deus", body:'<p>Confesso a Deus todo-poderoso e a vós, irmãos e irmãs, que pequei muitas vezes por pensamentos e palavras, atos e omissões, por minha culpa, minha tão grande culpa. E peço à Virgem Maria, aos anjos e santos e a vós, irmãos e irmãs, para rogardes por mim a Deus, nosso Senhor.</p>' },
+  { t:"Glória", r:"Glória a Deus nas alturas", body:'<p>Glória a Deus nas alturas, e paz na terra aos homens por ele amados. Senhor Deus, rei dos céus, Deus Pai todo-poderoso: nós vos louvamos, nós vos bendizemos, nós vos adoramos, nós vos glorificamos, nós vos damos graças por vossa imensa glória.</p><p>Senhor Jesus Cristo, Filho Unigênito, Senhor Deus, Cordeiro de Deus, Filho de Deus Pai: vós tirais o pecado do mundo, tende piedade de nós; vós tirais o pecado do mundo, acolhei a nossa súplica; vós, que estais sentado à direita do Pai, tende piedade de nós.</p><p>Só vós sois o Santo, só vós, o Senhor, só vós, o Altíssimo, Jesus Cristo, com o Espírito Santo, na glória de Deus Pai. Amém.</p>' },
+  { t:"Credo", r:"Creio em Deus Pai (Símbolo dos Apóstolos)", body:'<p>Creio em Deus Pai todo-poderoso, criador do céu e da terra. E em Jesus Cristo, seu único Filho, nosso Senhor, que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos; foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai todo-poderoso; donde há de vir julgar os vivos e os mortos.</p><p>Creio no Espírito Santo; na santa Igreja Católica; na comunhão dos santos; na remissão dos pecados; na ressurreição da carne; na vida eterna. Amém.</p>' },
+  { t:"Santo", r:"Santo, Santo, Santo", body:'<p>Santo, Santo, Santo, Senhor, Deus do universo! O céu e a terra proclamam a vossa glória. Hosana nas alturas! Bendito o que vem em nome do Senhor! Hosana nas alturas!</p>' },
+  { t:"Credo Niceno-Constantinopolitano", r:"Creio em um só Deus", body:'<p>Creio em um só Deus, Pai todo-poderoso, criador do céu e da terra, de todas as coisas visíveis e invisíveis.</p><p>Creio em um só Senhor, Jesus Cristo, Filho Unigênito de Deus, nascido do Pai antes de todos os séculos: Deus de Deus, Luz da Luz, Deus verdadeiro de Deus verdadeiro; gerado, não criado, consubstancial ao Pai. Por ele todas as coisas foram feitas. E, por nós, homens, e para nossa salvação, desceu dos céus: e se encarnou pelo Espírito Santo, no seio da Virgem Maria, e se fez homem. Também por nós foi crucificado sob Pôncio Pilatos; padeceu e foi sepultado. Ressuscitou ao terceiro dia, conforme as Escrituras; e subiu aos céus, onde está sentado à direita do Pai. E de novo há de vir, em sua glória, para julgar os vivos e os mortos; e o seu reino não terá fim.</p><p>Creio no Espírito Santo, Senhor que dá a vida, e procede do Pai e do Filho; e com o Pai e o Filho é adorado e glorificado: ele que falou pelos profetas. Creio na Igreja, una, santa, católica e apostólica. Professo um só batismo para a remissão dos pecados. E espero a ressurreição dos mortos e a vida do mundo que há de vir. Amém.</p>' },
+  { t:"Pai-Nosso", r:"Oração do Senhor", body:'<p>Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.</p>' },
+  { t:"Cordeiro de Deus", r:"Cordeiro de Deus", body:'<p>Cordeiro de Deus, que tirais o pecado do mundo, tende piedade de nós. Cordeiro de Deus, que tirais o pecado do mundo, tende piedade de nós. Cordeiro de Deus, que tirais o pecado do mundo, dai-nos a paz.</p>' },
+  { t:"Ritos Finais", r:"Bênção e despedida", body:'<p>O Senhor esteja convosco. <span class="resp">Ele está no meio de nós.</span></p><p>Abençoe-vos Deus todo-poderoso, Pai e Filho ✠ e Espírito Santo. <span class="resp">Amém.</span></p><p>Ide em paz, e o Senhor vos acompanhe. <span class="resp">Graças a Deus.</span></p>' }
+];
+
+
+/* ---------- Trilha da Missa ---------- */
+var PARTS = [
+  { id:"entrada",   nome:"Entrada" },
+  { id:"palavra",   nome:"Palavra" },
+  { id:"eucaristia",nome:"Eucaristia" },
+  { id:"comunhao",  nome:"Comunhão" },
+  { id:"envio",     nome:"Envio" }
+];
+var trailPart = "entrada";
+
+function partIndex(id){ for(var i=0;i<PARTS.length;i++){ if(PARTS[i].id===id) return i; } return 0; }
+function folhetoSecs(){ return document.querySelectorAll("#lf-sections .sec"); }
+
+function setTrailActive(id){
+  trailPart = id;
+  var idx = partIndex(id);
+  var steps = document.querySelectorAll("#lf-trail-track .trail-step");
+  for(var i=0;i<steps.length;i++){
+    var pid = steps[i].getAttribute("data-part");
+    var pi = partIndex(pid);
+    steps[i].classList.toggle("active", pid===id);
+    steps[i].classList.toggle("done", pi<idx);
+    var ic = steps[i].querySelector("i");
+    if(ic) ic.textContent = (pi<idx) ? "✓" : String(pi+1);
+  }
+  var now = document.getElementById("lf-trail-now");
+  if(now) now.innerHTML = "Você está em: <strong>"+PARTS[idx].nome+"</strong> — toque numa parte para saltar até ela";
+}
+function openSec(sec){
+  if(!sec) return;
+  sec.classList.add("open");
+  var head = sec.querySelector(".sec-head");
+  if(head) head.setAttribute("aria-expanded","true");
+}
+var _smoothScrollRaf = null;
+function cancelSmoothScroll(){
+  if(_smoothScrollRaf !== null){ cancelAnimationFrame(_smoothScrollRaf); _smoothScrollRaf = null; }
+}
+(function(){
+  /* Se o dedo ou a roda interromperem, a rolagem suave para na hora */
+  window.addEventListener("wheel", cancelSmoothScroll, { passive:true });
+  window.addEventListener("touchstart", cancelSmoothScroll, { passive:true });
+})();
+function smoothScrollTo(targetY){
+  cancelSmoothScroll();
+  targetY = Math.max(0, targetY);
+  var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var distance = targetY - startY;
+  if(Math.abs(distance) < 4){ window.scrollTo(0, targetY); return; }
+  var reduce = false;
+  try{ reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  if(reduce){ window.scrollTo(0, targetY); return; }
+  /* Duração confortável: cresce com a distância, entre 550ms e 1150ms */
+  var duration = Math.min(1150, Math.max(550, Math.abs(distance) * 0.45));
+  var startTime = null;
+  function easeInOutCubic(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+  function step(now){
+    if(startTime === null) startTime = now;
+    var elapsed = now - startTime;
+    var progress = Math.min(elapsed / duration, 1);
+    var eased = easeInOutCubic(progress);
+    window.scrollTo(0, startY + distance * eased);
+    if(progress < 1){ _smoothScrollRaf = requestAnimationFrame(step); }
+    else { _smoothScrollRaf = null; }
+  }
+  _smoothScrollRaf = requestAnimationFrame(step);
+}
+function lfTopOffset(){
+  var tb=document.getElementById("topbar");
+  var th=tb?tb.offsetHeight:0;
+  var tr=document.getElementById("lf-trail");
+  var trh=tr?tr.offsetHeight:0;
+  return th+trh+18;
+}
+function scrollToSec(sec){
+  if(!sec) return;
+  openSec(sec);
+  /* Margem de topo de 132px: a trilha fixa + respiro, para o título não ficar escondido */
+  var y = sec.getBoundingClientRect().top + window.pageYOffset - lfTopOffset();
+  smoothScrollTo(y);
+}
+function firstSecOfPart(id){
+  var secs = folhetoSecs();
+  for(var i=0;i<secs.length;i++){ if(secs[i].getAttribute("data-part")===id) return secs[i]; }
+  return null;
+}
+function goToPart(id){
+  setTrailActive(id);
+  scrollToSec(firstSecOfPart(id));
+}
+function resetTrailFocus(){
+  setTrailActive("entrada");
+}
+/* ligações da trilha */
+(function(){
+  /* espião de rolagem: destaca a parte atual na trilha */
+  var spyTick = false;
+  window.addEventListener("scroll", function(){
+    if(spyTick) return; spyTick = true;
+    setTimeout(function(){
+      spyTick = false;
+      if(!document.getElementById("lf-root")) return;
+      var secs = folhetoSecs(); var current = "entrada";
+      for(var i=0;i<secs.length;i++){
+        if(secs[i].getBoundingClientRect().top <= 190){ var p = secs[i].getAttribute("data-part"); if(p) current = p; }
+        else break;
+      }
+      if(current!==trailPart) setTrailActive(current);
+    }, 120);
+  }, { passive:true });
+})();
+
+var LF_SKEL = '<div class="lf-root" id="lf-root">'
+  + '<div class="dayhead">'
+  + '<div class="cross" aria-hidden="true">✠</div>'
+  + '<div class="weekday" id="lf-h-weekday">—</div>'
+  + '<div class="dateline" id="lf-h-date">—</div>'
+  + '<h1 class="liturgia" id="lf-h-liturgia">Liturgia Diária</h1>'
+  + '<div class="chips">'
+  + '<span class="chip"><span class="dot" id="lf-h-cor-dot"></span><span id="lf-h-cor">Cor litúrgica</span></span>'
+  + '<span class="chip" id="lf-h-tempo">Tempo litúrgico</span>'
+  + '</div></div>'
+  + '<div class="daynav">'
+  + '<button id="lf-btn-prev" type="button" aria-label="Dia anterior">‹ Anterior</button>'
+  + '<button id="lf-btn-today" type="button" class="today-link">Voltar para hoje</button>'
+  + '<button id="lf-btn-next" type="button" aria-label="Próximo dia">Próximo ›</button>'
+  + '</div>'
+  + '<div class="readbar"><span>Tamanho da letra</span><div class="btns">'
+  + '<button id="lf-btn-fs-down" type="button" aria-label="Diminuir a letra">A<small>−</small></button>'
+  + '<button id="lf-btn-fs-up" type="button" aria-label="Aumentar a letra">A<small>+</small></button>'
+  + '</div></div>'
+  + '<div class="notice" id="lf-load-notice" role="status"></div>'
+  + '<div class="trail" id="lf-trail" aria-label="Trilha da Missa">'
+  + '<div class="trail-track" id="lf-trail-track">'
+  + '<button class="trail-step active" type="button" data-part="entrada"><i>1</i><span>Entrada</span></button>'
+  + '<button class="trail-step" type="button" data-part="palavra"><i>2</i><span>Palavra</span></button>'
+  + '<button class="trail-step" type="button" data-part="eucaristia"><i>3</i><span>Eucaristia</span></button>'
+  + '<button class="trail-step" type="button" data-part="comunhao"><i>4</i><span>Comunhão</span></button>'
+  + '<button class="trail-step" type="button" data-part="envio"><i>5</i><span>Envio</span></button>'
+  + '</div>'
+  + '<div class="trail-now" id="lf-trail-now">Você está em: <strong>Entrada</strong> — toque numa parte para saltar até ela</div>'
+  + '</div>'
+  + '<div id="lf-sections"></div>'
+  + '<section class="info-card" id="lf-santo-card" style="display:none">'
+  + '<span class="tag">Santo do dia</span>'
+  + '<div class="santo-nome" id="lf-santo-nome">—</div>'
+  + '<div class="santo-grau" id="lf-santo-grau"></div>'
+  + '<p style="margin-top:8px">Celebrado hoje pela Igreja, conforme o calendário litúrgico do dia.</p>'
+  + '</section>'
+  + '<section class="info-card">'
+  + '<h2>Celebração do dia</h2>'
+  + '<p id="lf-celeb-text">—</p>'
+  + '<p id="lf-celeb-extra" style="margin-top:6px"></p>'
+  + '</section>'
+  + '<p class="lf-credit">Textos litúrgicos da tradução oficial da <strong>Edições CNBB</strong>: leituras e orações do dia servidos pela API pública Liturgia Diária; Prefácios e Orações Eucarísticas do Missal Romano, 3ª edição. Folheto de <span id="lf-loaded-at"></span>.</p>'
+  + '</div>';
+
+function lfOpen(){
+  TODAY_KEY = toKey(new Date());
+  main.innerHTML = LF_SKEL;
+  var tb = document.getElementById("topbar");
+  var tr = document.getElementById("lf-trail");
+  if(tr && tb) tr.style.top = (tb.offsetHeight + 8) + "px";
+  document.getElementById("lf-btn-prev").addEventListener("click", function(){ shiftDay(-1); });
+  document.getElementById("lf-btn-next").addEventListener("click", function(){ shiftDay(1); });
+  document.getElementById("lf-btn-today").addEventListener("click", function(){ loadDay(TODAY_KEY); });
+  document.getElementById("lf-btn-fs-up").addEventListener("click", function(){ if(fsLevel<FS_VALUES.length-1){ fsLevel++; applyFs(); } });
+  document.getElementById("lf-btn-fs-down").addEventListener("click", function(){ if(fsLevel>0){ fsLevel--; applyFs(); } });
+  var steps = document.querySelectorAll("#lf-trail-track .trail-step");
+  for(var i=0;i<steps.length;i++){
+    steps[i].addEventListener("click", function(){ goToPart(this.getAttribute("data-part")); });
+  }
+  applyFs();
+  loadDay(TODAY_KEY);
+}
+
+return { open: lfOpen };
+})();
 
 function renderRecs(pl, box){
   if(!box) return;
