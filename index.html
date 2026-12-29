@@ -736,14 +736,14 @@
   /* seletor da Oração Eucarística: bolinhas I·II·III·IV lado a lado,
      compactas no topo da seção, a II marcada por padrão */
   .lf-root .oe-opts{ display:flex; flex-direction:row; justify-content:space-between; gap:6px; margin:6px 0 12px; }
-  .lf-root .oe-opt{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; min-height:76px; padding:10px 2px 8px; border-radius:16px; background:transparent; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .lf-root .oe-opt{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:76px; padding:4px 2px; border-radius:16px; background:transparent; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .lf-root .oe-opt input{ position:absolute; opacity:0; width:1px; height:1px; min-height:0; margin:0; }
   .lf-root .oe-opt:focus-within{ outline:2px solid var(--gold); outline-offset:2px; }
-  .lf-root .oe-dot{ flex:none; width:30px; height:30px; border-radius:50%; border:3.5px solid var(--gold); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:.92rem; font-weight:700; letter-spacing:-.03em; color:var(--orange-d); transition:background .15s ease, color .15s ease, transform .15s ease; }
+  .lf-root .oe-dot{ flex:none; width:68px; height:68px; max-width:20vw; max-height:20vw; border-radius:50%; border:3.5px solid var(--gold); background:var(--card); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--orange-d); transition:background .15s ease, color .15s ease, transform .15s ease; }
+  .lf-root .oe-dot .oe-word{ font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.1; }
+  .lf-root .oe-dot .oe-num{ font-size:1.18rem; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
   .lf-root .oe-opt:active .oe-dot{ transform:scale(.93); }
   .lf-root .oe-opt.sel .oe-dot{ background:var(--gold); border-color:var(--orange-d); color:#fff; box-shadow:0 0 0 5px var(--lf-soft); }
-  .lf-root .oe-ball-cap{ font-size:.78rem; font-weight:700; color:var(--muted); letter-spacing:.02em; }
-  .lf-root .oe-opt.sel .oe-ball-cap{ color:var(--orange-d); }
   .lf-root .oe-chosen{ background:var(--lf-soft); border:1px solid var(--gold); border-radius:14px; padding:12px 15px; margin-bottom:16px; }
   .lf-root .oe-chosen strong{ display:block; font-size:1.2rem; font-weight:700; line-height:1.25; color:var(--text); }
   .lf-root .oe-chosen span{ display:block; font-size:.92rem; color:var(--muted); line-height:1.4; margin-top:2px; }
@@ -8771,7 +8771,7 @@ function oeBodyHTML(key){
 var OE_ESCOLHIDA = "II";
 var OE_OPCOES = [
   { k:"I",   nome:"Oração Eucarística I",   desc:"Cânone Romano · a mais antiga e solene" },
-  { k:"II",  nome:"Oração Eucarística II",  desc:"A mais breve · comum no dia a dia · padrão" },
+  { k:"II",  nome:"Oração Eucarística II",  desc:"comum no dia a dia · padrão" },
   { k:"III", nome:"Oração Eucarística III", desc:"Frequente em domingos e festas" },
   { k:"IV",  nome:"Oração Eucarística IV",  desc:"Com Prefácio próprio · narra a história da salvação" }
 ];
@@ -8785,8 +8785,7 @@ function oeSectionHTML(){
     var o = OE_OPCOES[i], sel = (o.k===OE_ESCOLHIDA);
     opts += '<label class="oe-opt'+(sel?' sel':'')+'">'
       + '<input type="radio" name="oe" value="'+o.k+'"'+(sel?' checked':'')+'>'
-      + '<span class="oe-dot" aria-hidden="true">'+o.k+'</span>'
-      + '<span class="oe-ball-cap">Oração '+o.k+'</span></label>';
+      + '<span class="oe-dot" aria-hidden="true"><span class="oe-word">Oração</span><span class="oe-num">'+o.k+'</span></span></label>';
   }
   var info = oeEscolhidaInfo();
   return '<p class="note-small">Texto fixo do Missal Romano (3ª edição, Edições CNBB). Quem escolhe é o celebrante: toque na bolinha da Oração que ele anunciar — o texto troca na hora. A II vem marcada.</p>'
