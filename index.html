@@ -8719,22 +8719,39 @@ function goToPart(id){
 function resetTrailFocus(){
   setTrailActive("entrada");
 }
+/* espião de rolagem: a parte atual é a última cujo título já alcançou
+   a linha de referência — que é a MESMA linha onde o toque na trilha
+   estaciona o título: lfTopOffset() medido na hora (barra do topo no
+   estado em que estiver, expandida ou recolhida no lf-mini, + trilha
+   fixa + respiro). A linha fixa antiga (190px) ficava um fio ACIMA do
+   ponto de parada com a barra recolhida, então o título estacionado
+   não contava como atual e a seleção caía na parte anterior —
+   defeito relatado pelo Daniel em 29/12/2026 (tocava em Eucaristia,
+   o texto parava em Eucaristia, mas a bolinha marcava Palavra).
+   A folga de 2px cobre o arredondamento de sub-pixel da parada. */
+function lfSpyUpdate(){
+  if(!document.getElementById("lf-root")) return;
+  var secs = folhetoSecs(); if(!secs.length) return;
+  var line = lfTopOffset() + 2;
+  var current = "entrada";
+  for(var i=0;i<secs.length;i++){
+    if(secs[i].getBoundingClientRect().top <= line){ var p = secs[i].getAttribute("data-part"); if(p) current = p; }
+    else break;
+  }
+  /* fim da página: sem mais página pra rolar, a última parte é a atual
+     (o título dela pode não alcançar a linha por falta de página) */
+  var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var maxY = document.documentElement.scrollHeight - window.innerHeight;
+  if(y > 4 && y >= maxY - 2){ var lp = secs[secs.length-1].getAttribute("data-part"); if(lp) current = lp; }
+  if(current!==trailPart) setTrailActive(current);
+}
 /* ligações da trilha */
 (function(){
   /* espião de rolagem: destaca a parte atual na trilha */
   var spyTick = false;
   window.addEventListener("scroll", function(){
     if(spyTick) return; spyTick = true;
-    setTimeout(function(){
-      spyTick = false;
-      if(!document.getElementById("lf-root")) return;
-      var secs = folhetoSecs(); var current = "entrada";
-      for(var i=0;i<secs.length;i++){
-        if(secs[i].getBoundingClientRect().top <= 190){ var p = secs[i].getAttribute("data-part"); if(p) current = p; }
-        else break;
-      }
-      if(current!==trailPart) setTrailActive(current);
-    }, 120);
+    setTimeout(function(){ spyTick = false; lfSpyUpdate(); }, 120);
   }, { passive:true });
 })();
 /* barra da marca ao rolar (pedido do Daniel, 29/12/2026): descendo a
@@ -8757,7 +8774,7 @@ function resetTrailFocus(){
     (function step(){
       lfSyncTrailTop();
       if(Date.now() < trailAnimUntil){ requestAnimationFrame(step); }
-      else { trailAnimOn = false; lfSyncTrailTop(); }
+      else { trailAnimOn = false; lfSyncTrailTop(); lfSpyUpdate(); }
     })();
   }
   window.addEventListener("scroll", function(){
