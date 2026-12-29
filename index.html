@@ -668,8 +668,27 @@
      BETA · conta) se recolhe e fica no topo SÓ a pílula "← Voltar",
      deixando a tela mais livre pras leituras (pedido do Daniel,
      29/12/2026): a classe .lf-mini é posta e tirada pelo ouvinte de
-     rolagem do folheto e só existe enquanto essa tela está aberta */
-  body.lf-mini #topbar .toprow{ display:none; }
+     rolagem do folheto e só existe enquanto essa tela está aberta.
+     O recolhimento é ANIMADO (fluidez pedida pelo Daniel em
+     29/12/2026): nada de display:none seco — enquanto o folheto está
+     aberto, a fileira ganha teto de altura e transição; recolhida,
+     ela encolhe até zero deslizando pra cima e desvanecendo, em
+     330ms com a curva suave das barras, e expande do mesmo jeito ao
+     voltar ao topo. A pílula "← Voltar" não se mexe por conta
+     própria: fica no fluxo da barra e sobe junto com ela, sem pulo
+     nem tremida, e o conteúdo acompanha o encolher da barra. O
+     margin-bottom negativo compensa o gap de 9px da barra, pra no
+     estado recolhido não sobrar vão entre a barra e o Voltar — a
+     geometria final é exatamente a de antes. */
+  body:has(#lf-root) #topbar .toprow{
+    max-height:48px; overflow:hidden;
+    transition:max-height .33s cubic-bezier(.32,.72,.22,1), opacity .3s ease, transform .33s cubic-bezier(.32,.72,.22,1), margin-bottom .33s cubic-bezier(.32,.72,.22,1), visibility 0s linear 0s;
+  }
+  body.lf-mini:has(#lf-root) #topbar .toprow{
+    max-height:0; opacity:0; transform:translateY(-6px); margin-bottom:-9px;
+    visibility:hidden; pointer-events:none;
+    transition:max-height .33s cubic-bezier(.32,.72,.22,1), opacity .3s ease, transform .33s cubic-bezier(.32,.72,.22,1), margin-bottom .33s cubic-bezier(.32,.72,.22,1), visibility 0s linear .33s;
+  }
 
   /* ---------- página Sobre ---------- */
   .about-body{ max-width:560px; }
@@ -2374,7 +2393,7 @@
   body.fs #fsRestore{ animation:fsRestoreIn .35s ease .18s both; }
   @keyframes fsRestoreIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
   @media (prefers-reduced-motion: reduce){
-    .topbar, .tabbar, .selbar, main, .scrollstrip{ transition:none !important; }
+    .topbar, .tabbar, .selbar, main, .scrollstrip, #topbar .toprow{ transition:none !important; }
     body.fs #fsRestore{ animation:none; }
   }
 
@@ -8724,9 +8743,23 @@ function resetTrailFocus(){
    livre pras leituras; de volta ao topo, a marca reaparece. Só nesta
    tela: a classe .lf-mini só é posta enquanto o #lf-root existe (o
    setTabs também a tira ao sair da tela). A Trilha da Missa fica como
-   está; só reencosta na barra menor pelo lfSyncTrailTop. */
+   está; durante os ~330ms do deslize da barra, o followTrail chama o
+   lfSyncTrailTop quadro a quadro, pra Trilha acompanhar a altura
+   animada da barra deslizando junto — sem isso ela pularia direto
+   pra posição final enquanto a barra ainda está se movendo. */
 (function(){
   var tick = false;
+  var trailAnimOn = false, trailAnimUntil = 0;
+  function followTrail(){
+    trailAnimUntil = Date.now() + 360;
+    if(trailAnimOn) return;
+    trailAnimOn = true;
+    (function step(){
+      lfSyncTrailTop();
+      if(Date.now() < trailAnimUntil){ requestAnimationFrame(step); }
+      else { trailAnimOn = false; lfSyncTrailTop(); }
+    })();
+  }
   window.addEventListener("scroll", function(){
     if(tick) return; tick = true;
     setTimeout(function(){
@@ -8737,7 +8770,7 @@ function resetTrailFocus(){
       var mini = on && (has ? y > 24 : y > 70);
       if(mini !== has){
         document.body.classList.toggle("lf-mini", mini);
-        lfSyncTrailTop();
+        followTrail();
       }
     }, 60);
   }, { passive:true });
