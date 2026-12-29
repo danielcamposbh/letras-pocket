@@ -4110,40 +4110,69 @@ function saveLegendPref(){ savePrefs(); }
 function saveFontPref(){ savePrefs(); try{ cloudOnSave(); }catch(e){} }
 
 /* ---------- tamanho da letra do FOLHETO (Liturgia Diária) ----------
-   Memória PRÓPRIA do folheto (pedido do Daniel, 29/12/2026): o
-   tamanho usa a MESMA régua A1–A7 do app (fontSteps), mas o degrau
-   escolhido fica salvo só pra ele, numa chave local separada — nunca
-   mexe em fontIdx (letra) nem em cifraFontIdx (cifra), e não sobe
-   pra conta. Sem nada salvo, o folheto abre no degrau do tamanho que
-   ele já tinha: A4.5 (índice 4 = 20px, o --lf-fs de 1.25rem de sempre,
-   com peso 600 e entrelinha 1.65). O ajuste é pelos botões − Aa + da
-   barra do folheto (lfFontStep, abaixo) — a pinça NÃO mexe mais
-   nesta tela (removida a pedido do Daniel, 29/12/2026). */
+   Memória e régua PRÓPRIAS do folheto (pedido do Daniel, 29/12/2026):
+   o texto corrido da Missa NÃO usa a régua das músicas (fontSteps,
+   que chega a 39px) — ele tem 7 degraus de leitura, de 16px a 25px,
+   com o padrão nos 20px de sempre (o --lf-fs de 1.25rem, peso 600 e
+   entrelinha 1.65). O degrau escolhido fica salvo só pra ele, na
+   chave local pocketletras_lffont_v1 — nunca mexe em fontIdx (letra)
+   nem em cifraFontIdx (cifra), e não sobe pra conta. O ajuste é pelos
+   botões − Aa + da barra do folheto (lfFontStep, abaixo) — a pinça
+   NÃO mexe mais nesta tela (removida a pedido do Daniel, 29/12/2026).
+   MIGRAÇÃO: a versão anterior salvava nesta chave um ÍNDICE da régua
+   das músicas; esse índice é convertido pelo TAMANHO EM PX que ele
+   tinha lá (fontSteps[índice].px), caindo no degrau novo mais
+   próximo, com teto de 25px — nunca pelo índice cru. Da conversão em
+   diante, a chave guarda o tamanho em px, pra um degrau novo nunca
+   ser relido como índice da régua antiga. */
 var LF_FONT_KEY="pocketletras_lffont_v1";
-var lfFontIdx=4;
-try{ var lfFsRaw=store.get(LF_FONT_KEY); if(lfFsRaw!=null && lfFsRaw!==""){ var lfFsN=parseInt(lfFsRaw,10); if(!isNaN(lfFsN) && lfFsN>=0 && lfFsN<fontSteps.length) lfFontIdx=lfFsN; } }catch(e){}
-function saveLfFontPref(){ try{ store.set(LF_FONT_KEY, String(lfFontIdx)); }catch(e){} }
+var lfFontSteps=[16,17.5,19,20,21.5,23,25];
+var LF_FONT_DEFAULT_IDX=3;   /* 20px */
+function lfFontIdxForPx(px){
+  if(isNaN(px)) return LF_FONT_DEFAULT_IDX;
+  px=Math.min(25, Math.max(16, px));
+  var best=0, bestDiff=Infinity;
+  for(var i=0;i<lfFontSteps.length;i++){ var d=Math.abs(lfFontSteps[i]-px); if(d<bestDiff){ bestDiff=d; best=i; } }
+  return best;
+}
+var lfFontIdx=LF_FONT_DEFAULT_IDX;
+try{
+  var lfFsRaw=store.get(LF_FONT_KEY);
+  if(lfFsRaw!=null && lfFsRaw!==""){
+    var lfFsN=parseFloat(lfFsRaw);
+    if(!isNaN(lfFsN)){
+      if(Math.floor(lfFsN)===lfFsN && lfFsN>=0 && lfFsN<fontSteps.length){
+        /* valor antigo: índice da régua das músicas — converte pelo px */
+        lfFontIdx=lfFontIdxForPx(fontSteps[lfFsN].px);
+        saveLfFontPref();   /* normaliza a chave pro tamanho em px */
+      }else{
+        lfFontIdx=lfFontIdxForPx(lfFsN);
+      }
+    }
+  }
+}catch(e){}
+function saveLfFontPref(){ try{ store.set(LF_FONT_KEY, String(lfFontSteps[lfFontIdx])); }catch(e){} }
 /* aplica o degrau salvo do folheto na variável que rege TODOS os
    textos de leitura da tela (--lf-fs): leituras, salmo, orações e
    Ordinário escalam juntos; a trilha e os cabeçalhos de navegação
    têm tamanhos próprios e não se mexem */
-function lfApplyFs(){ var r=document.getElementById("lf-root"); if(r) r.style.setProperty("--lf-fs", fontSteps[lfFontIdx].px+"px"); }
+function lfApplyFs(){ var r=document.getElementById("lf-root"); if(r) r.style.setProperty("--lf-fs", lfFontSteps[lfFontIdx]+"px"); }
 /* ---------- botões − Aa + do folheto (prévia aprovada, 29/12/2026) --
    A PINÇA SAIU do folheto: o tamanho da letra dele agora anda SÓ
    pelos botões − / + da pílula na barra do "← Voltar" — um toque por
-   vez, pelos MESMOS degraus da régua A1–A7 (fontSteps, ancorada nos
-   20px padrão = índice 4), salvando no MESMO lugar de sempre
-   (lfFontIdx na chave própria pocketletras_lffont_v1): quem já tinha
-   um degrau salvo pela pinça antiga abre exatamente nele. */
+   vez, pelos degraus da régua PRÓPRIA de leitura do folheto
+   (lfFontSteps, 16–25px, padrão 20px), parando nos extremos e
+   salvando no MESMO lugar de sempre (a chave própria
+   pocketletras_lffont_v1). */
 function lfFontSyncUI(){
   var d=document.getElementById("lfFontDown"), u=document.getElementById("lfFontUp");
   if(d) d.disabled = lfFontIdx<=0;
-  if(u) u.disabled = lfFontIdx>=fontSteps.length-1;
+  if(u) u.disabled = lfFontIdx>=lfFontSteps.length-1;
 }
 function lfFontStep(dir){
   var n=lfFontIdx+dir;
   if(n<0) n=0;
-  if(n>fontSteps.length-1) n=fontSteps.length-1;
+  if(n>lfFontSteps.length-1) n=lfFontSteps.length-1;
   if(n===lfFontIdx){ lfFontSyncUI(); return; }
   lfFontIdx=n;
   saveLfFontPref();
