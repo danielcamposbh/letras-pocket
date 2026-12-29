@@ -650,7 +650,7 @@
     --lf-shadow:0 1px 3px rgba(90,70,20,.10), 0 8px 24px rgba(90,70,20,.06); }
   body.legend .lf-root{ --lf-soft:#2a2110; --lf-refrain:#241b0d;
     --lf-shadow:0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3); }
-  .lf-root .dayhead{ padding:14px 0 6px; text-align:center; }
+  .lf-root .dayhead{ padding:8px 0 6px; text-align:center; }
   .lf-root .cross{ color:var(--gold); font-size:1.5rem; line-height:1; }
   .lf-root .weekday{ margin-top:10px; font-size:.84rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); }
   .lf-root .dateline{ font-size:1.3rem; font-weight:600; margin-top:2px; }
@@ -658,13 +658,26 @@
   .lf-root .chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
   .lf-root .chip{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 13px; font-size:.85rem; font-weight:600; color:var(--muted); }
   .lf-root .dot{ width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.25); flex:none; }
-  .lf-root .daynav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 4px; }
+  .lf-root .daynav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 2px; }
   .lf-root .daynav button{
     display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card);
     color:var(--text); border-radius:999px; padding:8px 16px; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; min-height:2.5rem;
   }
   .lf-root .daynav button:active{ transform:scale(.97); }
   .lf-root .daynav .today-link{ border-color:transparent; background:transparent; color:var(--orange-d); text-decoration:underline; text-underline-offset:3px; }
+  /* botão Santo do Dia (pedido do Daniel, 29/12/2026): pílula no
+     lugar onde a navegação do dia morava — abaixo das pílulas
+     Cor/Tempo, acima da Trilha da Missa; o toque salta suave até
+     a caixinha do santo no fim do folheto (ver goToSanto) */
+  .lf-root .santorow{ display:flex; justify-content:center; margin:16px 0 6px; }
+  .lf-root .santo-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; max-width:100%;
+    border:1px solid var(--gold); background:var(--lf-soft); color:var(--orange-d);
+    border-radius:999px; padding:9px 18px; font:inherit; font-size:.95rem; font-weight:700;
+    line-height:1.25; text-align:center; cursor:pointer; min-height:2.6rem;
+  }
+  .lf-root .santo-btn:active{ transform:scale(.97); }
+  body.legend .lf-root .santo-btn{ color:#eec96f; }
   .lf-root .readbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 16px; padding:10px 14px; background:var(--card2); border:1px solid var(--line); border-radius:14px; }
   .lf-root .readbar span{ font-size:.88rem; font-weight:600; color:var(--muted); }
   .lf-root .readbar .btns{ display:flex; gap:8px; }
@@ -8711,23 +8724,60 @@ function bindFixos(){
     });
   }
 }
-function renderSantoDoDia(data, cel){
+/* ---------- Santo do Dia: base embutida (estreia 29/12/2026) ----------
+   Chave "MM-DD" → nome, qualificação (mártir, bispo, doutor…) e a
+   historinha breve da caixinha no fim do folheto. Textos conferidos
+   um a um; a base cresce mês a mês. Dia SEM entrada: o botão mostra
+   só "Santo do Dia" e a caixinha traz a frase discreta de espera —
+   nunca inventar santo nem história. */
+var SANTO_DO_DIA = {
+  "12-26": { nome: "Santo Estêvão", grau: "Primeiro mártir",
+    historia: "Um dos sete diáconos escolhidos pelos Apóstolos, Estêvão foi apedrejado em Jerusalém por anunciar Cristo — e morreu perdoando os seus algozes, como Jesus na cruz (At 7). Saulo, o futuro São Paulo, assistiu ao martírio. É o primeiro mártir da Igreja." },
+  "12-27": { nome: "São João", grau: "Apóstolo e evangelista",
+    historia: "O discípulo amado, que reclinou a cabeça no peito de Jesus na Última Ceia e, aos pés da cruz, recebeu Maria por mãe. Escreveu o quarto Evangelho, três cartas e o Apocalipse. Morreu em Éfeso, já bem idoso — o único apóstolo que não foi martirizado." },
+  "12-28": { nome: "Santos Inocentes", grau: "Mártires",
+    historia: "As crianças de Belém que Herodes mandou matar ao saber do nascimento do Rei dos judeus (Mt 2). Sem saber falar, confessaram a Cristo com a própria vida: são os primeiros mártires da Igreja." },
+  "12-29": { nome: "São Tomás Becket", grau: "Bispo e mártir",
+    historia: "Chanceler da Inglaterra, Tomás tornou-se arcebispo de Cantuária e passou a defender a liberdade da Igreja contra as imposições do rei Henrique II. Foi assassinado por cavaleiros do rei dentro da própria catedral, em 1170." },
+  "12-31": { nome: "São Silvestre I", grau: "Papa",
+    historia: "Papa nos tempos de Constantino: sob o seu pontificado, a Igreja saiu das perseguições e pôde celebrar em liberdade. No seu tempo reuniu-se o Concílio de Niceia (325), que professou a fé em Jesus, Deus verdadeiro. Morreu em 335." },
+  "01-01": { nome: "Santa Maria", grau: "Mãe de Deus",
+    historia: "A Igreja começa o ano contemplando Maria com o seu título mais alto: Mãe de Deus (Theotokos), definido no Concílio de Éfeso (431). Ela é Mãe de Deus porque o Filho que gerou é Deus. Quem se confia a ela começa o ano sob o olhar de uma mãe." },
+  "01-02": { nome: "São Basílio Magno e São Gregório Nazianzeno", grau: "Bispos e doutores da Igreja",
+    historia: "Amigos desde os estudos, os dois gigantes da Capadócia defenderam a fé na Santíssima Trindade no século IV. Basílio organizou a vida monástica no Oriente; Gregório, grande pregador, é chamado 'o Teólogo'. A Igreja os celebra juntos, como viveram: na amizade e na fé." },
+  "01-03": { nome: "Santíssimo Nome de Jesus", grau: "",
+    historia: "'Deus lhe deu o Nome que está acima de todo nome, para que ao nome de Jesus todo joelho se dobre' (Fl 2,9-10). A devoção ao Santo Nome foi difundida por São Bernardino de Sena, que o apresentava no monograma IHS." },
+  "01-04": { nome: "Santa Ângela de Foligno", grau: "",
+    historia: "Leiga, esposa e mãe na Itália do século XIII, Ângela perdeu a família e se consagrou a Deus na Ordem Terceira de São Francisco. Suas visões e escritos de profunda vida de oração lhe valeram o título de 'Mestra dos Teólogos'." },
+  "01-06": { nome: "Epifania do Senhor", grau: "Os Santos Reis Magos",
+    historia: "Vindos do Oriente guiados pela estrela, os Magos adoraram o Menino e lhe ofereceram ouro, incenso e mirra (Mt 2). A tradição deu-lhes os nomes de Melquior, Gaspar e Baltazar. Neles, todos os povos são chamados a conhecer Cristo — por isso a Epifania é a 'manifestação' do Senhor ao mundo." }
+};
+function santoDoDiaDe(key){
+  if(!key || key.length < 10) return null;
+  return SANTO_DO_DIA[key.slice(5)] || null;
+}
+/* preenche a caixinha do santo (fim do folheto) e o rótulo do botão
+   a partir da base embutida, pela chave do dia exibido */
+function renderSantoDoDia(){
   var card = document.getElementById("lf-santo-card");
-  var nomes = [];
-  var cels = data.celebracoes || [];
-  for(var i=0;i<cels.length;i++){
-    var lit = cels[i].liturgia || "";
-    if(/^(Os |As )?(Santo|Santa|Santos|Santas|São)\b/.test(lit)){
-      nomes.push(lit);
-    }
+  var s = santoDoDiaDe(currentKey);
+  var nomeEl = document.getElementById("lf-santo-nome");
+  var grauEl = document.getElementById("lf-santo-grau");
+  var histEl = document.getElementById("lf-santo-historia");
+  var btn = document.getElementById("lf-btn-santo");
+  if(s){
+    nomeEl.textContent = s.nome;
+    grauEl.textContent = s.grau || "";
+    grauEl.style.display = s.grau ? "" : "none";
+    histEl.textContent = s.historia;
+    if(btn) btn.textContent = "Santo do Dia: " + s.nome;
+  } else {
+    nomeEl.textContent = "Santo do Dia";
+    grauEl.textContent = "";
+    grauEl.style.display = "none";
+    histEl.textContent = "A história do santo deste dia chega numa próxima atualização.";
+    if(btn) btn.textContent = "Santo do Dia";
   }
-  if(!nomes.length && cel && /^(Os |As )?(Santo|Santa|Santos|Santas|São)\b/.test(cel.liturgia || "")) nomes.push(cel.liturgia);
-  if(!nomes.length){ card.style.display = "none"; return; }
-  var principalTxt = nomes[0];
-  var partes = principalTxt.split(/[,.]/);
-  document.getElementById("lf-santo-nome").textContent = partes[0].trim();
-  var resto = nomes.length>1 ? nomes.slice(1).map(function(x){return x.split(/[,.]/)[0].trim();}).join(" · ") : "";
-  document.getElementById("lf-santo-grau").textContent = (principalTxt.slice(partes[0].length).replace(/^[,.]\s*/,"") || "") + (resto ? " · Também hoje: "+resto : "");
   card.style.display = "";
 }
 
@@ -8885,7 +8935,7 @@ function renderDay(key, data){
   } else { exEl.style.display = "none"; }
 
   resetTrailFocus();
-  renderSantoDoDia(data, cel);
+  renderSantoDoDia();
   document.getElementById("lf-loaded-at").textContent = d.getDate()+" de "+MONTHS[d.getMonth()]+" de "+d.getFullYear();
   window.scrollTo(0,0);
 }
@@ -9129,6 +9179,17 @@ function firstSecOfPart(id){
   for(var i=0;i<secs.length;i++){ if(secs[i].getAttribute("data-part")===id) return secs[i]; }
   return null;
 }
+/* botão Santo do Dia: salto suave até a caixinha do santo, no fim
+   do folheto — o mesmo motor dos saltos da trilha (smoothScrollTo
+   com a mesma margem de topo), e a rolagem automática para, como
+   no toque na trilha */
+function goToSanto(){
+  lfScrollStop("jump");
+  var card = document.getElementById("lf-santo-card");
+  if(!card) return;
+  var y = card.getBoundingClientRect().top + window.pageYOffset - lfTopOffset();
+  smoothScrollTo(y, null);
+}
 function goToPart(id){
   /* durante a rolagem automática, tocar na trilha PARA a rolagem:
      o salto manda, e o play volta a ser ▶ (pedido do Daniel,
@@ -9323,6 +9384,14 @@ function lfScrollWatchDrag(el){
 window.addEventListener("wheel", function(){ if(lfScroll.playing) lfScrollStop("drag"); }, { passive:true });
 
 var LF_SKEL = '<div class="lf-root" id="lf-root">'
+  /* navegação do dia no TOPO do cabeçalho (marca azul do Daniel,
+     29/12/2026): a fileira Anterior · Hoje · Próximo é a PRIMEIRA
+     linha da tela, acima da cruzinha e do nome do dia da semana */
+  + '<div class="daynav">'
+  + '<button id="lf-btn-prev" type="button" aria-label="Dia anterior">‹ Anterior</button>'
+  + '<button id="lf-btn-today" type="button" class="today-link">Voltar para hoje</button>'
+  + '<button id="lf-btn-next" type="button" aria-label="Próximo dia">Próximo ›</button>'
+  + '</div>'
   + '<div class="dayhead">'
   + '<div class="cross" aria-hidden="true">✠</div>'
   + '<div class="weekday" id="lf-h-weekday">—</div>'
@@ -9332,10 +9401,11 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<span class="chip"><span class="dot" id="lf-h-cor-dot"></span><span id="lf-h-cor">Cor</span></span>'
   + '<span class="chip" id="lf-h-tempo">Tempo litúrgico</span>'
   + '</div></div>'
-  + '<div class="daynav">'
-  + '<button id="lf-btn-prev" type="button" aria-label="Dia anterior">‹ Anterior</button>'
-  + '<button id="lf-btn-today" type="button" class="today-link">Voltar para hoje</button>'
-  + '<button id="lf-btn-next" type="button" aria-label="Próximo dia">Próximo ›</button>'
+  /* botão Santo do Dia (marca laranja do Daniel, 29/12/2026): no
+     lugar onde a navegação morava; com santo conhecido na base, o
+     botão mostra o nome dele (ver renderSantoDoDia) */
+  + '<div class="santorow">'
+  + '<button id="lf-btn-santo" type="button" class="santo-btn">Santo do Dia</button>'
   + '</div>'
   + '<div class="notice" id="lf-load-notice" role="status"></div>'
   + '<div class="trail" id="lf-trail" aria-label="Trilha da Missa">'
@@ -9351,9 +9421,9 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<div id="lf-sections"></div>'
   + '<section class="info-card" id="lf-santo-card" style="display:none">'
   + '<span class="tag">Santo do dia</span>'
-  + '<div class="santo-nome" id="lf-santo-nome">—</div>'
+  + '<div class="santo-nome" id="lf-santo-nome">Santo do Dia</div>'
   + '<div class="santo-grau" id="lf-santo-grau"></div>'
-  + '<p style="margin-top:8px">Celebrado hoje pela Igreja, conforme o calendário litúrgico do dia.</p>'
+  + '<p id="lf-santo-historia" style="margin-top:8px">A história do santo deste dia chega numa próxima atualização.</p>'
   + '</section>'
   + '<section class="info-card">'
   + '<h2>Celebração do dia</h2>'
@@ -9404,6 +9474,7 @@ function lfOpen(){
   document.getElementById("lf-btn-prev").addEventListener("click", function(){ shiftDay(-1); });
   document.getElementById("lf-btn-next").addEventListener("click", function(){ shiftDay(1); });
   document.getElementById("lf-btn-today").addEventListener("click", function(){ loadDay(TODAY_KEY); });
+  document.getElementById("lf-btn-santo").addEventListener("click", function(){ goToSanto(); });
   var steps = document.querySelectorAll("#lf-trail-track .trail-step");
   for(var i=0;i<steps.length;i++){
     steps[i].addEventListener("click", function(){ goToPart(this.getAttribute("data-part")); });
