@@ -452,8 +452,10 @@
      Cartão de destaque logo abaixo da casinha com o nome, ANTES do
      cartão Sobre — desenho e paletas da prévia aprovada pelo Daniel
      ("previa-home-com-liturgia-em-destaque"): fundo em degradê pastel
-     na COR LITÚRGICA DO DIA (um tom mais presente, ainda suave),
-     borda um tom mais profundo da mesma cor e texto marrom-escuro
+     na COR LITÚRGICA DO DIA — cores BEM LEVINHAS (pedido do Daniel,
+     29/12/2026): fundos quase brancos, só um véu da cor (âncora do
+     Branco: #fdfaf0→#f2ead6), bordas suaves um tom acima do fundo e
+     texto marrom-escuro
      FIXO — no Modo legenda o cartão mantém o fundo pastel com texto
      escuro, legível nos dois temas. A logomarca é em DUAS LINHAS na
      tipografia do letreiro "Pocket Letras.": "Pocket" em dourado
@@ -463,7 +465,7 @@
      pastel. A linha da celebração já nasce com a altura reservada
      (min-height) para o cartão não pular quando o dado chega. */
   .home-lit-card{
-    --bg1:#fbf5e1; --bg2:#efe1bc; --borda:#d2b96f; --sombra:rgba(150,128,60,.27);
+    --bg1:#fdfaf0; --bg2:#f2ead6; --borda:#dccb96; --sombra:rgba(150,128,60,.18);
     display:block; width:100%; max-width:520px; margin:10px auto 0;
     text-align:left; cursor:pointer; position:relative; overflow:hidden;
     border-radius:26px; padding:14px 18px 11px;
@@ -471,13 +473,13 @@
     border:1.5px solid var(--borda); color:#38301f;
     box-shadow:0 14px 28px var(--sombra), inset 0 1px 0 rgba(255,255,255,.55);
   }
-  .home-lit-card.lit-branco{ --bg1:#fbf5e1; --bg2:#efe1bc; --borda:#d2b96f; --sombra:rgba(150,128,60,.27); }
-  .home-lit-card.lit-dourado{ --bg1:#f8e7ae; --bg2:#f1d67e; --borda:#d3a82f; --sombra:rgba(178,140,20,.31); }
-  .home-lit-card.lit-verde{ --bg1:#d2ecc9; --bg2:#b6dba6; --borda:#7fb36c; --sombra:rgba(90,140,70,.29); }
-  .home-lit-card.lit-vermelho{ --bg1:#f9d2c9; --bg2:#f2b3a2; --borda:#d6715c; --sombra:rgba(180,90,70,.29); }
-  .home-lit-card.lit-roxo{ --bg1:#dfcdf3; --bg2:#c8ade9; --borda:#9878c9; --sombra:rgba(120,90,170,.29); }
-  .home-lit-card.lit-rosa{ --bg1:#fad2e1; --bg2:#f4b3cc; --borda:#de80ab; --sombra:rgba(200,110,150,.29); }
-  .home-lit-card.lit-preto{ --bg1:#dedee3; --bg2:#c6c6cf; --borda:#8b8b98; --sombra:rgba(70,70,85,.29); }
+  .home-lit-card.lit-branco{ --bg1:#fdfaf0; --bg2:#f2ead6; --borda:#dccb96; --sombra:rgba(150,128,60,.18); }
+  .home-lit-card.lit-dourado{ --bg1:#fdf6d9; --bg2:#f6e8b6; --borda:#dec26a; --sombra:rgba(178,140,20,.20); }
+  .home-lit-card.lit-verde{ --bg1:#eff7ea; --bg2:#ddefd3; --borda:#a9cb9b; --sombra:rgba(90,140,70,.18); }
+  .home-lit-card.lit-vermelho{ --bg1:#fdf1ed; --bg2:#f9ddd3; --borda:#e3a18f; --sombra:rgba(180,90,70,.18); }
+  .home-lit-card.lit-roxo{ --bg1:#f6f1fc; --bg2:#e9ddf6; --borda:#bda6dd; --sombra:rgba(120,90,170,.18); }
+  .home-lit-card.lit-rosa{ --bg1:#fdf1f6; --bg2:#f9dde9; --borda:#eaa9c4; --sombra:rgba(200,110,150,.18); }
+  .home-lit-card.lit-preto{ --bg1:#f4f4f7; --bg2:#e7e7ec; --borda:#b9b9c2; --sombra:rgba(70,70,85,.18); }
   .home-lit-card::after{
     content:""; position:absolute; right:-34px; top:-44px;
     width:130px; height:130px; border-radius:50%;
@@ -5930,7 +5932,7 @@ function homeLitCard(){
     +'<span class="lit-chev">›</span></span>'
     +'<span class="lit-celeb" id="homeLitCeleb"></span>'
     +'<span class="lit-sub">Folheto completo da Missa de hoje ›</span>'
-    +'<span class="lit-foot"><span class="lit-color"><span class="lbl">Cor litúrgica:</span> <span id="homeLitCor">Branco</span></span></span>'
+    +'<span class="lit-foot"><span class="lit-color"><span class="lbl">Cor:</span> <span id="homeLitCor">Branco</span></span></span>'
     +'</button>';
 }
 function fillHomeLitCard(info){
@@ -8746,7 +8748,7 @@ function renderDay(key, data){
   document.getElementById("lf-h-weekday").textContent = WEEKDAYS[d.getDay()];
   document.getElementById("lf-h-date").textContent = d.getDate()+" de "+MONTHS[d.getMonth()]+" de "+d.getFullYear();
   document.getElementById("lf-h-liturgia").textContent = cel.liturgia || "Folheto da Missa";
-  document.getElementById("lf-h-cor").textContent = "Cor litúrgica: "+(cel.cor || "—");
+  document.getElementById("lf-h-cor").textContent = "Cor: "+(cel.cor || "—");
   document.getElementById("lf-h-cor-dot").style.background = CORES[cel.cor] || "#c9a227";
   document.getElementById("lf-h-tempo").textContent = tempoLiturgico(cel.liturgia || "");
   document.getElementById("lf-btn-today").textContent = (key===TODAY_KEY) ? "Hoje" : "Voltar para hoje";
@@ -8873,7 +8875,7 @@ function renderDay(key, data){
 
   /* Celebração do dia */
   var ct = cel.liturgia ? ("Hoje a Igreja celebra: "+cel.liturgia+".") : "";
-  if(cel.cor) ct += " Cor litúrgica: "+cel.cor.toLowerCase()+".";
+  if(cel.cor) ct += " Cor: "+cel.cor.toLowerCase()+".";
   document.getElementById("lf-celeb-text").textContent = ct;
   var extras = (data.celebracoes||[]).filter(function(c){return c!==cel;});
   var exEl = document.getElementById("lf-celeb-extra");
@@ -9327,7 +9329,7 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<div class="dateline" id="lf-h-date">—</div>'
   + '<h1 class="liturgia" id="lf-h-liturgia">Liturgia Diária</h1>'
   + '<div class="chips">'
-  + '<span class="chip"><span class="dot" id="lf-h-cor-dot"></span><span id="lf-h-cor">Cor litúrgica</span></span>'
+  + '<span class="chip"><span class="dot" id="lf-h-cor-dot"></span><span id="lf-h-cor">Cor</span></span>'
   + '<span class="chip" id="lf-h-tempo">Tempo litúrgico</span>'
   + '</div></div>'
   + '<div class="daynav">'
