@@ -424,21 +424,21 @@
      DEPOIS do cartão, como último elemento da tela inicial */
   .home-about-card{
     max-width:520px; margin:28px auto 0; background:var(--card);
-    border:1px solid var(--line2); border-radius:16px; padding:22px 22px 16px;
+    border:1px solid var(--line2); border-radius:16px; padding:18px 22px 12px;
     text-align:center;
   }
-  .home-about-card h2{ font-size:17px; font-weight:700; margin:0 0 10px; color:var(--text); }
-  .home-about-card p{ font-size:14.5px; line-height:1.6; color:var(--text); margin:0 0 14px; }
+  .home-about-card h2{ font-size:17px; font-weight:700; margin:0 0 8px; color:var(--text); }
+  .home-about-card p{ font-size:14.5px; line-height:1.6; color:var(--text); margin:0 0 10px; }
   .home-about-card .about-ok{ margin:0 0 14px; font-size:14.5px; padding:12px 14px; }
   /* dentro do cartão da home, os botõezinhos são um pouco menores
      (na página Sobre o botão mantém o tamanho dele) */
-  .home-about-card .btn.send-mini{ font-size:11.5px; padding:5px 12px; }
+  .home-about-card .btn.send-mini{ font-size:11px; padding:4px 11px; }
   /* "Enviar sugestão" e "Compartilhar o app" lado a lado no cartão,
      sem esticar a altura dele (a home continua parada numa tela só) */
   .home-about-btns{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
   .home-about-more{
     display:inline-block; background:none; border:none; color:#8a6d1f; font-size:13.5px;
-    font-weight:600; padding:5px 8px; min-height:0; margin-top:8px; text-decoration:underline;
+    font-weight:600; padding:5px 8px; min-height:0; margin-top:6px; text-decoration:underline;
     text-underline-offset:3px; text-decoration-color:rgba(138,109,31,.45);
   }
   .home-about-more:active{ color:var(--orange-d); }
@@ -447,6 +447,68 @@
   .btn.send-mini{
     font-size:11px; padding:5px 13px; min-height:0; border-radius:999px; font-weight:700;
   }
+
+  /* ---------- cartão POCKET LITURGIA DIÁRIA (home revitalizada, 29/12/2026) ----------
+     Cartão de destaque logo abaixo da casinha com o nome, ANTES do
+     cartão Sobre — desenho e paletas da prévia aprovada pelo Daniel
+     ("previa-home-com-liturgia-em-destaque"): fundo em degradê pastel
+     na COR LITÚRGICA DO DIA (um tom mais presente, ainda suave),
+     borda um tom mais profundo da mesma cor e texto marrom-escuro
+     FIXO — no Modo legenda o cartão mantém o fundo pastel com texto
+     escuro, legível nos dois temas. A logomarca é em DUAS LINHAS na
+     tipografia do letreiro "Pocket Letras.": "Pocket" em dourado
+     em cima, "Liturgia Diária." no marrom embaixo, com o ponto final.
+     A cor do dia e a celebração vêm dos dados do folheto
+     (FolhetoLiturgia.todayInfo); sem dado, o cartão nasce no Branco
+     pastel. A linha da celebração já nasce com a altura reservada
+     (min-height) para o cartão não pular quando o dado chega. */
+  .home-lit-card{
+    --bg1:#fbf5e1; --bg2:#efe1bc; --borda:#d2b96f; --sombra:rgba(150,128,60,.27);
+    display:block; width:100%; max-width:520px; margin:10px auto 0;
+    text-align:left; cursor:pointer; position:relative; overflow:hidden;
+    border-radius:26px; padding:14px 18px 11px;
+    background:linear-gradient(130deg, var(--bg1) 0%, var(--bg2) 100%);
+    border:1.5px solid var(--borda); color:#38301f;
+    box-shadow:0 14px 28px var(--sombra), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .home-lit-card.lit-branco{ --bg1:#fbf5e1; --bg2:#efe1bc; --borda:#d2b96f; --sombra:rgba(150,128,60,.27); }
+  .home-lit-card.lit-dourado{ --bg1:#f8e7ae; --bg2:#f1d67e; --borda:#d3a82f; --sombra:rgba(178,140,20,.31); }
+  .home-lit-card.lit-verde{ --bg1:#d2ecc9; --bg2:#b6dba6; --borda:#7fb36c; --sombra:rgba(90,140,70,.29); }
+  .home-lit-card.lit-vermelho{ --bg1:#f9d2c9; --bg2:#f2b3a2; --borda:#d6715c; --sombra:rgba(180,90,70,.29); }
+  .home-lit-card.lit-roxo{ --bg1:#dfcdf3; --bg2:#c8ade9; --borda:#9878c9; --sombra:rgba(120,90,170,.29); }
+  .home-lit-card.lit-rosa{ --bg1:#fad2e1; --bg2:#f4b3cc; --borda:#de80ab; --sombra:rgba(200,110,150,.29); }
+  .home-lit-card.lit-preto{ --bg1:#dedee3; --bg2:#c6c6cf; --borda:#8b8b98; --sombra:rgba(70,70,85,.29); }
+  .home-lit-card::after{
+    content:""; position:absolute; right:-34px; top:-44px;
+    width:130px; height:130px; border-radius:50%;
+    background:rgba(255,255,255,.16);
+  }
+  .home-lit-card .lit-top{ display:flex; align-items:flex-start; gap:13px; position:relative; z-index:1; }
+  .home-lit-card .lit-ic{
+    width:52px; height:52px; flex:none; border-radius:16px; margin-top:3px;
+    background:rgba(255,253,246,.4); color:#38301f;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+  }
+  .home-lit-card .lit-title{ font-weight:600; letter-spacing:-.02em; color:#2e2118; }
+  .home-lit-card .lit-title .l1{ display:block; font-size:24px; line-height:1.05; color:#c9930a; }
+  .home-lit-card .lit-title .l2{ display:block; font-size:26px; line-height:1.05; }
+  .home-lit-card .lit-title .dot{ color:#c9930a; }
+  .home-lit-card .lit-chev{ margin-left:auto; font-size:30px; font-weight:900; line-height:1; opacity:.65; flex:none; }
+  .home-lit-card .lit-celeb{
+    display:block; position:relative; z-index:1; min-height:23px;
+    margin-top:8px; font-size:17.5px; font-weight:800; line-height:1.3;
+  }
+  .home-lit-card .lit-sub{
+    display:block; position:relative; z-index:1;
+    margin-top:2px; font-size:15px; font-weight:700; opacity:.85;
+  }
+  .home-lit-card .lit-foot{
+    display:block; position:relative; z-index:1;
+    margin-top:9px; padding-top:7px; border-top:1px solid rgba(61,44,4,.18);
+  }
+  .home-lit-card .lit-color{ font-size:13.5px; font-weight:800; opacity:.9; }
+  .home-lit-card .lit-color .lbl{ font-weight:600; opacity:.75; }
 
   /* ---------- página Leitura do dia ---------- */
   .ld-celeb{ font-size:16.5px; font-weight:600; color:var(--text); margin:0 0 16px; }
@@ -1474,30 +1536,34 @@
        acima do círculo, sem nunca tocar nele */
     padding:6px 16px calc(var(--tabh) + 32px);
   }
-  body.home-lock .hero{ flex:none; padding:0 6px; margin:0 0 4px; }
+  body.home-lock .hero{ flex:none; padding:0 6px; margin:0 0 2px; }
   /* alinhamento da logo (pedido do Daniel): na arte, a PORTA da igreja
      NÃO fica no centro da imagem — medido na arte original (1027×1055),
      a porta vai de x=324 a x=480, centro em x=402 = 39,1% da largura,
      porque as notinhas no canto superior direito alargam a arte para
-     esse lado. Exibida a 150px (largura útil de ~146px pelo
-     object-fit:contain), o centro da porta cai ~16px à ESQUERDA do
+     esse lado. Exibida a 115px (largura útil de ~112px pelo
+     object-fit:contain), o centro da porta cai ~12px à ESQUERDA do
      centro da caixa — e do centro do nome "Pocket Letras." logo
-     abaixo. O translateX(16px) desloca SÓ a igrejinha para a direita
+     abaixo. O translateX(12px) desloca SÓ a igrejinha para a direita
      e põe o centro da porta exatamente sobre o centro do nome.
-     É posição fixa, não animação: a home segue parada, sem movimento. */
-  body.home-lock .hero img{ width:150px; height:150px; margin:0 auto 2px; transform:translateX(16px); }
-  body.home-lock .hero h1{ font-size:36px; margin:0 0 2px; }
+     É posição fixa, não animação: a home segue parada, sem movimento.
+     (Tamanhos reduzidos em 29/12/2026, na revitalização da home que
+     trouxe o cartão Pocket Liturgia Diária: igrejinha 150→115px e
+     nome 36→30px, para o conjunto caber numa tela só.) */
+  body.home-lock .hero img{ width:115px; height:115px; margin:0 auto 1px; transform:translateX(12px); }
+  body.home-lock .hero h1{ font-size:30px; margin:0 0 1px; }
   /* o cartão NÃO estica: abraça o conteúdo nos tamanhos da regra base
      (.home-about-card: max-width 520px, padding 22/22/16px, título 17px,
      texto 14,5px) — o espaço livre da tela fica FORA dele, entre o
      cartão e a assinatura, no fundo da página */
+  body.home-lock .home-lit-card{ flex:none; }
   body.home-lock .home-about-card{
-    flex:none; width:100%; margin:36px auto 0;
+    flex:none; width:100%; margin:10px auto 0;
   }
   /* assinatura empurrada para o fim pelo margin-top:auto: fica logo
      acima da barra de abas, com 16px de respiro dados pelo padding
      inferior do main */
-  body.home-lock .home-sign{ flex:none; margin:auto auto 0; padding-top:6px; }
+  body.home-lock .home-sign{ flex:none; margin:auto auto 0; padding-top:4px; }
   /* movimento ZERO na home travada: nenhuma animação, transição ou
      efeito de toque em elemento nenhum da tela — é um quadro parado */
   body.home-lock *, body.home-lock *::before, body.home-lock *::after{
@@ -1505,19 +1571,42 @@
   }
   body.home-lock .btn:active, body.home-lock button:active{ transform:none !important; }
   body.home-lock .topbar .brand:active{ opacity:1; }
-  /* telas BAIXAS (altura até 800px): a home travada compacta o herói
-     e o cartão Sobre para continuar cabendo inteira numa tela só —
-     botões do cartão e assinatura sempre acima da barra de abas.
-     A barra de busca NÃO muda (lugar nem tamanho, como sempre) e em
-     telas de altura normal nada muda. */
+  /* telas BAIXAS (altura até 800px): a home travada compacta o herói,
+     o cartão Liturgia e o cartão Sobre para continuar cabendo inteira
+     numa tela só — botões dos cartões e assinatura sempre acima da
+     barra de abas. A barra de busca NÃO muda (lugar nem tamanho, como
+     sempre) e em telas de altura normal nada muda. */
   @media (max-height: 800px){
-    body.home-lock .hero img{ width:88px; height:88px; }
-    body.home-lock .hero h1{ font-size:26px; }
-    body.home-lock .home-about-card{ margin-top:6px; padding:14px 18px 10px; }
-    body.home-lock .home-about-card h2{ margin-bottom:6px; }
-    body.home-lock .home-about-card p{ margin-bottom:10px; line-height:1.5; }
-    body.home-lock .home-about-more{ margin-top:4px; }
+    body.home-lock main{ padding-top:2px; }
+    body.home-lock .hero{ margin-bottom:0; }
+    body.home-lock .hero img{ width:46px; height:46px; transform:translateX(5px); }
+    body.home-lock .hero h1{ font-size:18px; }
+    body.home-lock .home-lit-card{ margin-top:4px; padding:7px 12px 5px; }
+    body.home-lock .home-lit-card .lit-ic{ width:30px; height:30px; border-radius:10px; margin-top:2px; }
+    body.home-lock .home-lit-card .lit-ic svg{ width:19px; height:19px; }
+    body.home-lock .home-lit-card .lit-title .l1{ font-size:16px; }
+    body.home-lock .home-lit-card .lit-title .l2{ font-size:18px; }
+    body.home-lock .home-lit-card .lit-celeb{ margin-top:5px; font-size:14px; min-height:18px; }
+    body.home-lock .home-lit-card .lit-sub{ margin-top:1px; font-size:12.5px; }
+    body.home-lock .home-lit-card .lit-foot{ margin-top:5px; padding-top:4px; }
+    body.home-lock .home-lit-card .lit-color{ font-size:12px; }
+    body.home-lock .home-about-card{ margin-top:4px; padding:8px 14px 5px; }
+    body.home-lock .home-about-card h2{ font-size:14px; margin-bottom:3px; }
+    body.home-lock .home-about-card p{ font-size:12px; margin-bottom:6px; line-height:1.35; }
+    body.home-lock .home-about-card .btn.send-mini{ padding:2px 10px; }
+    body.home-lock .home-about-more{ margin-top:1px; padding:2px 4px; font-size:12.5px; }
     body.home-lock .home-sign{ padding-top:0; }
+  }
+  /* telas LARGAS de altura média (ex.: desktop ~900px): a mesma
+     compactação, em dose menor, para a assinatura não ficar atrás
+     da barra de abas — celular em pé não entra aqui (min-width) e
+     segue com os tamanhos aprovados nas alturas normais */
+  @media (min-width: 700px) and (max-height: 950px){
+    body.home-lock .hero img{ width:100px; height:100px; transform:translateX(11px); }
+    body.home-lock .hero h1{ font-size:27px; }
+    body.home-lock .home-lit-card{ margin-top:10px; padding:15px 17px 12px; }
+    body.home-lock .home-about-card{ margin-top:10px; padding:18px 20px 12px; }
+    body.home-lock .home-sign{ padding-top:2px; }
   }
   /* ---------- TELA DO AFINADOR (camada sobreposta) ----------
      O mesmo afinador do app separado Pocket Afinador, com as cores
@@ -5628,6 +5717,36 @@ function lyricFragmentSearch(q, excludeResults){
   });
   return out;
 }
+/* ---------- cartão POCKET LITURGIA DIÁRIA da home ----------
+   O cartão nasce na hora, já com a logomarca em duas linhas e a
+   linha "Folheto completo da Missa de hoje ›", no Branco pastel;
+   a celebração e a cor litúrgica do dia entram quando o módulo do
+   folheto responde (FolhetoLiturgia.todayInfo → fillHomeLitCard) —
+   os dias embutidos respondem na hora; fora deles, vale a mesma
+   busca na fonte que o folheto faz. O toque abre a MESMA tela da
+   Liturgia Diária (view "liturgia") que a antiga pílula abria. */
+var LIT_BOOK_SVG='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.7-1.5-3.9-2-7-2v14c3.1 0 5.3.5 7 2 1.7-1.5 3.9-2 7-2V4c-3.1 0-5.3.5-7 2z"/><path d="M12 6v14"/></svg>';
+function homeLitCard(){
+  return '<button class="home-lit-card lit-branco" type="button" id="homeLiturgia" aria-label="Pocket Liturgia Diária — folheto completo da Missa de hoje">'
+    +'<span class="lit-top"><span class="lit-ic">'+LIT_BOOK_SVG+'</span>'
+    +'<span class="lit-title"><span class="l1">Pocket</span><span class="l2">Liturgia Diária<span class="dot">.</span></span></span>'
+    +'<span class="lit-chev">›</span></span>'
+    +'<span class="lit-celeb" id="homeLitCeleb"></span>'
+    +'<span class="lit-sub">Folheto completo da Missa de hoje ›</span>'
+    +'<span class="lit-foot"><span class="lit-color"><span class="lbl">Cor litúrgica:</span> <span id="homeLitCor">Branco</span></span></span>'
+    +'</button>';
+}
+function fillHomeLitCard(info){
+  var card=document.getElementById("homeLiturgia");
+  if(!card || !info) return;
+  var key=String(info.cor||"").toLowerCase();
+  var known={branco:1,dourado:1,verde:1,vermelho:1,roxo:1,rosa:1,preto:1};
+  card.className="home-lit-card lit-"+(known[key]?key:"branco");
+  var celeb=document.getElementById("homeLitCeleb");
+  if(celeb && info.liturgia) celeb.textContent=(info.weekday?info.weekday+" · ":"")+info.liturgia;
+  var cor=document.getElementById("homeLitCor");
+  if(cor && info.cor) cor.textContent=info.cor;
+}
 function renderBuscar(){
   var initial=!searchState.results && !searchState.msg;
   /* home travada numa tela só, sem rolagem e sem movimento: só no
@@ -5637,19 +5756,13 @@ function renderBuscar(){
   var h="";
   if(initial){
     h+=welcomeHero()
+      +homeLitCard()
       +'<div class="home-about-card">'
       +'<h2>Sobre este app 🎵</h2>'
       +(sobreSent?'<div class="about-ok">Recebido! Obrigado pela sugestão 🙏</div>':'')
       +'<p>Bem-vindo(a) ao Pocket Letras! Ele nasceu pra ajudar quem canta na Missa, no grupo de oração ou no sofá de casa. Este app está <strong>em desenvolvimento</strong> — pode ter um errinho ou outro, mas a gente segue melhorando, um refrão de cada vez. <strong>Use, desfrute e cante junto!</strong></p>'
       +'<div class="home-about-btns"><button class="btn gold send-mini" type="button" id="homeSend">Enviar sugestão</button>'
-      +'<button class="btn gold send-mini" type="button" id="homeShare">Compartilhar o app</button>'
-      /* TESTE-LITURGIA-29-12: o botão virou "Liturgia Diária" e abre o
-         folheto completo da Missa (view "liturgia"). Para reverter ao
-         comportamento anterior, troque o texto de volta para
-         "📖 Leitura do dia" aqui e o destino do clique, logo abaixo
-         em renderBuscar, para {name:"leituradia"} — a tela antiga
-         segue intacta neste arquivo. */
-      +'<span style="flex-basis:100%;text-align:center;"><button class="btn gold send-mini" type="button" id="homeLeitura">📖 Liturgia Diária</button></span></div>'
+      +'<button class="btn gold send-mini" type="button" id="homeShare">Compartilhar o app</button></div>'
       +'<button class="home-about-more" type="button" id="aboutLink">Ler a descrição completa ›</button>'
       +'<button class="home-about-more" type="button" id="helpLink">Como usar o Pocket ›</button>'
       +'</div>'
@@ -5696,11 +5809,15 @@ function renderBuscar(){
   if(hs) hs.addEventListener("click", openSuggestionForm);
   var hsh=document.getElementById("homeShare");
   if(hsh) hsh.addEventListener("click", shareApp);
-  var hld=document.getElementById("homeLeitura");
-  /* TESTE-LITURGIA-29-12: destino trocado de "leituradia" para
-     "liturgia" (folheto completo). Reversão: voltar para
-     go({name:"leituradia"}) e o texto do botão para "📖 Leitura do dia". */
-  if(hld) hld.addEventListener("click", function(){ go({name:"liturgia"}); });
+  var hlc=document.getElementById("homeLiturgia");
+  /* o cartão Pocket Liturgia Diária abre a MESMA tela do folheto
+     completo (view "liturgia") que a antiga pílula "📖 Liturgia
+     Diária" do cartão Sobre abria (TESTE-LITURGIA-29-12) — e pede
+     ao módulo do folheto a celebração e a cor litúrgica do dia
+     para pintar o cartão */
+  if(hlc) hlc.addEventListener("click", function(){ go({name:"liturgia"}); });
+  if(hlc && typeof FolhetoLiturgia!=="undefined" && FolhetoLiturgia.todayInfo)
+    FolhetoLiturgia.todayInfo(fillHomeLitCard);
   var hi=document.getElementById("hdrInput");
   if(hi && document.activeElement!==hi && hi.value!==searchState.q) hi.value=searchState.q;
   main.querySelectorAll("[data-go]").forEach(function(b){
@@ -5838,7 +5955,7 @@ function renderAjuda(){
       +'<p>Ela é uma lista <strong>fixa</strong>: não pode ser apagada nem renomeada, e o app restaura qualquer música que faltar. Mas você pode adicionar músicas <strong>suas</strong> em cada momento, pelo <strong>+</strong> — elas ficam marcadas como “Adicionada por você”.</p>')
     + sec('📖 Listas de domingo, festas e Leituras',
       '<p>Perto de cada domingo e festa, chega uma lista prontinha com as músicas da celebração — sempre com o <strong>Salmo</strong> e a <strong>Aclamação</strong> do dia. Dentro da lista, o <strong>⋮ Mais</strong> tem o botão <strong>Leituras do domingo</strong>.</p>'
-      +'<p>E a <strong>Liturgia Diária</strong> de hoje, com o folheto completo da Missa, fica no cartão “Sobre este app”, na tela inicial.</p>')
+      +'<p>E a <strong>Liturgia Diária</strong> de hoje, com o folheto completo da Missa, fica no cartão <strong>Pocket Liturgia Diária</strong>, logo abaixo do nome do app, na tela inicial — ele nasce a cada dia na cor litúrgica do dia.</p>')
     + sec('✨ Visual novo',
       '<ul><li><strong>Barras flutuantes de vidro fosco:</strong> o topo e a barra inferior flutuam sobre o conteúdo, com cantos bem arredondados, sombras suaves e recolhimento suave ao rolar.</li>'
       +'<li>O selinho <strong>BETA</strong> dourado ao lado da marca avisa que esse visual está em fase de experiência.</li>'
@@ -7999,9 +8116,9 @@ function ldSaintHistoryOld(q){
    lembrada na sessão.
    REVERSÃO: a tela antiga da Leitura do Dia (renderLeituraDia e
    toda a família ld*) segue INTACTA neste arquivo — para voltar,
-   basta reapontar o botão #homeLeitura para {name:"leituradia"} e
-   restaurar o texto "📖 Leitura do dia" (ver TESTE-LITURGIA-29-12
-   em renderBuscar). As leituras DENTRO das playlists não mudaram.
+   basta reapontar o cartão #homeLiturgia para {name:"leituradia"}
+   (ver TESTE-LITURGIA-29-12 em renderBuscar). As leituras DENTRO
+   das playlists não mudaram.
    O módulo abaixo é o script do Pocket Folheto adaptado: vive numa
    IIFE (FolhetoLiturgia), com ids prefixados "lf-" e CSS próprio
    sob .lf-root, para não colidir com o resto do Pocket.
@@ -8931,6 +9048,34 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<p class="lf-credit">Textos litúrgicos da tradução oficial da <strong>Edições CNBB</strong>: leituras e orações do dia servidos pela API pública Liturgia Diária; Prefácios e Orações Eucarísticas do Missal Romano, 3ª edição. Folheto de <span id="lf-loaded-at"></span>.</p>'
   + '</div>';
 
+/* Resumo do dia para o cartão Pocket Liturgia Diária da home:
+   dia da semana, celebração principal e cor litúrgica de HOJE,
+   dos MESMOS dados do folheto (pacote embutido ou a mesma busca
+   na fonte do loadDay, com o mesmo cache em DATA). */
+function lfTodayInfo(cb){
+  var key = toKey(new Date());
+  function done(data){
+    if(!data){ cb(null); return; }
+    var cel = principal(data);
+    var wd = WEEKDAYS[parseKey(key).getDay()];
+    cb({
+      weekday: wd.charAt(0).toUpperCase()+wd.slice(1),
+      liturgia: cel.liturgia || "",
+      cor: cel.cor || ""
+    });
+  }
+  if(DATA[key]){ done(DATA[key]); return; }
+  var p = key.split("-");
+  var url = "https://liturgia.up.railway.app/v3/?dia="+parseInt(p[2],10)+"&mes="+parseInt(p[1],10)+"&ano="+p[0];
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(json){
+    DATA[key] = json;
+    done(json);
+  }).catch(function(){ cb(null); });
+}
+
 function lfOpen(){
   TODAY_KEY = toKey(new Date());
   main.innerHTML = LF_SKEL;
@@ -8950,7 +9095,7 @@ function lfOpen(){
   loadDay(TODAY_KEY);
 }
 
-return { open: lfOpen };
+return { open: lfOpen, todayInfo: lfTodayInfo };
 })();
 
 function renderRecs(pl, box){
