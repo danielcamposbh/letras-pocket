@@ -584,6 +584,14 @@
   .ld-saint-name{ font-size:19px; font-weight:700; color:var(--text); margin:0 0 3px; }
   .ld-saint-qual{ font-size:13.5px; color:var(--muted); margin:0 0 7px; }
   .ld-saint-hist{ font-size:20px; font-weight:600; line-height:1.6; color:var(--text); margin:0; }
+  /* botão de play da rolagem automática do FOLHETO: mora na linha do
+     "← Voltar" (a .backrow do #topbar), empurrado pro lado DIREITO —
+     é a MESMA caixinha .ld-scrollbtn das páginas de leituras (44×44,
+     ▶ dourado, fundo ativo claro ao tocar), mas só aparece na tela da
+     Liturgia Diária: quem liga é a classe .is-liturgia no #topbar,
+     posta pelo setTabs conforme a view atual */
+  .lf-scrollbtn{ display:none; margin-left:auto; }
+  .topbar.is-liturgia .lf-scrollbtn{ display:inline-flex; }
 
   /* ---------- página Liturgia Diária (folheto completo da Missa) ----------
      TESTE-LITURGIA-29-12: a tela nova que embute o Pocket Folheto
@@ -591,7 +599,8 @@
      Todas as regras vivem sob .lf-root e usam as variáveis do tema
      do Pocket — então a tela acompanha o Modo legenda sozinha.
      Tipografia de leitura no padrão do Pocket: 20px peso 600
-     (--lf-fs, ajustável na barrinha A−/A+ da própria tela) e
+     (--lf-fs, ajustável por PINÇA na própria tela — régua A1–A7 do
+     app, com memória própria do folheto, ver lfFontIdx) e
      versículos sobrescritos em dourado. */
   .lf-root{ --lf-fs:1.25rem; --lf-soft:#f7ead0; --lf-refrain:#f8eed3;
     --lf-shadow:0 1px 3px rgba(90,70,20,.10), 0 8px 24px rgba(90,70,20,.06); }
@@ -2791,6 +2800,7 @@
     </div>
     <div class="backrow" id="backRow">
       <button class="backbtn" id="backBtn" type="button">← Voltar</button>
+      <button class="ld-scrollbtn lf-scrollbtn" id="lfScrollBtn" type="button" aria-label="Tocar rolagem automática do folheto" aria-expanded="false" aria-controls="lfScrollStrip"></button>
     </div>
     <div class="headersearch" id="headerSearch">
       <form class="searchrow" id="hdrForm"><input type="text" id="hdrInput" placeholder="Nome da música ou artista…" autocomplete="off" enterkeyhint="search"><button class="btn gold" type="submit">Buscar letra</button></form>
@@ -4028,6 +4038,25 @@ function saveLegendPref(){ savePrefs(); }
    música, até ele mudar de novo */
 function saveFontPref(){ savePrefs(); try{ cloudOnSave(); }catch(e){} }
 
+/* ---------- tamanho da letra do FOLHETO (Liturgia Diária) ----------
+   Memória PRÓPRIA do folheto (pedido do Daniel, 29/12/2026): a pinça
+   na tela da Liturgia Diária usa a MESMA régua A1–A7 do app
+   (fontSteps) e o MESMO painel da letra/cifra, mas o degrau escolhido
+   fica salvo só pra ele, numa chave local separada — nunca mexe em
+   fontIdx (letra) nem em cifraFontIdx (cifra), e não sobe pra conta.
+   Sem nada salvo, o folheto abre no degrau do tamanho que ele já
+   tinha: A4.5 (índice 4 = 20px, o --lf-fs de 1.25rem de sempre, com
+   peso 600 e entrelinha 1.65) — esse é o "Restaurar" dele. */
+var LF_FONT_KEY="pocketletras_lffont_v1";
+var lfFontIdx=4;
+try{ var lfFsRaw=store.get(LF_FONT_KEY); if(lfFsRaw!=null && lfFsRaw!==""){ var lfFsN=parseInt(lfFsRaw,10); if(!isNaN(lfFsN) && lfFsN>=0 && lfFsN<fontSteps.length) lfFontIdx=lfFsN; } }catch(e){}
+function saveLfFontPref(){ try{ store.set(LF_FONT_KEY, String(lfFontIdx)); }catch(e){} }
+/* aplica o degrau salvo do folheto na variável que rege TODOS os
+   textos de leitura da tela (--lf-fs): leituras, salmo, orações e
+   Ordinário escalam juntos; a trilha e os cabeçalhos de navegação
+   têm tamanhos próprios e não se mexem */
+function lfApplyFs(){ var r=document.getElementById("lf-root"); if(r) r.style.setProperty("--lf-fs", fontSteps[lfFontIdx].px+"px"); }
+
 /* ---------- dica da primeira vez: o ícone de adicionar à playlist ----------
    O balãozinho ao lado da listinha aparece somente durante as 3
    PRIMEIRAS aberturas do app, contadas NESTE aparelho: o estado mora
@@ -4336,6 +4365,9 @@ function setTabs(){
      Favoritos, Playlists e Missa (e em qualquer outra tela) ele
      some — a página da letra mantém a pílula própria dela */
   topbar.classList.toggle("is-buscar", view.name==="buscar");
+  /* o play da rolagem do folheto mora na linha do "← Voltar", do lado
+     direito, e só aparece na Liturgia Diária (CSS .lf-scrollbtn) */
+  topbar.classList.toggle("is-liturgia", view.name==="liturgia");
   /* fora da Liturgia Diária, a marca recolhida pela rolagem do folheto
      (body.lf-mini) sempre volta a aparecer */
   if(view.name!=="liturgia"){ document.body.classList.remove("lf-mini"); document.body.classList.remove("lf-jump"); }
@@ -8186,8 +8218,9 @@ var DATA = {"2026-12-26": {"data": "26/12/2026", "celebracoes": [{"id": "santo-e
 var TODAY_KEY = toKey(new Date()); /* data do aparelho */
 var currentKey = TODAY_KEY;
 var currentData = null;
-var fsLevel = 2; /* 0..4 */
-var FS_VALUES = ["1.06rem","1.16rem","1.25rem","1.38rem","1.52rem"];
+/* o tamanho da letra do folheto NÃO mora mais aqui: desde 29/12/2026
+   ele segue o padrão do app — pinça na régua A1–A7 com memória
+   própria (lfFontIdx, no escopo global, junto das outras fontes) */
 
 var WEEKDAYS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -8590,6 +8623,9 @@ var FECHO_LEITURA = '<p class="fecho"><span class="dito">Palavra do Senhor.</spa
 var FECHO_EVANGELHO = '<p class="fecho"><span class="dito">Palavra da Salvação.</span><span class="resp">Glória a vós, Senhor.</span></p>';
 
 function renderDay(key, data){
+  /* trocar de dia encerra a rolagem automática: o folheto novo
+     nasce parado, no topo (ele mesmo rola pra 0 no fim da função) */
+  lfScrollStop();
   currentKey = key; currentData = data;
   var d = parseKey(key);
   var cel = principal(data);
@@ -8790,10 +8826,11 @@ function shiftDay(delta){
   loadDay(toKey(d));
 }
 
-/* ---------- tamanho da letra ---------- */
-function applyFs(){
-  var lfr=document.getElementById("lf-root"); if(lfr) lfr.style.setProperty("--lf-fs", FS_VALUES[fsLevel]);
-}
+/* ---------- tamanho da letra ----------
+   Aplica o degrau salvo do folheto (lfFontIdx, régua A1–A7 do app)
+   na variável --lf-fs da raiz: quem escolhe é a PINÇA sobre a tela
+   (o mesmo painel da letra/cifra, com memória própria do folheto) */
+function applyFs(){ lfApplyFs(); }
 
 /* ---------- abas ---------- */
 
@@ -8977,6 +9014,10 @@ function firstSecOfPart(id){
   return null;
 }
 function goToPart(id){
+  /* durante a rolagem automática, tocar na trilha PARA a rolagem:
+     o salto manda, e o play volta a ser ▶ (pedido do Daniel,
+     29/12/2026) */
+  lfScrollStop("jump");
   /* NÃO marca a parte na hora do toque: a marcação acompanha a
      tela — durante o trajeto a trilha fica como está (espião
      suspenso pela sessão) e assenta na parte tocada quando a
@@ -9060,6 +9101,111 @@ function lfSpyUpdate(){
   }, { passive:true });
 })();
 
+/* ---------- rolagem automática do FOLHETO: o SISTEMA COMPLETO
+   das músicas e das Leituras (pedido do Daniel, 29/12/2026) ----------
+   O play é a caixinha gêmea de 44×44 com o ▶ dourado (.ld-scrollbtn),
+   mas mora na linha do "← Voltar" do #topbar, do lado DIREITO — ele
+   é estático no HTML da barra e só aparece nesta tela (classe
+   .is-liturgia no #topbar, via setTabs; CSS .lf-scrollbtn). Tocando,
+   aparece a PÍLULA FLUTUANTE de velocidade no canto inferior direito
+   (.scrollstrip, a mesma das músicas): −, o valor e +, com as
+   velocidades de 0,5× a 3× da tabela SCROLL_SPEEDS — começa em 0,5×
+   e usa a mesma base de ritmo (SCROLL_BASE). A rolagem dirige o
+   scroll da própria página, então tudo o que já lê essa rolagem
+   continua valendo junto: o espião marca a parte certa na trilha e
+   a barra da marca encolhe (lf-mini) como sempre. Pausar — no botão
+   ou ARRASTANDO a página — recolhe a pílula; a rodinha do mouse
+   pausa também; chegar ao fim do folheto para sozinho. Tocar num
+   item da trilha DURANTE a rolagem para a rolagem (o salto manda —
+   ver goToPart) e trocar de dia também (ver renderDay). Sair da
+   tela encerra em silêncio (o tick confere a tela a cada quadro).
+   A velocidade escolhida fica só na memória da sessão. */
+var lfScroll={ playing:false, raf:0, last:0, idx:0 };
+function lfScrollSyncUI(){
+  var btn=document.getElementById("lfScrollBtn");
+  if(btn){
+    btn.innerHTML=lfScroll.playing?SVG_SCROLL_PAUSE:SVG_SCROLL_PLAY;
+    btn.classList.toggle("playing", lfScroll.playing);
+    btn.setAttribute("aria-label", lfScroll.playing?"Pausar rolagem automática do folheto":"Tocar rolagem automática do folheto");
+    btn.setAttribute("aria-expanded", lfScroll.playing?"true":"false");
+  }
+  var strip=document.getElementById("lfScrollStrip");
+  if(strip){
+    strip.classList.toggle("open", lfScroll.playing);
+    strip.setAttribute("aria-hidden", lfScroll.playing?"false":"true");
+  }
+  var val=document.getElementById("lfSpVal");
+  if(val) val.textContent=scrollFmt(SCROLL_SPEEDS[lfScroll.idx]);
+}
+function lfScrollStep(dir){
+  var n=lfScroll.idx+dir;
+  if(n<0) n=0;
+  if(n>SCROLL_SPEEDS.length-1) n=SCROLL_SPEEDS.length-1;
+  lfScroll.idx=n;
+  lfScrollSyncUI();
+}
+function lfScrollWireStrip(){
+  var d=document.getElementById("lfSpDown"), u=document.getElementById("lfSpUp");
+  if(d) d.addEventListener("click", function(){ lfScrollStep(-1); });
+  if(u) u.addEventListener("click", function(){ lfScrollStep(1); });
+}
+function lfScrollTick(ts){
+  if(!lfScroll.playing) return;
+  /* saiu da Liturgia Diária (a tela ou o botão sumiram): encerra */
+  if(view.name!=="liturgia" || !document.getElementById("lf-root") || !document.getElementById("lfScrollBtn")){
+    lfScroll.playing=false; lfScroll.last=0; return;
+  }
+  if(lfScroll.last){
+    var dt=(ts-lfScroll.last)/1000;
+    if(dt>0.1) dt=0.1;
+    if(dt>0) window.scrollBy(0, SCROLL_SPEEDS[lfScroll.idx]*SCROLL_BASE*dt);
+  }
+  lfScroll.last=ts;
+  var doc=document.documentElement;
+  if(window.innerHeight+window.scrollY>=doc.scrollHeight-2){ lfScrollStop("end"); return; }
+  lfScroll.raf=requestAnimationFrame(lfScrollTick);
+}
+function lfScrollStart(){
+  /* se um salto da trilha estiver em curso, ele é cancelado: quem
+     passa a mandar na rolagem é o play */
+  if(lfJump) lfJumpCancel();
+  var doc=document.documentElement;
+  if(doc.scrollHeight-window.innerHeight<40){
+    toast("O folheto já cabe inteiro na tela 🙂");
+    return;
+  }
+  if(lfScroll.playing) return;
+  lfScroll.playing=true; lfScroll.last=0;
+  lfScrollSyncUI();
+  lfScroll.raf=requestAnimationFrame(lfScrollTick);
+}
+function lfScrollStop(reason){
+  if(lfScroll.raf) cancelAnimationFrame(lfScroll.raf);
+  lfScroll.raf=0; lfScroll.last=0;
+  var was=lfScroll.playing;
+  lfScroll.playing=false;
+  lfScrollSyncUI();
+  if(was && reason==="end") toast("Fim do folheto — a rolagem parou");
+}
+function lfScrollToggle(){ if(lfScroll.playing) lfScrollStop("btn"); else lfScrollStart(); }
+/* arrastar o folheto com o dedo pausa a rolagem: é o usuário
+   assumindo o controle na mão (só movimento além de 10px conta; o
+   toque parado continua abrindo/fechando os cartões e saltando
+   pela trilha, como sempre) */
+function lfScrollWatchDrag(el){
+  if(!el) return;
+  var sx=0, sy=0, tracking=false;
+  el.addEventListener("pointerdown", function(e){ tracking=true; sx=e.clientX; sy=e.clientY; });
+  el.addEventListener("pointermove", function(e){
+    if(!tracking || !lfScroll.playing) return;
+    if(Math.abs(e.clientY-sy)>10 || Math.abs(e.clientX-sx)>10){ tracking=false; lfScrollStop("drag"); }
+  });
+  el.addEventListener("pointerup", function(){ tracking=false; });
+  el.addEventListener("pointercancel", function(){ tracking=false; });
+}
+/* a rodinha do mouse também é o usuário assumindo o controle */
+window.addEventListener("wheel", function(){ if(lfScroll.playing) lfScrollStop("drag"); }, { passive:true });
+
 var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<div class="dayhead">'
   + '<div class="cross" aria-hidden="true">✠</div>'
@@ -9075,10 +9221,6 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<button id="lf-btn-today" type="button" class="today-link">Voltar para hoje</button>'
   + '<button id="lf-btn-next" type="button" aria-label="Próximo dia">Próximo ›</button>'
   + '</div>'
-  + '<div class="readbar"><span>Tamanho da letra</span><div class="btns">'
-  + '<button id="lf-btn-fs-down" type="button" aria-label="Diminuir a letra">A<small>−</small></button>'
-  + '<button id="lf-btn-fs-up" type="button" aria-label="Aumentar a letra">A<small>+</small></button>'
-  + '</div></div>'
   + '<div class="notice" id="lf-load-notice" role="status"></div>'
   + '<div class="trail" id="lf-trail" aria-label="Trilha da Missa">'
   + '<div class="trail-track" id="lf-trail-track">'
@@ -9103,7 +9245,11 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<p id="lf-celeb-extra" style="margin-top:6px"></p>'
   + '</section>'
   + '<p class="lf-credit">Textos litúrgicos da tradução oficial da <strong>Edições CNBB</strong>: leituras e orações do dia servidos pela API pública Liturgia Diária; Prefácios e Orações Eucarísticas do Missal Romano, 3ª edição. Folheto de <span id="lf-loaded-at"></span>.</p>'
-  + '</div>';
+  + '</div>'
+  /* a pílula flutuante de velocidade da rolagem do folheto: o MESMO
+     desenho da pílula das músicas/leituras (.scrollstrip), montada
+     pelo mesmo ajudante delas */
+  + ldScrollStripHtml("lfScrollStrip","lfSpDown","lfSpVal","lfSpUp");
 
 /* Resumo do dia para o cartão Pocket Liturgia Diária da home:
    dia da semana, celebração principal e cor litúrgica de HOJE,
@@ -9142,12 +9288,28 @@ function lfOpen(){
   document.getElementById("lf-btn-prev").addEventListener("click", function(){ shiftDay(-1); });
   document.getElementById("lf-btn-next").addEventListener("click", function(){ shiftDay(1); });
   document.getElementById("lf-btn-today").addEventListener("click", function(){ loadDay(TODAY_KEY); });
-  document.getElementById("lf-btn-fs-up").addEventListener("click", function(){ if(fsLevel<FS_VALUES.length-1){ fsLevel++; applyFs(); } });
-  document.getElementById("lf-btn-fs-down").addEventListener("click", function(){ if(fsLevel>0){ fsLevel--; applyFs(); } });
   var steps = document.querySelectorAll("#lf-trail-track .trail-step");
   for(var i=0;i<steps.length;i++){
     steps[i].addEventListener("click", function(){ goToPart(this.getAttribute("data-part")); });
   }
+  /* rolagem automática: a tela nasce parada; a pílula de velocidade
+     ganha os botões dela, o arrastar com o dedo pausa, e o play da
+     linha do "← Voltar" (estático no #topbar) é ligado UMA vez só */
+  lfScrollStop();
+  lfScrollWireStrip();
+  lfScrollSyncUI();
+  lfScrollWatchDrag(document.getElementById("lf-root"));
+  var lfBtn=document.getElementById("lfScrollBtn");
+  if(lfBtn && !lfBtn.getAttribute("data-wired")){
+    lfBtn.setAttribute("data-wired","1");
+    lfBtn.addEventListener("click", function(){ lfScrollToggle(); });
+  }
+  /* tamanho da letra por PINÇA, o padrão do app: dois dedos sobre o
+     folheto abrem o painel do tamanho com o alvo "folheto" (o gesto
+     em si é o global do painel — ver fpGestureKind); no computador,
+     o DUPLO CLIQUE abre o mesmo painel, como na letra e na cifra */
+  var lfr=document.getElementById("lf-root");
+  if(lfr) lfr.addEventListener("dblclick", function(e){ e.preventDefault(); fpOpenPanel("folheto"); });
   applyFs();
   loadDay(TODAY_KEY);
 }
@@ -10734,25 +10896,38 @@ function renderMusica(){
    logado); "Restaurar" leva a prévia ao padrão daquela visão (letra
    A6, cifra A4); tocar fora fecha sem salvar, voltando a visão ao
    tamanho de antes de abrir. Um dedo só continua rolando normalmente
-   — a pinça nunca intercepta a rolagem. */
+   — a pinça nunca intercepta a rolagem.
+   O FOLHETO (Liturgia Diária) é o TERCEIRO alvo do mesmo painel
+   (29/12/2026): a pinça sobre o #lf-root abre com fpTarget "folheto",
+   a prévia mexe na variável --lf-fs da raiz (todos os textos de
+   leitura escalam juntos) e o "Aplicar" salva SÓ na chave própria
+   dele (lfFontIdx/saveLfFontPref, local e separada) — letra e cifra
+   nem ficam sabendo. O padrão dele é o A4.5 (20px). */
 var fpPanel=document.getElementById("fontPanel"),
     fpBackdrop=document.getElementById("fpBackdrop"),
     fpTrack=document.getElementById("fpTrack"),
     fpThumb=document.getElementById("fpThumb"),
     fpVal=document.getElementById("fpVal");
 var fpOpen=false, fpPreview=fontIdx, fpPinch=null, fpLastPinchEnd=0;
-/* qual visão o painel está ajustando: "letra" (fontIdx) ou "cifra"
-   (cifraFontIdx) — definido na abertura, vale até fechar */
+/* qual visão o painel está ajustando: "letra" (fontIdx), "cifra"
+   (cifraFontIdx) ou "folheto" (lfFontIdx) — definido na abertura,
+   vale até fechar */
 var fpTarget="letra";
 var fsClickAt=0;   /* quando o clique na letra entrou na tela cheia (p/ o duplo clique desfazer) */
-function fpSavedIdx(){ return fpTarget==="cifra" ? cifraFontIdx : fontIdx; }
-/* "Restaurar" do painel = o padrão daquela visão: A6 na letra e A4 na
-   cifra, em qualquer aparelho */
-function fpDefaultIdx(){ return fpTarget==="cifra" ? 3 : 6; }
+function fpSavedIdx(){ return fpTarget==="cifra" ? cifraFontIdx : (fpTarget==="folheto" ? lfFontIdx : fontIdx); }
+/* "Restaurar" do painel = o padrão daquela visão: A6 na letra, A4 na
+   cifra e A4.5 no folheto (os 20px que ele sempre teve), em qualquer
+   aparelho */
+function fpDefaultIdx(){ return fpTarget==="cifra" ? 3 : (fpTarget==="folheto" ? 4 : 6); }
 function fpApplyPreview(){
-  /* a prévia mexe SÓ na visão que chamou o painel: a outra fica
-     exatamente como estava salva */
-  if(fpTarget==="cifra"){
+  /* a prévia mexe SÓ na visão que chamou o painel: as outras ficam
+     exatamente como estavam salvas */
+  if(fpTarget==="folheto"){
+    /* no folheto a prévia é a variável --lf-fs da raiz: todos os
+       textos de leitura escalam juntos, ao vivo atrás do painel */
+    var lfr=document.getElementById("lf-root");
+    if(lfr) lfr.style.setProperty("--lf-fs", fontSteps[fpPreview].px+"px");
+  } else if(fpTarget==="cifra"){
     var cp=document.getElementById("cifraPanel");
     if(cp){
       cp.style.fontSize=fontSteps[fpPreview].px+"px";
@@ -10773,9 +10948,9 @@ function fpOpenPanel(kind){
   if(fpOpen) return;
   clearTimeout(fpHideTimer);
   /* sem alvo explícito, vale a visão aberta na página da música */
-  fpTarget=(kind==="cifra"||kind==="letra") ? kind : ((typeof songTab!=="undefined" && songTab==="cifra") ? "cifra" : "letra");
+  fpTarget=(kind==="cifra"||kind==="letra"||kind==="folheto") ? kind : ((typeof songTab!=="undefined" && songTab==="cifra") ? "cifra" : "letra");
   fpPreview=fpSavedIdx(); fpOpen=true;
-  fpPanel.setAttribute("aria-label", fpTarget==="cifra" ? "Tamanho da fonte da cifra" : "Tamanho da letra");
+  fpPanel.setAttribute("aria-label", fpTarget==="cifra" ? "Tamanho da fonte da cifra" : (fpTarget==="folheto" ? "Tamanho da letra do folheto" : "Tamanho da letra"));
   fpApplyPreview();
   fpBackdrop.classList.add("show");
   fpPanel.classList.add("on");
@@ -10791,8 +10966,14 @@ function fpClosePanel(save){
   fpHideTimer=setTimeout(function(){ if(!fpOpen) fpPanel.classList.remove("on"); }, 240);
   if(save){
     /* fixa o degrau SÓ na visão que o painel estava ajustando */
-    if(fpTarget==="cifra") cifraFontIdx=fpPreview; else fontIdx=fpPreview;
-    saveFontPref(); renderMusica();
+    if(fpTarget==="folheto"){
+      /* o folheto tem memória própria e local: salva na chave dele e
+         reaplica na hora — sem redesenhar tela nenhuma */
+      lfFontIdx=fpPreview; saveLfFontPref(); lfApplyFs();
+    } else {
+      if(fpTarget==="cifra") cifraFontIdx=fpPreview; else fontIdx=fpPreview;
+      saveFontPref(); renderMusica();
+    }
   }
   else { fpPreview=fpSavedIdx(); fpApplyPreview(); }
 }
@@ -10831,15 +11012,19 @@ fpTrack.addEventListener("pointerdown", function(e){
    rolagem segue normal. A visão sob os dedos decide QUAL tamanho a
    pinça ajusta: sobre a letra, o da letra; sobre a cifra, o da cifra */
 function fpGestureTarget(e){
+  if(e.target===fpBackdrop) return true;
+  var lfr=document.getElementById("lf-root");
+  if(lfr && e.target && lfr.contains(e.target)) return true;
   var panel=document.getElementById("lyricPanel")||document.getElementById("cifraPanel");
   if(!panel) return false;
-  if(e.target===fpBackdrop) return true;
   return !!(e.target && panel.contains(e.target));
 }
 /* "letra" | "cifra" | null — a visão sob o gesto; sobre o fundo do
    painel já aberto, vale o alvo que o painel está ajustando */
 function fpGestureKind(e){
   if(e.target===fpBackdrop) return fpOpen ? fpTarget : null;
+  var lfr=document.getElementById("lf-root");
+  if(lfr && e.target && lfr.contains(e.target)) return "folheto";
   var lp=document.getElementById("lyricPanel");
   if(lp && e.target && lp.contains(e.target)) return "letra";
   var cp=document.getElementById("cifraPanel");
@@ -10854,7 +11039,7 @@ function fpTouchDist(e){
 document.addEventListener("touchstart", function(e){
   if(e.touches.length===2 && fpGestureTarget(e)){
     var kind=fpGestureKind(e);
-    if(kind) fpPinch={ d0:fpTouchDist(e), base:(fpOpen?fpPreview:(kind==="cifra"?cifraFontIdx:fontIdx)), kind:kind, moved:false };
+    if(kind) fpPinch={ d0:fpTouchDist(e), base:(fpOpen?fpPreview:(kind==="cifra"?cifraFontIdx:(kind==="folheto"?lfFontIdx:fontIdx))), kind:kind, moved:false };
   }
 }, {passive:true});
 document.addEventListener("touchmove", function(e){
