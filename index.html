@@ -665,16 +665,19 @@
   }
   .lf-root .daynav button:active{ transform:scale(.97); }
   .lf-root .daynav .today-link{ border-color:transparent; background:transparent; color:var(--orange-d); text-decoration:underline; text-underline-offset:3px; }
-  /* botão Santo do Dia (pedido do Daniel, 29/12/2026): pílula no
-     lugar onde a navegação do dia morava — abaixo das pílulas
-     Cor/Tempo, acima da Trilha da Missa; o toque salta suave até
-     a caixinha do santo no fim do folheto (ver goToSanto) */
-  .lf-root .santorow{ display:flex; justify-content:center; margin:16px 0 6px; }
+  /* botão Santo do Dia (pedido do Daniel, 29/12/2026): pílula
+     PEQUENA, do mesmo tamanho das pílulas Cor/Tempo — mesma altura,
+     mesma fonte (.85rem) e mesmo padding (6px 13px) — vivendo na
+     MESMA fileira (.chips), depois de "Tempo do …"; mantém a cor
+     dourada suave que o distingue das pílulas neutras. O rótulo
+     comprido quebra pra linha de baixo, centralizado, como as
+     outras. O toque salta suave até a caixinha do santo no fim
+     do folheto (ver goToSanto) */
   .lf-root .santo-btn{
     display:inline-flex; align-items:center; justify-content:center; gap:7px; max-width:100%;
     border:1px solid var(--gold); background:var(--lf-soft); color:var(--orange-d);
-    border-radius:999px; padding:9px 18px; font:inherit; font-size:.95rem; font-weight:700;
-    line-height:1.25; text-align:center; cursor:pointer; min-height:2.6rem;
+    border-radius:999px; padding:6px 13px; font:inherit; font-size:.85rem; font-weight:600;
+    line-height:1.25; text-align:center; cursor:pointer;
   }
   .lf-root .santo-btn:active{ transform:scale(.97); }
   body.legend .lf-root .santo-btn{ color:#eec96f; }
@@ -9400,13 +9403,13 @@ var LF_SKEL = '<div class="lf-root" id="lf-root">'
   + '<div class="chips">'
   + '<span class="chip"><span class="dot" id="lf-h-cor-dot"></span><span id="lf-h-cor">Cor</span></span>'
   + '<span class="chip" id="lf-h-tempo">Tempo litúrgico</span>'
-  + '</div></div>'
-  /* botão Santo do Dia (marca laranja do Daniel, 29/12/2026): no
-     lugar onde a navegação morava; com santo conhecido na base, o
-     botão mostra o nome dele (ver renderSantoDoDia) */
-  + '<div class="santorow">'
+  /* botão Santo do Dia (ajuste fino do Daniel, 29/12/2026): pílula
+     pequena do tamanho das de Cor/Tempo, na MESMA fileira (.chips),
+     fluindo depois de "Tempo do …" e mantendo a cor dourada suave;
+     com santo conhecido na base, mostra o nome dele
+     (ver renderSantoDoDia) */
   + '<button id="lf-btn-santo" type="button" class="santo-btn">Santo do Dia</button>'
-  + '</div>'
+  + '</div></div>'
   + '<div class="notice" id="lf-load-notice" role="status"></div>'
   + '<div class="trail" id="lf-trail" aria-label="Trilha da Missa">'
   + '<div class="trail-track" id="lf-trail-track">'
