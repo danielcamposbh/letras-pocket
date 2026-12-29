@@ -7196,7 +7196,7 @@ function renderPlaylist(id){
         +(canReorder?'<button class="icobtn plreorder-inline" type="button" id="plReorderBtn" aria-label="Editar a ordem das músicas desta playlist">⇅</button>':'')
         +'<div class="plmenuwrap'+(canReorder?'':' at-right')+'"><button class="icobtn" type="button" id="plMore" aria-label="Mais" aria-haspopup="true" aria-expanded="false">'+SVG_MORE_VERT+'</button>'
         +'<div class="plmenu hidden" id="plMenu" role="menu">'
-        +(isSundayPlaylist(pl)?'<button type="button" id="plReadings">'+esc(pl.readingsLabel||"Leituras do domingo")+'</button>':'')
+        +(isSundayPlaylist(pl)?'<button type="button" id="plReadings">'+esc(pl.readingsLabel||"Leituras do domingo")+'</button>':'<button type="button" id="plReadingsToday">Leituras de hoje</button>')
         +(totalSongs>0?'<button type="button" id="plViewToggle">'+(plViewMode(pl)==="moments"?"Ver na minha ordem":"Ver por momentos")+'</button>':'')
         +(canReorder?'<button type="button" id="plReorderMenu">Editar ordem</button>':'')
         +'<button type="button" id="plFix">'+(pl.fixed?"Desafixar":"Fixar")+'</button>'
@@ -7458,6 +7458,11 @@ function renderPlaylist(id){
   if(elAdd) decorateAddTip(elAdd, "playlist");
   var elReadings=document.getElementById("plReadings");
   if(elReadings) elReadings.addEventListener("click", function(){ go({name:"leituras", id:pl.id}); });
+  /* playlist criada pelo usuário: o item gêmeo do menu abre a MESMA
+     vista de leituras (view "leituras"), que no caso dela mostra as
+     leituras de hoje — ver renderLeituras/renderLeiturasHoje */
+  var elReadingsToday=document.getElementById("plReadingsToday");
+  if(elReadingsToday) elReadingsToday.addEventListener("click", function(){ go({name:"leituras", id:pl.id}); });
   var elShare=document.getElementById("plShare");
   if(elShare) elShare.addEventListener("click", function(){
     if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
@@ -7821,7 +7826,19 @@ function plReadingCard(r, acl){
 }
 function renderLeituras(id){
   var pl=findPlaylist(id);
-  if(!pl || !isSundayPlaylist(pl)){ view={name:"playlists"}; render(); return; }
+  if(!pl){ view={name:"playlists"}; render(); return; }
+  if(!isSundayPlaylist(pl)){
+    /* playlist CRIADA pelo usuário (pedido do Daniel, 29/12/2026):
+       ela não guarda data nem leituras próprias, então a vista de
+       leituras dela mostra as leituras de HOJE, buscadas pelo mesmo
+       caminho da Leitura do Dia e desenhadas com os mesmos cartões
+       das playlists de domingo/festa. As recebidas de
+       compartilhamento, a MISSA COMPLETA e a fixa Favoritos NÃO
+       ganham esta vista — seguem como estavam */
+    if(pl.sharedRef || isMissaList(pl) || isFavList(pl)){ view={name:"playlists"}; render(); return; }
+    renderLeiturasHoje(pl);
+    return;
+  }
   ldScrollStop();
   var acl=plAclamacao(pl);
   var h='<div class="ld-headrow"><h1 class="pagetitle">'+esc(pl.readingsTitle||pl.readingsLabel||"Leituras do domingo")+'</h1>'
@@ -7848,6 +7865,98 @@ function renderLeituras(id){
       var open=this.classList.toggle("ld-open");
       var hintEl=this.querySelector(".ld-hint");
       if(hintEl) hintEl.textContent=open?"👆 Toque para fechar":this.getAttribute("data-ld-more");
+    });
+  }
+}
+/* ---------- LEITURAS DE HOJE (playlists criadas pelo usuário) ----------
+   A playlist criada não tem data de celebração: a vista de leituras
+   dela busca as leituras de HOJE pelo MESMO caminho da página
+   Leitura do Dia (mesma API v2, mesmo cache do dia — ldReadCache/
+   ldWriteCache — e a aclamação pela mesma ldFetchAclamacao) e
+   desenha com os MESMOS cartões das playlists de domingo/festa
+   (plReadingCard), com a rolagem automática das leituras. */
+/* converte UMA leitura da API (campos titulo/referencia/refrao/texto)
+   para o formato guardado das playlists de domingo/festa
+   ({label, intro, ref, text}) que o plReadingCard entende: no Salmo,
+   o refrão da API vira o intro "Refrão: ..." de onde o cartão o lê;
+   nas demais, o intro é o título da API. As quebras simples de linha
+   da API viram linha em branco, porque os textos guardados separam
+   os trechos (e as estrofes do Salmo) por linha em branco — é assim
+   que o plFullHtml/plSalmoFullHtml montam os parágrafos */
+function ldItemToPlReading(label, item, isSalmo){
+  if(!item) return null;
+  var texto=String(item.texto||"").replace(/\r\n?/g,"\n").replace(/\n(?!\n)/g,"\n\n");
+  var intro="";
+  if(isSalmo) intro=item.refrao?("Refrão: "+ldSalmoRefText(item.refrao)):(item.titulo||"");
+  else intro=item.titulo||"";
+  return { label:label, intro:intro, ref:item.referencia||"", text:texto };
+}
+function renderLeiturasHoje(pl){
+  ldScrollStop();
+  var now=new Date(), key=ldDateKey(now);
+  var h='<div class="ld-headrow"><h1 class="pagetitle">Leituras de hoje</h1>'
+    +'<button class="ld-scrollbtn" type="button" id="plScrollBtn" aria-label="Tocar rolagem automática das leituras" aria-expanded="false" aria-controls="plScrollStrip"></button></div>'
+    +'<p class="pagesub" style="margin-bottom:6px;">'+esc(pl.name)+' · '+esc(ldDateLong(now))+'</p>'
+    +'<div id="plReadingsBody"><div class="status">Carregando as leituras de hoje…</div></div>'
+    +ldScrollStripHtml("plScrollStrip","plSpDown","plSpVal","plSpUp");
+  main.innerHTML=h;
+  ldScrollSyncUI();
+  document.getElementById("plScrollBtn").addEventListener("click", function(){ ldScrollToggle(); });
+  ldScrollWireStrip("plSpDown","plSpUp");
+  /* arrastar as leituras com o dedo pausa a rolagem, como na música */
+  ldScrollWatchDrag(document.getElementById("plReadingsBody"));
+  var cached=ldReadCache(key);
+  if(cached){ ldRenderHoje(pl, key, now, cached); return; }
+  var url="https://liturgia.up.railway.app/v2/?dia="+now.getDate()+"&mes="+(now.getMonth()+1)+"&ano="+now.getFullYear();
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(j){
+    var data={ liturgia:j.liturgia||"", leituras:j.leituras||{}, santo:undefined };
+    ldWriteCache(key, data);
+    if(view.name==="leituras" && view.id===pl.id && ldDateKey(new Date())===key) ldRenderHoje(pl, key, now, data);
+  }).catch(function(){
+    if(view.name!=="leituras" || view.id!==pl.id) return;
+    var body=document.getElementById("plReadingsBody");
+    if(!body) return;
+    body.innerHTML='<div class="status err">Não foi possível carregar as leituras de hoje agora. Confira sua conexão e tente de novo.</div>'
+      +'<button class="btn gold" type="button" id="plLdRetry">Tentar de novo</button>';
+    document.getElementById("plLdRetry").addEventListener("click", function(){ renderLeituras(pl.id); });
+  });
+}
+function ldRenderHoje(pl, key, now, data){
+  var body=document.getElementById("plReadingsBody");
+  if(!body) return;
+  var L=data.leituras||{};
+  var acl=(data.aclamacao!==undefined)?data.aclamacao:null;
+  var rs=[];
+  var r1=ldItemToPlReading("Primeira Leitura", ldFirst(L.primeiraLeitura), false); if(r1) rs.push(r1);
+  var rS=ldItemToPlReading("Salmo Responsorial", ldFirst(L.salmo), true); if(rS) rs.push(rS);
+  if(L.segundaLeitura && L.segundaLeitura.length){ var r2=ldItemToPlReading("Segunda Leitura", ldFirst(L.segundaLeitura), false); if(r2) rs.push(r2); }
+  var rE=ldItemToPlReading("Evangelho", ldFirst(L.evangelho), false); if(rE) rs.push(rE);
+  var h="";
+  if(data.liturgia) h+='<p class="ld-celeb">'+esc(data.liturgia)+'</p>';
+  if(!rs.length) h+='<div class="status err">As leituras de hoje não vieram completas desta vez. Tente de novo em instantes.</div>';
+  rs.forEach(function(r){ h+=plReadingCard(r, acl); });
+  h+='<p class="pagesub" style="margin-top:24px;">Textos da Liturgia Diária (Edições CNBB).</p>';
+  body.innerHTML=h;
+  /* cada cartão abre e fecha ao toque, como nas leituras da playlist */
+  var toggles=body.querySelectorAll("[data-ld-toggle]");
+  for(var ti=0; ti<toggles.length; ti++){
+    toggles[ti].addEventListener("click", function(){
+      var open=this.classList.toggle("ld-open");
+      var hintEl=this.querySelector(".ld-hint");
+      if(hintEl) hintEl.textContent=open?"👆 Toque para fechar":this.getAttribute("data-ld-more");
+    });
+  }
+  /* aclamação ao Evangelho: como na Leitura do Dia, chega em segundo
+     plano (mesma ldFetchAclamacao) e completa o cartão do Evangelho
+     quando vier; falha não gruda no cache do dia */
+  if(data.aclamacao===undefined){
+    ldFetchAclamacao(now).then(function(a){
+      data.aclamacao=a;
+      if(a) ldWriteCache(key, data);
+      if(view.name==="leituras" && view.id===pl.id && document.getElementById("plReadingsBody")) ldRenderHoje(pl, key, now, data);
     });
   }
 }
@@ -12270,7 +12379,12 @@ function shareSongsPayload(pl){
 }
 function myActiveShare(playlistId){
   var ms=db.myShares||[];
-  for(var i=0;i<ms.length;i++) if(ms[i].playlistId===playlistId && !ms[i].revoked) return ms[i];
+  /* registro sem token válido (guardado por uma versão antiga ou
+     incompleto neste aparelho) NÃO é um compartilhamento ativo:
+     ignorá-lo faz a folha de compartilhar oferecer gerar um link
+     novo em vez de travar no documento inválido (correção
+     29/12/2026 — playlist já compartilhada não abria a tela) */
+  for(var i=0;i<ms.length;i++) if(ms[i].playlistId===playlistId && !ms[i].revoked && typeof ms[i].token==="string" && ms[i].token) return ms[i];
   return null;
 }
 function shareRulesMsg(){
@@ -12370,12 +12484,19 @@ function mergeSaversIntoFrequents(pl){
   if(!fbDb || !fbUser) return;
   (db.myShares||[]).filter(function(m){ return m.playlistId===pl.id && !m.revoked; })
     .forEach(function(m){
-      fbDb.collection("shares").doc(m.token).get().then(function(snap){
-        if(!snap.exists) return;
-        var savers=(snap.data()||{}).savers||[], changed=false;
-        savers.forEach(function(em){ if(mergeFrequent(em)) changed=true; });
-        if(changed) save();
-      }).catch(function(){});
+      /* token inválido ou SDK tropeçando NUNCA pode derrubar quem
+         chamou (a folha de compartilhar chama isto ANTES de abrir):
+         sem esta proteção, um registro antigo/incompleto fazia o
+         toque em Compartilhar morrer em silêncio (29/12/2026) */
+      if(typeof m.token!=="string" || !m.token) return;
+      try{
+        fbDb.collection("shares").doc(m.token).get().then(function(snap){
+          if(!snap.exists) return;
+          var savers=(snap.data()||{}).savers||[], changed=false;
+          savers.forEach(function(em){ if(mergeFrequent(em)) changed=true; });
+          if(changed) save();
+        }).catch(function(){});
+      }catch(e){}
     });
 }
 
@@ -12450,20 +12571,29 @@ function openShareSheet(pl){
   if(isMissaList(pl)){ toast(MISSA_APAGAR_MSG, true); return; }
   if(pl.sharedRef){ toast("Esta playlist foi compartilhada com você — quem compartilha é o dono dela."); return; }
   var state={ err:"", busy:false, invMsg:"", collab:!!(myActiveShare(pl.id)||{}).collab, collabBusy:false };
-  mergeSaversIntoFrequents(pl);
+  /* os efeitos colaterais de ANTES de desenhar a folha (incorporar
+     quem salvou aos frequentes e conferir a colaboração no documento
+     público) nunca podem impedir a folha de abrir: qualquer falha
+     neles é engolida aqui e a folha abre do mesmo jeito — sem esta
+     proteção, compartilhar uma playlist JÁ compartilhada (a "Missa
+     27/12 — Santuário" do Daniel, 29/12/2026) morria nestas linhas,
+     antes do draw(), e o toque ficava sem resposta nenhuma */
+  try{ mergeSaversIntoFrequents(pl); }catch(e){}
   /* confere no documento público o estado atual da colaboração (pode
      ter mudado em outro aparelho) e redesenha a folha se estiver
      diferente do que está guardado neste aparelho */
   var mOpen=myActiveShare(pl.id);
   if(mOpen && fbDb){
-    fbDb.collection("shares").doc(mOpen.token).get().then(function(snap){
-      if(!snap.exists) return;
-      var cv=!!(snap.data()||{}).collab;
-      if(cv!==!!mOpen.collab){
-        mOpen.collab=cv; state.collab=cv; save();
-        if(overlay.classList.contains("show")) draw();
-      }
-    }).catch(function(){});
+    try{
+      fbDb.collection("shares").doc(mOpen.token).get().then(function(snap){
+        if(!snap.exists) return;
+        var cv=!!(snap.data()||{}).collab;
+        if(cv!==!!mOpen.collab){
+          mOpen.collab=cv; state.collab=cv; save();
+          if(overlay.classList.contains("show")) draw();
+        }
+      }).catch(function(){});
+    }catch(e){}
   }
   function draw(){
     /* "← Voltar" FIXO no topo da folha (mesma .sheetbackrow do seletor
@@ -12615,7 +12745,25 @@ function openShareSheet(pl){
       });
     }
   }
-  draw();
+  /* se mesmo o desenho da folha tropeçar em algum dado inesperado
+     deste aparelho, abre a folha MÍNIMA de compartilhar (o link e o
+     Copiar, sem frequentes/colaboração/convite): compartilhar nunca
+     pode terminar em toque sem resposta */
+  function drawFallback(){
+    var m=myActiveShare(pl.id);
+    var link=m? shareLinkFor(m.token) : "";
+    sheet.innerHTML='<div class="sheetbackrow"><button class="sheetback" type="button" id="shBack" aria-label="Voltar">← Voltar</button></div>'
+      +'<h3>Compartilhar “'+esc(pl.name)+'”</h3>'
+      +(link? '<label class="aulbl" for="shLink">Link público da playlist</label>'
+        +'<input type="text" id="shLink" readonly value="'+esc(link)+'">'
+        +'<div class="macts"><button class="btn gold" type="button" id="shCopy" style="flex:1;">Copiar link</button></div>' : "")
+      +'<div class="macts"><button class="btn" type="button" id="shClose" style="flex:1;">Fechar</button></div>';
+    overlay.classList.add("show");
+    var bF=document.getElementById("shBack"); if(bF) bF.addEventListener("click", closeSheet);
+    var cF=document.getElementById("shClose"); if(cF) cF.addEventListener("click", closeSheet);
+    var cpF=document.getElementById("shCopy"); if(cpF) cpF.addEventListener("click", function(){ copyShareLink(link); });
+  }
+  try{ draw(); }catch(e){ try{ drawFallback(); }catch(e2){} }
 }
 function copyShareLink(link){
   var done=function(){ toast("Link copiado"); };
