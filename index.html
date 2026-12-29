@@ -689,6 +689,25 @@
     visibility:hidden; pointer-events:none;
     transition:max-height .33s cubic-bezier(.32,.72,.22,1), opacity .3s ease, transform .33s cubic-bezier(.32,.72,.22,1), margin-bottom .33s cubic-bezier(.32,.72,.22,1), visibility 0s linear .33s;
   }
+  /* durante o salto da trilha (.lf-jump, posta pelo JS só enquanto
+     a rolagem suave nativa do salto está em curso), as barras de
+     vidro perdem o backdrop-filter: repintar o desfoque a cada
+     quadro de rolagem é o que duplicava trilha e texto no meio do
+     trajeto (vídeo do Daniel, 29/12/2026). Sem o desfoque elas usam
+     o vidro forte, quase sólido — visualmente iguais — e no repouso
+     o desfoque volta sozinho, sem tocar no visual aprovado. */
+  body.lf-jump:has(#lf-root) .topbar,
+  body.lf-jump:has(#lf-root) .tabbar{
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    background:var(--glass-strong);
+  }
+  /* o top da trilha desliza por CSS, com a mesma curva e duração do
+     recolhimento da barra: o JS escreve o valor final uma vez só
+     (lfSyncTrailTopAhead), sem reescrita por quadro no trajeto */
+  body:has(#lf-root) .lf-root .trail{ transition:top .33s cubic-bezier(.32,.72,.22,1); }
+  @media (prefers-reduced-motion: reduce){
+    body:has(#lf-root) .lf-root .trail{ transition:none; }
+  }
 
   /* ---------- página Sobre ---------- */
   .about-body{ max-width:560px; }
@@ -4173,7 +4192,7 @@ function setTabs(){
   topbar.classList.toggle("is-buscar", view.name==="buscar");
   /* fora da Liturgia Diária, a marca recolhida pela rolagem do folheto
      (body.lf-mini) sempre volta a aparecer */
-  if(view.name!=="liturgia") document.body.classList.remove("lf-mini");
+  if(view.name!=="liturgia"){ document.body.classList.remove("lf-mini"); document.body.classList.remove("lf-jump"); }
   /* a marca NUNCA some: nas telas de detalhe a .backrow, logo abaixo dela,
      mostra SOMENTE o "← Voltar" (sem repetir o título da página, que já
      aparece grande no conteúdo) — e a marca segue clicável. */
@@ -8653,38 +8672,88 @@ function openSec(sec){
   var head = sec.querySelector(".sec-head");
   if(head) head.setAttribute("aria-expanded","true");
 }
-var _smoothScrollRaf = null;
-function cancelSmoothScroll(){
-  if(_smoothScrollRaf !== null){ cancelAnimationFrame(_smoothScrollRaf); _smoothScrollRaf = null; }
+/* ---------- salto da trilha: sessão de rolagem programática ----------
+   Correção do MOVIMENTO (29/12/2026, vídeo do Daniel): no salto da
+   trilha a tela "fantasma" — trilha e texto pintados DUPLICADOS no
+   meio do trajeto, e a bolinha trocava pra parte de destino com o
+   texto ainda viajando. Três causas juntas: (1) a rolagem era
+   animada por JS, com window.scrollTo a cada quadro disputando a
+   pintura com o navegador; (2) durante a animação, o espião
+   reescrevia a trilha a cada ~120ms e o followTrail reescrevia o
+   top da trilha quadro a quadro; (3) as barras de vidro
+   (backdrop-filter) repintam o desfoque a cada quadro de rolagem
+   no iPhone. Agora o salto é UMA sessão limpa:
+   - a rolagem é a SUAVE NATIVA do navegador (scrollTo com
+     behavior:"smooth", na thread de composição — sem JS por
+     quadro, sem scrollTo disputando pintura);
+   - durante a sessão (classe .lf-jump no body), o espião fica
+     SUSPENSO (lfSpyUpdate retorna sem escrever nada), a trilha
+     NÃO é reescrita e as barras perdem o desfoque (regra CSS da
+     .lf-jump) — nada de DOM nem de estilo é tocado no trajeto;
+   - ao assentar, a trilha marca a parte TOCADA e o espião confere
+     no repouso; se o dedo ou a roda interromperem, a sessão é
+     cancelada e quem marca é o espião, onde a tela parou. */
+var lfJump = null;
+function lfJumpEnd(settle){
+  if(!lfJump) return;
+  var part = lfJump.part;
+  if(lfJump.timer){ clearInterval(lfJump.timer); }
+  lfJump = null;
+  document.body.classList.remove("lf-jump");
+  if(settle && part) setTrailActive(part);
+  lfSpyUpdate();
+  /* a barra do topo pode ainda estar no deslize de recolher ou
+     expandir quando a rolagem assenta: com ela quieta (~380ms),
+     reencosta a trilha e o espião confere a marcação no repouso —
+     a mesma geometria do estado final já conferido (5 partes ×
+     2 estados da barra) */
+  setTimeout(function(){ lfSyncTrailTop(); lfSpyUpdate(); }, 380);
+}
+function lfJumpCancel(){
+  if(!lfJump) return;
+  var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  lfJumpEnd(false);
+  /* um scrollTo instantâneo é o que para a suave nativa em curso */
+  window.scrollTo(0, y);
+  lfSpyUpdate();
 }
 (function(){
-  /* Se o dedo ou a roda interromperem, a rolagem suave para na hora */
-  window.addEventListener("wheel", cancelSmoothScroll, { passive:true });
-  window.addEventListener("touchstart", cancelSmoothScroll, { passive:true });
+  /* Se o dedo ou a roda interromperem, o salto para na hora */
+  window.addEventListener("wheel", lfJumpCancel, { passive:true });
+  window.addEventListener("touchstart", lfJumpCancel, { passive:true });
+  /* vigia da sessão: só LÊ a posição nos eventos de rolagem —
+     nada escreve no DOM durante o trajeto */
+  window.addEventListener("scroll", function(){
+    if(!lfJump) return;
+    lfJump.saw = true;
+    lfJump.lastAt = Date.now();
+  }, { passive:true });
 })();
-function smoothScrollTo(targetY){
-  cancelSmoothScroll();
+function smoothScrollTo(targetY, partId){
+  if(lfJump) lfJumpEnd(false);
   targetY = Math.max(0, targetY);
   var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
-  var distance = targetY - startY;
-  if(Math.abs(distance) < 4){ window.scrollTo(0, targetY); return; }
   var reduce = false;
   try{ reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
-  if(reduce){ window.scrollTo(0, targetY); return; }
-  /* Duração confortável: cresce com a distância, entre 550ms e 1150ms */
-  var duration = Math.min(1150, Math.max(550, Math.abs(distance) * 0.45));
-  var startTime = null;
-  function easeInOutCubic(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
-  function step(now){
-    if(startTime === null) startTime = now;
-    var elapsed = now - startTime;
-    var progress = Math.min(elapsed / duration, 1);
-    var eased = easeInOutCubic(progress);
-    window.scrollTo(0, startY + distance * eased);
-    if(progress < 1){ _smoothScrollRaf = requestAnimationFrame(step); }
-    else { _smoothScrollRaf = null; }
+  if(Math.abs(targetY - startY) < 4 || reduce){
+    window.scrollTo(0, targetY);
+    if(partId) setTrailActive(partId);
+    lfSpyUpdate();
+    return;
   }
-  _smoothScrollRaf = requestAnimationFrame(step);
+  lfJump = { part: partId || null, targetY: targetY, saw: false, lastAt: Date.now(), born: Date.now(), timer: 0 };
+  document.body.classList.add("lf-jump");
+  window.scrollTo({ top: targetY, behavior: "smooth" });
+  /* assentamento: chegou ao alvo, o navegador parou de rolar
+     (alvo grampeado no fim da página) ou o teto de segurança */
+  lfJump.timer = setInterval(function(){
+    if(!lfJump) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var idle = lfJump.saw && (Date.now() - lfJump.lastAt > 220);
+    if(Math.abs(y - lfJump.targetY) <= 2 || idle || (Date.now() - lfJump.born > 2600)){
+      lfJumpEnd(true);
+    }
+  }, 90);
 }
 /* reencosta a Trilha da Missa logo abaixo da barra do topo, na altura
    que ela tiver no momento (a barra encolhe na rolagem do folheto) */
@@ -8693,6 +8762,27 @@ function lfSyncTrailTop(){
   var tb=document.getElementById("topbar");
   if(tr && tb) tr.style.top=(tb.offsetHeight+8)+"px";
 }
+/* encosta a trilha na altura FINAL que a barra terá com a marca
+   recolhida (mini) ou expandida: a contribuição da fileira da
+   marca é a altura dela (teto de 48px do CSS; a margem de -9px do
+   estado recolhido cancela exatamente o gap de 9px da barra,
+   então o delta é só a altura da fileira). Como o top da trilha
+   tem transição CSS com a mesma curva e duração do recolhimento,
+   basta escrever o valor final UMA vez e o navegador desliza os
+   dois juntos — sem o loop quadro a quadro que o followTrail
+   fazia (uma das causas do fantasma no vídeo de 29/12/2026).
+   Chamar ANTES de alternar a classe .lf-mini: a medida parte do
+   estado atual da barra. */
+function lfSyncTrailTopAhead(mini){
+  var tr=document.getElementById("lf-trail");
+  var tb=document.getElementById("topbar");
+  if(!tr || !tb) return;
+  var row=tb.querySelector(".toprow");
+  var rowH=row?Math.min(row.scrollHeight||0,48):0;
+  var isMini=document.body.classList.contains("lf-mini");
+  var h=tb.offsetHeight + (mini===isMini ? 0 : (mini ? -rowH : rowH));
+  tr.style.top=(h+8)+"px";
+}
 function lfTopOffset(){
   var tb=document.getElementById("topbar");
   var th=tb?tb.offsetHeight:0;
@@ -8700,12 +8790,12 @@ function lfTopOffset(){
   var trh=tr?tr.offsetHeight:0;
   return th+trh+18;
 }
-function scrollToSec(sec){
+function scrollToSec(sec, partId){
   if(!sec) return;
   openSec(sec);
   /* Margem de topo de 132px: a trilha fixa + respiro, para o título não ficar escondido */
   var y = sec.getBoundingClientRect().top + window.pageYOffset - lfTopOffset();
-  smoothScrollTo(y);
+  smoothScrollTo(y, partId);
 }
 function firstSecOfPart(id){
   var secs = folhetoSecs();
@@ -8713,8 +8803,13 @@ function firstSecOfPart(id){
   return null;
 }
 function goToPart(id){
-  setTrailActive(id);
-  scrollToSec(firstSecOfPart(id));
+  /* NÃO marca a parte na hora do toque: a marcação acompanha a
+     tela — durante o trajeto a trilha fica como está (espião
+     suspenso pela sessão) e assenta na parte tocada quando a
+     rolagem para (lfJumpEnd). Marcar antes era metade do defeito
+     do vídeo de 29/12/2026: a trilha dizia "Eucaristia" com os
+     Ritos Finais ainda na tela. */
+  scrollToSec(firstSecOfPart(id), id);
 }
 function resetTrailFocus(){
   setTrailActive("entrada");
@@ -8731,6 +8826,11 @@ function resetTrailFocus(){
    A folga de 2px cobre o arredondamento de sub-pixel da parada. */
 function lfSpyUpdate(){
   if(!document.getElementById("lf-root")) return;
+  /* durante o salto da trilha o espião fica suspenso: reescrever
+     a trilha no meio do trajeto era uma das causas do fantasma
+     (vídeo de 29/12/2026); quem assenta a marcação no fim do
+     salto é a sessão (lfJumpEnd) */
+  if(lfJump) return;
   var secs = folhetoSecs(); if(!secs.length) return;
   var line = lfTopOffset() + 2;
   var current = "entrada";
@@ -8759,24 +8859,15 @@ function lfSpyUpdate(){
    se recolhe e fica no topo SÓ a pílula "← Voltar" — a tela fica mais
    livre pras leituras; de volta ao topo, a marca reaparece. Só nesta
    tela: a classe .lf-mini só é posta enquanto o #lf-root existe (o
-   setTabs também a tira ao sair da tela). A Trilha da Missa fica como
-   está; durante os ~330ms do deslize da barra, o followTrail chama o
-   lfSyncTrailTop quadro a quadro, pra Trilha acompanhar a altura
-   animada da barra deslizando junto — sem isso ela pularia direto
-   pra posição final enquanto a barra ainda está se movendo. */
+   setTabs também a tira ao sair da tela). A Trilha da Missa acompanha
+   o deslize da barra SEM loop por quadro (correção do fantasma,
+   29/12/2026): antes de alternar a classe, o lfSyncTrailTopAhead
+   escreve o top FINAL da trilha uma única vez e a transição CSS
+   dela (mesma curva e duração da barra) faz os dois deslizarem
+   juntos; com a barra quieta, um acerto único confere a medida. */
 (function(){
   var tick = false;
-  var trailAnimOn = false, trailAnimUntil = 0;
-  function followTrail(){
-    trailAnimUntil = Date.now() + 360;
-    if(trailAnimOn) return;
-    trailAnimOn = true;
-    (function step(){
-      lfSyncTrailTop();
-      if(Date.now() < trailAnimUntil){ requestAnimationFrame(step); }
-      else { trailAnimOn = false; lfSyncTrailTop(); lfSpyUpdate(); }
-    })();
-  }
+  var settleT = 0;
   window.addEventListener("scroll", function(){
     if(tick) return; tick = true;
     setTimeout(function(){
@@ -8786,8 +8877,10 @@ function lfSpyUpdate(){
       var has = document.body.classList.contains("lf-mini");
       var mini = on && (has ? y > 24 : y > 70);
       if(mini !== has){
+        lfSyncTrailTopAhead(mini);
         document.body.classList.toggle("lf-mini", mini);
-        followTrail();
+        clearTimeout(settleT);
+        settleT = setTimeout(function(){ lfSyncTrailTop(); lfSpyUpdate(); }, 380);
       }
     }, 60);
   }, { passive:true });
